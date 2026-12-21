@@ -38,7 +38,7 @@ header{background:repeating-linear-gradient(90deg,var(--wood) 0 38px,var(--wood2
 .tz{display:flex;align-items:center;gap:10px;background:var(--dark);color:#f4e6cf;border-radius:14px;padding:8px 10px 8px 16px}
 .tz b{font:800 46px/1 "Barlow Condensed",sans-serif;color:var(--gold);min-width:1ch;text-align:center}
 .tz span{font-size:13px;line-height:1.2}
-.tz button{background:#3d2a1b;border-color:#5a3d22;color:#f4e6cf}
+.tz select{font:800 42px/1 "Barlow Condensed",sans-serif;color:var(--gold);background:#3d2a1b;border:1px solid #5a3d22;border-radius:10px;min-height:56px;padding:0 8px;cursor:pointer}
 .pins{display:block;width:84px;height:84px;flex:none}
 
 nav.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -200,9 +200,8 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
       </div>
     </div>
     <div class="tz">
-      <span>Tageszahl<br>des Abends</span>
-      <b id="tzv">–</b>
-      <button id="tzdraw" type="button" title="Tageszahl auslosen">Auslosen</button>
+      <span>Tageszahl<br>(gekegelt)</span>
+      <select id="tzsel" aria-label="Gekegelte Tageszahl eintragen"><option value="">–</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select>
     </div>
   </div>
 </header>
@@ -287,7 +286,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
     <label class="fix">Bahnmiete pro Abend (€)<input class="eur" id="lane" inputmode="decimal"></label>
     <label class="fix">Bahnmiete bezahlen
       <select id="lanemode" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:16px"><option value="kasse">aus der Kasse</option><option value="split">auf Anwesende umlegen</option></select></label>
-    <label class="chk"><input type="checkbox" id="autotz"> Würfe mit der Tageszahl automatisch als Strafe zählen</label>
+    <label class="chk"><input type="checkbox" id="autotz"> Würfe, die die Tageszahl treffen, automatisch als Strafe zählen</label>
     <p class="mut">Die Beträge sind Beispielwerte – an eure Satzung anpassen. Sie bleiben für die nächsten Abende gespeichert.</p>
   </div>
   <div class="box">
@@ -430,7 +429,7 @@ function autoCounts(){
   const A=S.players.map(()=>({}));
   const inc=(pi,c)=>{A[pi][c]=(A[pi][c]||0)+1};
   S.games.forEach(g=>{
-    g.t.forEach(x=>{if(x.stop)return;const pi=g.ps[x.p];if(x.g)inc(pi,'gosse');if(S.autoTz&&S.tz&&!x.g&&x.v===S.tz)inc(pi,'tz')});
+    g.t.forEach(x=>{if(x.stop)return;const pi=g.ps[x.p];if(x.g)inc(pi,'gosse');if(S.autoTz&&S.tz!=null&&!x.g&&x.v===S.tz)inc(pi,'tz')});
     const R=play(g);if(R.done)R.lose.forEach(i=>inc(g.ps[i],'verl'));
   });
   return A;
@@ -458,7 +457,7 @@ function av(i,cls='av'){
 function drawPins(){
   const pos=[[50,14],[34,32],[66,32],[18,50],[50,50],[82,50],[34,68],[66,68],[50,86]];
   $('pinsvg').innerHTML=`<rect x="2" y="2" width="96" height="96" rx="14" fill="#2b1c10"/>`+pos.map(([x,y],i)=>
-    `<circle cx="${x}" cy="${y}" r="9" fill="${S.tz===i+1?'#ffcf6b':'#f4e6cf'}"/><rect x="${x-9}" y="${y-2}" width="18" height="4" fill="#c8202f"/>`).join('');
+    `<circle cx="${x}" cy="${y}" r="9" fill="${S.tz!=null&&i<S.tz?'#ffcf6b':'#f4e6cf'}"/><rect x="${x-9}" y="${y-2}" width="18" height="4" fill="#c8202f"/>`).join('');
 }
 function renderPlayers(){
   $('players').innerHTML=S.players.map((p,i)=>`
@@ -519,7 +518,7 @@ function renderGame(){
     const st=R.done?(R.win.includes(i)?' win':R.lose.includes(i)?' lose':''):'';
     return `<div class="gr${i===R.cur?' cur':''}${st}">${av(pi)}
       <div><div class="nm">${esc(S.players[pi].name)}${R.done&&R.win.includes(i)?'<em>Gewinner</em>':''}${R.done&&R.lose.includes(i)?'<em>verloren</em>':''}</div>
-      <div class="chips">${r.chips.map(c=>`<span class="ch ${c.cls}${S.tz&&!c.x.g&&c.x.v===S.tz?' tz':''}">${esc(c.t)}</span>`).join('')}</div></div>
+      <div class="chips">${r.chips.map(c=>`<span class="ch ${c.cls}${S.tz!=null&&!c.x.g&&c.x.v===S.tz?' tz':''}">${esc(c.t)}</span>`).join('')}</div></div>
       <div class="sc">${esc(r.txt)}<small>${esc(r.sub||'')}</small></div></div>`}).join('');
   let pad='';
   if(R.done){
@@ -554,12 +553,12 @@ function renderEval(){
   const sorted=R.slice().sort((a,b)=>b.total-a.total);
   const max=Math.max(...sorted.map(r=>r.total),0.01);
   $('rank').innerHTML=sorted.map((r,k)=>`<div class="r ${k===0&&r.total>0?'top':''}">${av(r.i)}<span class="nm">${esc(r.name)}${r.here?'':' <span style="color:#c9b49b">(fehlt)</span>'}</span><span class="tr"><span class="fl" style="width:${r.total/max*100}%"></span></span><span class="v">${eur(r.total)}</span></div>`).join('');
-  $('evalsub').textContent=[S.tz?'Tageszahl '+S.tz:'',fmtDate(S.date),S.place].filter(Boolean).join(' · ');
+  $('evalsub').textContent=[S.tz!=null?'Tageszahl '+S.tz:'',fmtDate(S.date),S.place].filter(Boolean).join(' · ');
   const split=S.laneMode==='split';
   $('tbl').innerHTML=`<thead><tr><th>Spieler</th>${S.cats.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>Pauschale</th>${split?'<th>Bahn</th>':''}<th>Summe</th></tr></thead><tbody>`+
     R.map(r=>`<tr><td>${esc(r.name)}</td>${r.lines.map(l=>`<td>${r.here?l.n+'×':'–'}</td>`).join('')}<td>${eur(r.fees)}</td>${split?`<td>${eur(r.lane)}</td>`:''}<td><b>${eur(r.total)}</b></td></tr>`).join('')+
     `</tbody><tfoot><tr><td>Gesamt</td>${S.cats.map((c,k)=>`<td>${eur(tot(k)*c.price)}</td>`).join('')}<td>${eur(R.reduce((a,r)=>a+r.fees,0))}</td>${split?`<td>${eur(S.lane)}</td>`:''}<td>${eur(total)}</td></tr>${split?'':`<tr><td colspan="${S.cats.length+2}">Bahnmiete (aus der Kasse)</td><td>−${eur(S.lane)}</td></tr><tr><td colspan="${S.cats.length+2}">Kasse nach Bahnmiete</td><td>${eur(total-S.lane)}</td></tr>`}</tfoot>`;
-  $('tzv').textContent=S.tz??'–';
+  $('tzsel').value=S.tz??'';
   $('undo').disabled=!S.hist.length;
   drawPins();
 }
@@ -662,10 +661,7 @@ function enterThrow(x){
 }
 
 /* ---------- Kopf & Einstellungen ---------- */
-$('tzdraw').addEventListener('click',()=>{
-  const go=()=>{S.tz=1+Math.floor(Math.random()*9);persist();renderGames()};
-  if(S.tz)ask('Neue Tageszahl auslosen? Die bisherige ('+S.tz+') wird ersetzt.',go);else go();
-});
+$('tzsel').addEventListener('change',e=>{S.tz=e.target.value===''?null:+e.target.value;persist();renderGames()});
 $('date').addEventListener('input',e=>{S.date=e.target.value;changed()});
 $('place').addEventListener('input',e=>{S.place=e.target.value;changed()});
 $('rates').addEventListener('input',e=>{
@@ -694,7 +690,7 @@ function resultText(){
   const R=calc().sort((a,b)=>b.total-a.total);
   const total=R.reduce((a,r)=>a+r.total,0);
   let t=`Kegelabend ${fmtDate(S.date)}${S.place?' – '+S.place:''}\n`;
-  if(S.tz)t+=`Tageszahl: ${S.tz}\n`;
+  if(S.tz!=null)t+=`Tageszahl: ${S.tz}\n`;
   const done=S.games.filter(g=>play(g).done);
   if(done.length){t+='\nSpiele:\n';done.forEach(g=>{const P=play(g);t+=`• ${GD[g.gid].name}: Sieger ${names(g,P.win)}${P.lose.length?', verloren '+names(g,P.lose):''}\n`})}
   t+='\nStrafen:\n';
