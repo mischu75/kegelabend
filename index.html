@@ -284,6 +284,9 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
     <h3 style="margin-top:18px">Pauschalen &amp; Automatik</h3>
     <label class="fix">Grundbeitrag je anwesendem Spieler (€)<input class="eur" id="base" inputmode="decimal"></label>
     <label class="fix">Fehlgeld bei Abwesenheit (€)<input class="eur" id="absentfee" inputmode="decimal"></label>
+    <label class="fix">Bahnmiete pro Abend (€)<input class="eur" id="lane" inputmode="decimal"></label>
+    <label class="fix">Bahnmiete bezahlen
+      <select id="lanemode" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:16px"><option value="kasse">aus der Kasse</option><option value="split">auf Anwesende umlegen</option></select></label>
     <label class="chk"><input type="checkbox" id="autotz"> Würfe mit der Tageszahl automatisch als Strafe zählen</label>
     <p class="mut">Die Beträge sind Beispielwerte – an eure Satzung anpassen. Sie bleiben für die nächsten Abende gespeichert.</p>
   </div>
@@ -404,14 +407,14 @@ const fresh=prev=>({
   v:2,date:today(),place:prev?.place||'',tz:null,autoTz:prev?.autoTz??true,
   players:mkPlayers(prev?.players),
   cats:prev?.cats||defCats(),
-  base:prev?.base??0,absentfee:prev?.absentfee??3,
+  base:prev?.base??0,absentfee:prev?.absentfee??3,lane:prev?.lane??20,laneMode:prev?.laneMode||'kasse',
   archive:prev?.archive||[],hist:[],games:[],active:null
 });
 function migrate(x){
   if(!x||!x.players)return null;
   while(x.players.length<NP)x.players.push({name:'Spieler '+(x.players.length+1),img:'',here:true,c:{}});
   x.players.forEach(p=>{p.c=p.c||{};p.img=p.img||''});
-  x.games=x.games||[];x.active=x.active??null;x.autoTz=x.autoTz??true;x.hist=x.hist||[];x.archive=x.archive||[];x.v=2;
+  x.lane=x.lane??20;x.laneMode=x.laneMode||'kasse';x.games=x.games||[];x.active=x.active??null;x.autoTz=x.autoTz??true;x.hist=x.hist||[];x.archive=x.archive||[];x.v=2;
   return x;
 }
 let S;
@@ -436,10 +439,12 @@ const cnt=(A,i,c)=>Math.max(0,(S.players[i].c[c]||0)+(A[i][c]||0));
 
 function calc(){
   const A=autoCounts();
+  const nHere=S.players.filter(p=>p.here).length;
+  const share=S.laneMode==='split'&&nHere?S.lane/nHere:0;
   return S.players.map((p,i)=>{
     const lines=S.cats.map(c=>{const n=cnt(A,i,c.id);return {n,sum:p.here?n*c.price:0}});
-    const fees=p.here?S.base:S.absentfee;
-    return {i,name:p.name||('Spieler '+(i+1)),here:p.here,lines,fees,total:lines.reduce((a,l)=>a+l.sum,0)+fees};
+    const fees=p.here?S.base:S.absentfee,lane=p.here?share:0;
+    return {i,name:p.name||('Spieler '+(i+1)),here:p.here,lines,fees,lane,total:lines.reduce((a,l)=>a+l.sum,0)+fees+lane};
   });
 }
 
@@ -481,6 +486,7 @@ function renderRates(){
   $('base').value=S.base.toFixed(2).replace('.',',');
   $('absentfee').value=S.absentfee.toFixed(2).replace('.',',');
   $('autotz').checked=S.autoTz;
+  $('lane').value=S.lane.toFixed(2).replace('.',',');$('lanemode').value=S.laneMode;
 }
 function renderArchive(){
   $('arch').innerHTML=S.archive.length?S.archive.slice().reverse().map(a=>`
@@ -544,14 +550,15 @@ function renderEval(){
   $('kasse').textContent=eur(total);$('navsum').textContent=eur(total);
   const here=R.filter(r=>r.here).length;
   const tot=k=>R.reduce((a,r)=>a+(r.here?r.lines[k].n:0),0);
-  $('kpis').innerHTML=`<div>Anwesend<b>${here} von ${R.length}</b></div><div>Spiele<b>${S.games.filter(g=>play(g).done).length}</b></div>`+S.cats.map((c,k)=>`<div>${esc(c.name)}<b>${tot(k)}×</b></div>`).join('');
+  $('kpis').innerHTML=`<div>Anwesend<b>${here} von ${R.length}</b></div><div>Spiele<b>${S.games.filter(g=>play(g).done).length}</b></div><div>Bahnmiete<b>${eur(S.lane)}</b></div>${S.laneMode==='kasse'?`<div>Kasse nach Bahnmiete<b>${eur(total-S.lane)}</b></div>`:''}`+S.cats.map((c,k)=>`<div>${esc(c.name)}<b>${tot(k)}×</b></div>`).join('');
   const sorted=R.slice().sort((a,b)=>b.total-a.total);
   const max=Math.max(...sorted.map(r=>r.total),0.01);
   $('rank').innerHTML=sorted.map((r,k)=>`<div class="r ${k===0&&r.total>0?'top':''}">${av(r.i)}<span class="nm">${esc(r.name)}${r.here?'':' <span style="color:#c9b49b">(fehlt)</span>'}</span><span class="tr"><span class="fl" style="width:${r.total/max*100}%"></span></span><span class="v">${eur(r.total)}</span></div>`).join('');
   $('evalsub').textContent=[S.tz?'Tageszahl '+S.tz:'',fmtDate(S.date),S.place].filter(Boolean).join(' · ');
-  $('tbl').innerHTML=`<thead><tr><th>Spieler</th>${S.cats.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>Pauschale</th><th>Summe</th></tr></thead><tbody>`+
-    R.map(r=>`<tr><td>${esc(r.name)}</td>${r.lines.map(l=>`<td>${r.here?l.n+'×':'–'}</td>`).join('')}<td>${eur(r.fees)}</td><td><b>${eur(r.total)}</b></td></tr>`).join('')+
-    `</tbody><tfoot><tr><td>Gesamt</td>${S.cats.map((c,k)=>`<td>${eur(tot(k)*c.price)}</td>`).join('')}<td>${eur(R.reduce((a,r)=>a+r.fees,0))}</td><td>${eur(total)}</td></tr></tfoot>`;
+  const split=S.laneMode==='split';
+  $('tbl').innerHTML=`<thead><tr><th>Spieler</th>${S.cats.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>Pauschale</th>${split?'<th>Bahn</th>':''}<th>Summe</th></tr></thead><tbody>`+
+    R.map(r=>`<tr><td>${esc(r.name)}</td>${r.lines.map(l=>`<td>${r.here?l.n+'×':'–'}</td>`).join('')}<td>${eur(r.fees)}</td>${split?`<td>${eur(r.lane)}</td>`:''}<td><b>${eur(r.total)}</b></td></tr>`).join('')+
+    `</tbody><tfoot><tr><td>Gesamt</td>${S.cats.map((c,k)=>`<td>${eur(tot(k)*c.price)}</td>`).join('')}<td>${eur(R.reduce((a,r)=>a+r.fees,0))}</td>${split?`<td>${eur(S.lane)}</td>`:''}<td>${eur(total)}</td></tr>${split?'':`<tr><td colspan="${S.cats.length+2}">Bahnmiete (aus der Kasse)</td><td>−${eur(S.lane)}</td></tr><tr><td colspan="${S.cats.length+2}">Kasse nach Bahnmiete</td><td>${eur(total-S.lane)}</td></tr>`}</tfoot>`;
   $('tzv').textContent=S.tz??'–';
   $('undo').disabled=!S.hist.length;
   drawPins();
@@ -678,6 +685,8 @@ $('addcat').addEventListener('click',()=>{
 });
 $('base').addEventListener('input',e=>{S.base=Math.max(0,num(e.target.value));changed()});
 $('absentfee').addEventListener('input',e=>{S.absentfee=Math.max(0,num(e.target.value));changed()});
+$('lane').addEventListener('input',e=>{S.lane=Math.max(0,num(e.target.value));changed()});
+$('lanemode').addEventListener('change',e=>{S.laneMode=e.target.value;changed()});
 $('autotz').addEventListener('change',e=>{S.autoTz=e.target.checked;changed()});
 
 /* ---------- Ergebnis ---------- */
@@ -691,9 +700,13 @@ function resultText(){
   t+='\nStrafen:\n';
   R.forEach(r=>{
     const parts=r.here?S.cats.map((c,k)=>r.lines[k].n?`${r.lines[k].n}× ${c.name}`:'').filter(Boolean):['fehlt'];
+    if(r.lane)parts.push('Bahn '+eur(r.lane));
     t+=`${r.name}: ${eur(r.total)}${parts.length?' ('+parts.join(', ')+')':''}\n`;
   });
-  return t+`\nKasse gesamt: ${eur(total)}`;
+  t+=`\nKasse gesamt: ${eur(total)}`;
+  if(S.laneMode==='split')t+=`\n(enthält Bahnmiete ${eur(S.lane)}, je Anwesendem ${eur(R.find(r=>r.here)?.lane||0)})`;
+  else t+=`\nBahnmiete: −${eur(S.lane)}\nKasse nach Bahnmiete: ${eur(total-S.lane)}`;
+  return t;
 }
 $('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(resultText());$('note').textContent='Ergebnis kopiert – jetzt z. B. in die Vereinsgruppe einfügen.'}
