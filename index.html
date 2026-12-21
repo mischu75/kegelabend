@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kegelabend</title>
+<meta name="theme-color" content="#2b1c10">
+<meta name="claude:search" content="Erfassungsbogen für einen Kegelabend mit zehn Spielern samt Profilbildern. Zehn Spielblätter für beliebte Kegelspiele wie Hausnummer, 17 und 4, Tannenbaum oder Sargnageln erfassen jeden Wurf; Gossen, Tageszahl-Treffer und verlorene Spiele fließen automatisch in die Strafenauswertung und die Kasse. Optik einer Kegelbahn in Ahornholz mit roten Kegelstreifen, als Strafenrechner, Kegelliste oder Spielblock.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4e6cf,#1d1611);--card:light-dark(#fffaf1,#2a2018);--ink:light-dark(#2b1c10,#f4e6cf);--mut:light-dark(#7a6450,#b9a38b);
+--wood:light-dark(#d9a865,#5a3d22);--wood2:light-dark(#c8914c,#4a311b);--red:light-dark(#c8202f,#ff5a64);--line:light-dark(#e6d3b6,#3d2f23);--dark:#2b1c10;--gold:#ffcf6b;--hi:light-dark(#fff1d2,#3a2b1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0}
+h2{font-size:32px;line-height:1.05;margin:0 0 4px}
+h3{line-height:1.1}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;color:inherit}
+button,a.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:600}
+a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+input{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;width:100%}
+.scroll{overflow-x:auto}
+.mut{color:var(--mut);font-size:14px}
+
+header{background:repeating-linear-gradient(90deg,var(--wood) 0 38px,var(--wood2) 38px 40px);color:var(--ink);padding:22px 0 26px;border-bottom:6px solid var(--red)}
+.hrow{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.meta label{display:grid;gap:2px;font-size:14px;font-weight:600}
+.meta input{width:auto;background:color-mix(in srgb,var(--card) 85%,transparent)}
+.tz{display:flex;align-items:center;gap:10px;background:var(--dark);color:#f4e6cf;border-radius:14px;padding:8px 10px 8px 16px}
+.tz b{font:800 46px/1 "Barlow Condensed",sans-serif;color:var(--gold);min-width:1ch;text-align:center}
+.tz span{font-size:13px;line-height:1.2}
+.tz button{background:#3d2a1b;border-color:#5a3d22;color:#f4e6cf}
+.pins{display:block;width:84px;height:84px;flex:none}
+
+nav.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.bar .wrap{display:flex;gap:8px;padding-block:8px;align-items:center;flex-wrap:wrap}
+nav.bar .sum{margin-inline-start:auto;font-weight:600}
+nav.bar .sum b{font:800 24px "Barlow Condensed";color:var(--red)}
+section{padding:26px 0}
+.lead{color:var(--mut);margin:0 0 16px;max-width:70ch}
+
+/* Avatare */
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;font:700 18px "Barlow Condensed";color:#fff;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.avb{padding:0;border:0;background:none;min-height:0;position:relative;border-radius:50%;flex:none}
+.avb .av{width:56px;height:56px;font-size:22px}
+.avb small{position:absolute;inset-inline-end:-4px;bottom:-2px;background:var(--dark);color:#f4e6cf;border-radius:8px;font-size:11px;padding:1px 5px}
+
+/* Spielerkarten */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;display:grid;gap:8px}
+.p.off{opacity:.55}
+.ph{display:flex;align-items:center;gap:10px}
+.ph input{font:700 22px "Barlow Condensed";border:0;background:transparent;padding:0 4px;min-height:40px}
+.ph input:hover,.ph input:focus{background:var(--bg)}
+.ph .t{font:800 26px "Barlow Condensed";color:var(--red);white-space:nowrap}
+.here{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);cursor:pointer;min-height:32px}
+.here input{width:20px;min-height:20px;accent-color:var(--red)}
+.c{display:grid;grid-template-columns:minmax(0,1fr) 48px 44px 48px;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:8px}
+.c .l{font-weight:600;line-height:1.2}.c .l small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.c button{padding:0;font-size:24px;line-height:1}
+.c .plus{background:var(--dark);color:#f4e6cf;border-color:var(--dark)}
+.c .n{text-align:center;font:800 28px "Barlow Condensed"}
+.p.off .c{display:none}
+.absent{font-size:14px;color:var(--mut);display:none}.p.off .absent{display:block}
+
+/* Spiele */
+#games{background:var(--hi);border-block:1px solid var(--line)}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;align-content:start}
+.gc h3{font-size:24px;margin:0;display:flex;gap:10px;align-items:center}
+.gc h3 i{font-style:normal;background:var(--red);color:#fff;border-radius:8px;font-size:16px;padding:0 8px}
+.gc p{margin:0;font-size:15px}
+.gc .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.gc label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.gc label input{width:4.5em;text-align:center}
+.played{display:grid;gap:8px;margin-bottom:22px}
+.pl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.pl b{font:700 20px "Barlow Condensed"}
+.pl .s{flex:1 1 14em;font-size:14px;color:var(--mut)}
+.pl .live{color:var(--red);font-weight:600}
+
+#gpanel{background:var(--card);border:2px solid var(--dark);border-radius:18px;margin-bottom:24px;overflow:clip}
+#gpanel:empty{display:none}
+.gh{background:var(--dark);color:#f4e6cf;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gh h3{font-size:28px;margin:0;flex:1 1 auto}
+.gh button{background:#3d2a1b;border-color:#5a3d22;color:#f4e6cf}
+.grule{padding:10px 16px;margin:0;font-size:15px;color:var(--mut);border-bottom:1px solid var(--line)}
+.gr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.gr.cur{background:var(--hi);box-shadow:inset 5px 0 0 var(--red)}
+.gr .nm{font-weight:600;line-height:1.2}
+.gr .nm em{font-style:normal;color:var(--red);font-size:13px;margin-inline-start:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.ch{min-width:28px;height:28px;padding:0 6px;border-radius:7px;background:var(--bg);border:1px solid var(--line);display:inline-grid;place-items:center;font:700 16px "Barlow Condensed"}
+.ch.g{background:#7a6450;color:#fff;border-color:#7a6450}
+.ch.k{background:var(--gold);color:#2b1c10;border-color:var(--gold)}
+.ch.x{text-decoration:line-through;color:var(--red)}
+.ch.ok{background:#2b1c10;color:var(--gold);border-color:#2b1c10}
+.ch.tz{box-shadow:0 0 0 2px var(--red)}
+.ch.clr{border-color:var(--red)}
+.gr .sc{text-align:end;font:800 24px/1.1 "Barlow Condensed";white-space:nowrap}
+.gr .sc small{display:block;font:500 13px Barlow;color:var(--mut)}
+.gr.win .sc{color:#b07a00}.gr.lose .sc{color:var(--red)}
+.pad{position:sticky;bottom:0;background:var(--card);border-top:2px solid var(--dark);padding:12px 16px;display:grid;gap:8px}
+.pad .who{display:flex;gap:10px;align-items:center;font-weight:600}
+.pad .who .av{width:36px;height:36px;font-size:15px}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.keys button{font:800 26px "Barlow Condensed";min-height:52px;padding:0}
+.keys .w{grid-column:span 2;font:600 16px Barlow}
+.keys .gk{background:#7a6450;color:#fff;border-color:#7a6450}
+.keys .kk{background:var(--gold);color:#2b1c10;border-color:var(--gold)}
+.keys .st{background:var(--red);color:#fff;border-color:var(--red)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.slots button{min-height:56px;background:var(--dark);color:#f4e6cf}
+.gres{padding:14px 16px;background:var(--hi);font-size:17px}
+.gres b{font-family:"Barlow Condensed";font-size:22px}
+
+/* Kamera */
+.cam{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:20px;display:grid;gap:10px}
+.camhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.camhead h3{font-size:24px;margin:0;flex:1 1 auto}
+.cam p{margin:0}
+.vwrap{position:relative;background:#000;border-radius:12px;overflow:hidden;max-width:720px;width:100%;justify-self:center}
+.vwrap video{display:block;width:100%;height:auto}
+.vwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tip{pointer-events:none;position:absolute;left:8px;right:8px;top:8px;background:#2b1c10e6;color:#f4e6cf;border-radius:10px;padding:8px 12px;font-weight:600}
+.camstat{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.camstat b{font:800 40px/1 "Barlow Condensed";color:var(--red);min-width:2ch}
+#camlog{font-weight:600}
+#camlog button{min-height:36px;margin-inline-start:6px}
+.cset{display:grid;gap:12px;padding-top:10px;max-width:560px}
+.cset label{display:grid;gap:4px;font-weight:600}
+.cset select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
+.cset input[type=range]{min-height:32px;padding:0;accent-color:var(--red)}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+
+/* Auswertung */
+#eval{background:var(--dark);color:#f4e6cf}
+#eval .lead{color:#c9b49b}
+.res{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.res{grid-template-columns:minmax(0,1fr)}}
+.kasse{font:800 clamp(56px,10vw,96px)/1 "Barlow Condensed";color:var(--gold)}
+.kpis{display:flex;flex-wrap:wrap;gap:22px;margin:10px 0 20px}
+.kpis div{font-size:14px;color:#c9b49b}.kpis b{display:block;font:700 28px "Barlow Condensed";color:#f4e6cf}
+.rank{display:grid;gap:8px}
+.r{display:grid;grid-template-columns:32px minmax(0,8em) minmax(0,1fr) 5.5em;gap:10px;align-items:center}
+.r .av{width:32px;height:32px;font-size:14px;border-color:#2b1c10;box-shadow:none}
+.r .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .tr{height:26px;background:#3d2a1b;border-radius:6px;overflow:hidden}
+.r .fl{display:block;height:100%;background:var(--gold);border-radius:6px}
+.r.top .fl{background:#ff5a64}
+.r .v{text-align:end;font:700 22px "Barlow Condensed"}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px;border-bottom:1px solid #4a3828;text-align:end;white-space:nowrap}
+th:first-child,td:first-child{text-align:start}
+th{font-weight:600;color:#c9b49b;font-size:14px}
+tfoot td{font-weight:700;border-bottom:0;border-top:2px solid #c9b49b}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#eval button{background:#3d2a1b;border-color:#5a3d22;color:#f4e6cf}
+#eval button.pri{background:#ff5a64;border-color:#ff5a64;color:#2b1c10}
+.note{font-size:14px;color:#c9b49b;margin-top:8px;min-height:1.5em}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.box h3{font-size:24px;margin:0 0 10px}
+.rate{display:grid;grid-template-columns:minmax(0,1fr) 7em 44px;gap:8px;margin-bottom:8px;align-items:center}
+.eur{text-align:end}
+.fix{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px;margin-bottom:8px;align-items:center;font-weight:600}
+.chk{display:flex;gap:8px;align-items:center;margin:4px 0 10px;font-weight:600}
+.chk input{width:20px;min-height:20px;accent-color:var(--red)}
+.arch{display:grid;gap:6px}
+.arch div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:20px;max-width:min(92vw,420px)}
+dialog::backdrop{background:#0008}
+dialog .acts{display:flex;gap:8px;justify-content:end;margin-top:14px}
+footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.keys button{min-height:48px}.r{grid-template-columns:32px minmax(0,6em) minmax(0,1fr) 5em}}
+@media(prefers-reduced-motion:no-preference){.r .fl{transition:width .3s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hrow">
+    <div style="display:flex;gap:16px;align-items:center">
+      <svg class="pins" viewBox="0 0 100 100" aria-hidden="true" id="pinsvg"></svg>
+      <div>
+        <h1>Kegelabend</h1>
+        <div class="meta" style="margin-top:8px">
+          <label>Datum<input type="date" id="date"></label>
+          <label>Bahn / Ort<input type="text" id="place" placeholder="z. B. Bahn 2" style="width:10em"></label>
+        </div>
+      </div>
+    </div>
+    <div class="tz">
+      <span>Tageszahl<br>des Abends</span>
+      <b id="tzv">–</b>
+      <button id="tzdraw" type="button" title="Tageszahl auslosen">Auslosen</button>
+    </div>
+  </div>
+</header>
+
+<nav class="bar"><div class="wrap">
+  <a class="btn" href="#erfassung">Spieler</a>
+  <a class="btn" href="#games">Spiele</a>
+  <a class="btn" href="#eval">Auswertung</a>
+  <span class="sum">Kasse: <b id="navsum">0,00 €</b></span>
+</div></nav>
+
+<section id="erfassung"><div class="wrap">
+  <h2>Spieler &amp; Strafen</h2>
+  <p class="lead">Auf das Bild tippen, um ein Foto zu wählen; Namen antippen zum Ändern. Gossen, Tageszahl-Treffer und verlorene Spiele aus den Spielblättern werden automatisch mitgezählt – mit + und − lässt sich nachkorrigieren.</p>
+  <div class="grid" id="players"></div>
+  <div class="acts"><button id="undo" type="button" disabled>↶ Letzte Zählung rückgängig</button></div>
+</div></section>
+
+<section id="games"><div class="wrap">
+  <h2>Spielblätter</h2>
+  <p class="lead">Spiel wählen und starten – es spielen alle als anwesend markierten Spieler in der Reihenfolge oben. Jeder Wurf wird über die Zahlentasten erfasst, die Wertung läuft automatisch.</p>
+  <div class="cam" id="cam">
+    <div class="camhead"><h3>Live-Kamera</h3>
+      <button type="button" class="pri" id="camon">Kamera starten</button>
+      <button type="button" id="camcal" disabled>Lampen festlegen</button>
+    </div>
+    <p class="mut" id="camhelp">Handy in eine Halterung mit Blick auf die Kegelanzeige stellen, Kamera starten und einmal die vier äußeren Lampen antippen. Danach wird jeder Wurf automatisch beim Spieler eingetragen, der gerade dran ist.</p>
+    <div class="vwrap" id="vwrap" hidden><video id="vid" playsinline muted autoplay></video><canvas id="ovl"></canvas><div class="tip" id="camtip" hidden></div></div>
+    <div class="camstat" id="camstat" hidden><span>Erkannt:</span><b id="camnow">–</b><span id="camlog" aria-live="polite"></span></div>
+    <details id="camset"><summary>Erkennung einstellen</summary>
+      <div class="cset">
+        <label>Lampen zeigen
+          <select id="cm_stand"><option value="0">gefallene Kegel</option><option value="1">stehende Kegel</option></select></label>
+        <label>Messart
+          <select id="cm_mode"><option value="red">Rot-Anteil (rote/orange Lampen)</option><option value="bright">Helligkeit (andere Farben)</option></select></label>
+        <label>Schwelle: <output id="cm_thrv"></output>
+          <input type="range" id="cm_thr" min="5" max="250" step="1"></label>
+        <label>Ruhezeit bis zur Wertung: <output id="cm_stabv"></output>
+          <input type="range" id="cm_stab" min="300" max="4000" step="100"></label>
+        <label id="zoomrow" hidden>Zoom: <output id="cm_zoomv"></output>
+          <input type="range" id="cm_zoom" step="0.1"></label>
+        <label class="chk"><input type="checkbox" id="cm_auto"> Würfe automatisch eintragen (sonst erst bestätigen)</label>
+        <p class="mut">Die Zahlen an den Lampen zeigen den Messwert. Leuchtende Lampen sollten deutlich über der Schwelle liegen, dunkle deutlich darunter.</p>
+      </div>
+    </details>
+  </div>
+  <div id="gpanel"></div>
+  <div class="played" id="played"></div>
+  <div class="gcards" id="gcards"></div>
+</div></section>
+
+<section id="eval"><div class="wrap">
+  <h2>Auswertung</h2>
+  <p class="lead" id="evalsub">Strafen werden automatisch berechnet.</p>
+  <div class="res">
+    <div>
+      <div style="color:#c9b49b;font-size:14px">Gesamt in die Kasse</div>
+      <div class="kasse" id="kasse">0,00 €</div>
+      <div class="kpis" id="kpis"></div>
+      <div class="rank" id="rank"></div>
+    </div>
+    <div>
+      <div class="scroll"><table id="tbl"></table></div>
+      <div class="acts">
+        <button class="pri" id="copy" type="button">Ergebnis kopieren</button>
+        <button id="save" type="button">Abend abschließen &amp; archivieren</button>
+        <button id="reset" type="button">Neuer Abend</button>
+      </div>
+      <div class="note" id="note" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap cols">
+  <div class="box">
+    <h3>Strafenkatalog</h3>
+    <div id="rates"></div>
+    <button id="addcat" type="button">+ Strafe hinzufügen</button>
+    <h3 style="margin-top:18px">Pauschalen &amp; Automatik</h3>
+    <label class="fix">Grundbeitrag je anwesendem Spieler (€)<input class="eur" id="base" inputmode="decimal"></label>
+    <label class="fix">Fehlgeld bei Abwesenheit (€)<input class="eur" id="absentfee" inputmode="decimal"></label>
+    <label class="chk"><input type="checkbox" id="autotz"> Würfe mit der Tageszahl automatisch als Strafe zählen</label>
+    <p class="mut">Die Beträge sind Beispielwerte – an eure Satzung anpassen. Sie bleiben für die nächsten Abende gespeichert.</p>
+  </div>
+  <div class="box">
+    <h3>Archiv</h3>
+    <div class="arch" id="arch"></div>
+    <p class="mut">Eingaben, Fotos und Archiv werden nur in diesem Browser auf diesem Gerät gespeichert. Zur Sicherheit das Ergebnis am Ende kopieren und z. B. in die Vereinsgruppe stellen.</p>
+  </div>
+</div></section>
+
+<footer><div class="wrap">Kegelabend · Strafenrechner und Spielblock für 10 Spieler mit Live-Kamera-Erfassung</div></footer>
+
+<input type="file" id="file" accept="image/*" hidden>
+<dialog id="dlg"><p id="dlgt"></p><div class="acts"><button id="dlgno" type="button">Abbrechen</button><button class="pri" id="dlgok" type="button">OK</button></div></dialog>
+
+<script>
+{
+const KEY='kegelabend-v1',NP=10;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(Math.round(n*100)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const num=s=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)?v:0};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return '';const [y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+const COLORS=['#c8202f','#1f5f8b','#b07a00','#6b3fa0','#0d7680','#a0522d','#4a6b1f','#b03a76','#3d4f6b','#7a6450'];
+let uid=Date.now();
+
+/* ---------- Spielblätter ---------- */
+const GAMES=[
+ {id:'vollen',name:'In die Vollen',type:'sum',cfg:{n:5},lab:{n:'Würfe'},rule:'Jeder wirft hintereinander {n} Würfe in die vollen Bilder. Die meisten Holz gewinnen, die wenigsten verlieren.'},
+ {id:'abr',name:'Abräumen',type:'clear',cfg:{n:5},lab:{n:'Würfe'},rule:'{n} Würfe je Spieler. Gefallene Kegel bleiben liegen, bis alle neun abgeräumt sind – dann wird neu aufgestellt. Die meisten Holz gewinnen.'},
+ {id:'grh',name:'Große Hausnummer',type:'house',big:true,cfg:{},rule:'3 Würfe. Nach jedem Wurf legt der Spieler fest, ob er als Hunderter, Zehner oder Einer zählt. Die höchste Hausnummer gewinnt.'},
+ {id:'klh',name:'Kleine Hausnummer',type:'house',big:false,cfg:{},rule:'Wie die große Hausnummer – aber die niedrigste Zahl gewinnt, die höchste verliert.'},
+ {id:'bj',name:'17 und 4',type:'bj',cfg:{},rule:'Die Würfe werden addiert, der Spieler kann jederzeit „Stopp“ sagen. Wer am nächsten an 21 liegt, gewinnt. Wer über 21 kommt, hat sich überworfen.'},
+ {id:'runter',name:'Hundert runter',type:'down',cfg:{start:100},lab:{start:'Start'},rule:'Reihum ein Wurf. Jeder zählt von {start} herunter und muss genau auf 0 kommen; wer überwirft, dessen Wurf zählt nicht. Wer zuerst bei 0 ist, gewinnt; der größte Rest verliert.'},
+ {id:'tanne',name:'Tannenbaum',type:'ladder',cfg:{rounds:20},lab:{rounds:'Runden'},rule:'Reihum ein Wurf. Nacheinander müssen genau 1, 2, 3 … bis 9 Holz fallen. Wer zuerst oben ist, gewinnt; sonst zählt nach {rounds} Runden die höchste Stufe.'},
+ {id:'kranz',name:'Kranzkegeln',type:'kranz',cfg:{n:10},lab:{n:'Würfe'},rule:'{n} Würfe je Spieler. Gezählt werden Kränze – acht Kegel fallen, der König bleibt stehen (Taste „Kranz“). Bei Gleichstand entscheidet das Holz.'},
+ {id:'sarg',name:'Sargnageln',type:'nail',cfg:{lives:3},lab:{lives:'Nägel'},rule:'Reihum ein Wurf. Wer in einer Runde am wenigsten wirft, bekommt einen Nagel. Wer zuerst {lives} Nägel hat, liegt im Sarg und verliert.'},
+ {id:'schwein',name:'Schwein',type:'pig',cfg:{},rule:'Reihum ein Wurf. Wer weniger wirft als sein Vordermann, bekommt einen Buchstaben von S-C-H-W-E-I-N. Wer das Wort voll hat, verliert.'}
+];
+const GD=Object.fromEntries(GAMES.map(g=>[g.id,g]));
+const ruleTxt=(d,cfg)=>d.rule.replace(/\{(\w+)\}/g,(_,k)=>cfg[k]);
+const SLOTN=['Hunderter','Zehner','Einer'];
+
+function play(g){
+  const d=GD[g.gid],k=g.ps.length,c=g.cfg,T=g.t;
+  const th=g.ps.map(()=>[]);
+  T.forEach(x=>th[x.p].push(x));
+  const R={cur:-1,done:false,rows:[],win:[],lose:[],max:9,slot:null,stop:false,kranz:d.type==='kranz'};
+  const throwsOf=i=>th[i].filter(x=>!x.stop);
+  const sumOf=i=>throwsOf(i).reduce((a,x)=>a+x.v,0);
+  let val=[],fin=[];
+  const rank=(lowWins)=>{
+    const v=lowWins?val.map(x=>-x):val;
+    const mx=Math.max(...v),mn=Math.min(...v);
+    R.win=v.map((x,i)=>x===mx?i:-1).filter(i=>i>=0);
+    R.lose=mx===mn?[]:v.map((x,i)=>x===mn?i:-1).filter(i=>i>=0);
+  };
+  const chip=(x,cls='')=>({t:x.g?'G':x.k?'K':String(x.v),cls:(x.g?'g ':x.k?'k ':'')+cls,x});
+  const block=['sum','clear','house','bj','kranz'].includes(d.type);
+
+  if(block){
+    for(let i=0;i<k;i++){
+      const ts=throwsOf(i),s=sumOf(i);let chips=ts.map(x=>chip(x)),txt='',sub='',f=false;
+      if(d.type==='sum'){val[i]=s;txt=s;sub='Holz';f=ts.length>=c.n}
+      if(d.type==='clear'){let rem=9;chips=ts.map(x=>{rem-=x.v;const cl=rem<=0;if(cl)rem=9;return chip(x,cl?'clr':'')});val[i]=s;txt=s;sub='Holz';f=ts.length>=c.n}
+      if(d.type==='kranz'){const kr=ts.filter(x=>x.k).length;val[i]=kr*1000+s;txt=kr+' Kr.';sub=s+' Holz';f=ts.length>=c.n}
+      if(d.type==='house'){let n=0;chips=ts.map(x=>{if(x.slot!=null)n+=x.v*10**(2-x.slot);return {t:x.v+(x.slot!=null?' '+'HZE'[x.slot]:' ?'),cls:x.g?'g':'',x}});val[i]=n;txt=String(n).padStart(3,'0');sub='Nummer';f=ts.length>=3&&ts.every(x=>x.slot!=null)}
+      if(d.type==='bj'){const st=th[i].some(x=>x.stop);val[i]=s>21?-1:s;txt=s;sub=s>21?'überworfen':st?'gestoppt':'';f=st||s>=21}
+      fin[i]=f;R.rows.push({chips,txt,sub});
+    }
+    R.cur=fin.indexOf(false);
+    if(R.cur<0){R.done=true;rank(d.type==='house'&&!d.big)}
+    else{
+      const i=R.cur,ts=throwsOf(i);
+      if(d.type==='clear'){let rem=9;ts.forEach(x=>{rem-=x.v;if(rem<=0)rem=9});R.max=rem}
+      if(d.type==='house'){const last=ts[ts.length-1];if(last&&last.slot==null){const used=ts.map(x=>x.slot).filter(x=>x!=null);R.slot=[0,1,2].filter(s=>!used.includes(s))}}
+      if(d.type==='bj')R.stop=ts.length>0;
+    }
+  }else{
+    const st=g.ps.map(()=>d.type==='down'?c.start:0);
+    const chips=g.ps.map(()=>[]);
+    let prev=null,roundV=[];
+    for(let n=0;n<T.length&&!R.done;n++){
+      const x=T[n],i=x.p;let cls='';
+      if(d.type==='down'){if(x.v<=st[i])st[i]-=x.v;else cls='x';if(st[i]===0){R.done=true;R.win=[i];const o=st.map((v,j)=>j===i?-1:v),mx=Math.max(...o);R.lose=o.map((v,j)=>v===mx&&mx>0?j:-1).filter(j=>j>=0)}}
+      if(d.type==='ladder'){if(x.v===st[i]+1&&!x.g){st[i]++;cls='ok'}if(st[i]>=9){R.done=true;R.win=[i];const o=st.map((v,j)=>j===i?99:v),mn=Math.min(...o);R.lose=o.map((v,j)=>v===mn?j:-1).filter(j=>j>=0)}}
+      if(d.type==='pig'){if(prev!=null&&x.v<prev){st[i]++;cls='x'}prev=x.v;if(st[i]>=7){R.done=true;R.lose=[i];const mn=Math.min(...st);R.win=st.map((v,j)=>v===mn?j:-1).filter(j=>j>=0)}}
+      chips[i].push(chip(x,cls));
+      if(d.type==='nail'){roundV.push([i,x.v,chips[i].length-1]);if(roundV.length===k){const mn=Math.min(...roundV.map(r=>r[1]));roundV.forEach(([j,v,ci])=>{if(v===mn){st[j]++;chips[j][ci].cls+=' x'}});roundV=[];
+        if(st.some(v=>v>=c.lives)){R.done=true;R.lose=st.map((v,j)=>v>=c.lives?j:-1).filter(j=>j>=0);const mn2=Math.min(...st);R.win=st.map((v,j)=>v===mn2?j:-1).filter(j=>j>=0)}}}
+    }
+    if(d.type==='ladder'&&!R.done&&T.length>=c.rounds*k){R.done=true;val=st.slice();rank(false)}
+    if(!R.done)R.cur=T.length%k;
+    for(let i=0;i<k;i++){
+      let txt,sub;
+      if(d.type==='down'){txt=st[i];sub='Rest'}
+      if(d.type==='ladder'){txt=st[i];sub=st[i]<9?'nächste: '+(st[i]+1):'oben'}
+      if(d.type==='nail'){txt='✝'.repeat(st[i])||'0';sub=st[i]+' von '+c.lives+' Nägeln'}
+      if(d.type==='pig'){txt='SCHWEIN'.slice(0,st[i])||'–';sub=st[i]+' / 7'}
+      R.rows.push({chips:chips[i],txt,sub});
+    }
+    if(d.type==='ladder'&&R.cur>=0)R.target=st[R.cur]+1;
+    if(d.type==='down'&&R.cur>=0)R.rest=st[R.cur];
+  }
+  if(R.win.length&&R.lose.length&&R.win.length===k)R.lose=[];
+  return R;
+}
+
+/* ---------- Zustand ---------- */
+const defCats=()=>[
+  {id:'gosse',name:'Gosse',price:0.10},
+  {id:'verl',name:'Verlorenes Spiel',price:0.50},
+  {id:'tz',name:'Tageszahl',price:0.20}
+];
+const mkPlayers=prev=>Array.from({length:NP},(_,i)=>{const p=prev?.[i];return {name:p?.name||('Spieler '+(i+1)),img:p?.img||'',here:true,c:{}}});
+const fresh=prev=>({
+  v:2,date:today(),place:prev?.place||'',tz:null,autoTz:prev?.autoTz??true,
+  players:mkPlayers(prev?.players),
+  cats:prev?.cats||defCats(),
+  base:prev?.base??0,absentfee:prev?.absentfee??3,
+  archive:prev?.archive||[],hist:[],games:[],active:null
+});
+function migrate(x){
+  if(!x||!x.players)return null;
+  while(x.players.length<NP)x.players.push({name:'Spieler '+(x.players.length+1),img:'',here:true,c:{}});
+  x.players.forEach(p=>{p.c=p.c||{};p.img=p.img||''});
+  x.games=x.games||[];x.active=x.active??null;x.autoTz=x.autoTz??true;x.hist=x.hist||[];x.archive=x.archive||[];x.v=2;
+  return x;
+}
+let S;
+function load(d){
+  const a=migrate(d);if(a)return a;
+  try{const x=migrate(JSON.parse(localStorage.getItem(KEY)));if(x)return x}catch(e){}
+  return fresh();
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('note').textContent='Speichern im Browser nicht möglich (evtl. zu große Fotos).'}}
+
+/* automatisch erfasste Strafen aus den Spielen */
+function autoCounts(){
+  const A=S.players.map(()=>({}));
+  const inc=(pi,c)=>{A[pi][c]=(A[pi][c]||0)+1};
+  S.games.forEach(g=>{
+    g.t.forEach(x=>{if(x.stop)return;const pi=g.ps[x.p];if(x.g)inc(pi,'gosse');if(S.autoTz&&S.tz&&!x.g&&x.v===S.tz)inc(pi,'tz')});
+    const R=play(g);if(R.done)R.lose.forEach(i=>inc(g.ps[i],'verl'));
+  });
+  return A;
+}
+const cnt=(A,i,c)=>Math.max(0,(S.players[i].c[c]||0)+(A[i][c]||0));
+
+function calc(){
+  const A=autoCounts();
+  return S.players.map((p,i)=>{
+    const lines=S.cats.map(c=>{const n=cnt(A,i,c.id);return {n,sum:p.here?n*c.price:0}});
+    const fees=p.here?S.base:S.absentfee;
+    return {i,name:p.name||('Spieler '+(i+1)),here:p.here,lines,fees,total:lines.reduce((a,l)=>a+l.sum,0)+fees};
+  });
+}
+
+/* ---------- Darstellung ---------- */
+function av(i,cls='av'){
+  const p=S.players[i];
+  if(p.img)return `<img class="${cls}" src="${esc(p.img)}" alt="">`;
+  const ini=(p.name||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  return `<span class="${cls}" style="background:${COLORS[i%10]}" aria-hidden="true">${esc(ini)}</span>`;
+}
+function drawPins(){
+  const pos=[[50,14],[34,32],[66,32],[18,50],[50,50],[82,50],[34,68],[66,68],[50,86]];
+  $('pinsvg').innerHTML=`<rect x="2" y="2" width="96" height="96" rx="14" fill="#2b1c10"/>`+pos.map(([x,y],i)=>
+    `<circle cx="${x}" cy="${y}" r="9" fill="${S.tz===i+1?'#ffcf6b':'#f4e6cf'}"/><rect x="${x-9}" y="${y-2}" width="18" height="4" fill="#c8202f"/>`).join('');
+}
+function renderPlayers(){
+  $('players').innerHTML=S.players.map((p,i)=>`
+  <div class="p ${p.here?'':'off'}">
+    <div class="ph"><button type="button" class="avb" data-img="${i}" aria-label="Foto für ${esc(p.name)} wählen">${av(i)}<small>Foto</small></button>
+      <input id="name${i}" data-name="${i}" value="${esc(p.name)}" aria-label="Name Spieler ${i+1}"><span class="t" id="tot${i}"></span></div>
+    <label class="here"><input type="checkbox" id="here${i}" data-here="${i}" ${p.here?'checked':''}> anwesend${p.img?` · <a href="#" data-noimg="${i}" style="color:inherit">Foto entfernen</a>`:''}</label>
+    <div class="absent">Fehlt heute – Fehlgeld wird berechnet.</div>
+    ${S.cats.map(c=>`
+    <div class="c">
+      <div class="l">${esc(c.name)}<small>${eur(c.price)} je Mal</small></div>
+      <button type="button" data-d="-1" data-p="${i}" data-c="${esc(c.id)}" aria-label="${esc(c.name)} minus">−</button>
+      <div class="n" data-n="${i}|${esc(c.id)}">0</div>
+      <button type="button" class="plus" data-d="1" data-p="${i}" data-c="${esc(c.id)}" aria-label="${esc(c.name)} plus">+</button>
+    </div>`).join('')}
+  </div>`).join('');
+}
+function renderRates(){
+  $('rates').innerHTML=S.cats.map((c,k)=>`
+  <div class="rate">
+    <input value="${esc(c.name)}" data-cn="${k}" aria-label="Bezeichnung">
+    <input class="eur" value="${c.price.toFixed(2).replace('.',',')}" data-cp="${k}" inputmode="decimal" aria-label="Betrag in Euro">
+    <button type="button" data-cdel="${k}" aria-label="Strafe entfernen" title="Entfernen">✕</button>
+  </div>`).join('');
+  $('base').value=S.base.toFixed(2).replace('.',',');
+  $('absentfee').value=S.absentfee.toFixed(2).replace('.',',');
+  $('autotz').checked=S.autoTz;
+}
+function renderArchive(){
+  $('arch').innerHTML=S.archive.length?S.archive.slice().reverse().map(a=>`
+    <div><span>${esc(fmtDate(a.date))}${a.place?' · '+esc(a.place):''}${a.games?' · '+a.games+' Spiele':''}<br><span class="mut">Meiste Strafen: ${esc(a.top)}</span></span><b>${eur(a.total)}</b></div>`).join('')
+    :'<p class="mut">Noch keine abgeschlossenen Abende.</p>';
+}
+function renderCards(){
+  $('gcards').innerHTML=GAMES.map((d,n)=>`
+  <div class="gc">
+    <h3><i>${n+1}</i>${esc(d.name)}</h3>
+    <p id="rule_${d.id}">${esc(ruleTxt(d,d.cfg))}</p>
+    <div class="row">
+      ${Object.keys(d.cfg).map(k=>`<label>${d.lab[k]} <input id="cfg_${d.id}_${k}" data-cfg="${d.id}|${k}" value="${d.cfg[k]}" inputmode="numeric"></label>`).join('')}
+      <button type="button" class="pri" data-start="${d.id}">Spiel starten</button>
+    </div>
+  </div>`).join('');
+}
+const names=(g,arr)=>arr.map(i=>S.players[g.ps[i]].name).join(', ');
+function renderPlayed(){
+  $('played').innerHTML=S.games.length?'<h3 style="margin:0;font-size:24px">Heute gespielt</h3>'+S.games.map((g,n)=>{
+    const R=play(g);
+    const s=R.done?`Gewinner: ${esc(names(g,R.win))}${R.lose.length?' · Verloren: '+esc(names(g,R.lose)):''}`:'<span class="live">läuft</span>';
+    return `<div class="pl"><b>${n+1}. ${esc(GD[g.gid].name)}</b><span class="s">${s}</span><button type="button" data-open="${g.id}">${S.active===g.id?'Geöffnet':'Öffnen'}</button><button type="button" data-del="${g.id}" aria-label="Spiel löschen">✕</button></div>`}).join(''):'';
+}
+function renderGame(){
+  const g=S.games.find(x=>x.id===S.active);
+  if(!g){$('gpanel').innerHTML='';return}
+  const d=GD[g.gid],R=play(g);
+  let rows=g.ps.map((pi,i)=>{const r=R.rows[i];
+    const st=R.done?(R.win.includes(i)?' win':R.lose.includes(i)?' lose':''):'';
+    return `<div class="gr${i===R.cur?' cur':''}${st}">${av(pi)}
+      <div><div class="nm">${esc(S.players[pi].name)}${R.done&&R.win.includes(i)?'<em>Gewinner</em>':''}${R.done&&R.lose.includes(i)?'<em>verloren</em>':''}</div>
+      <div class="chips">${r.chips.map(c=>`<span class="ch ${c.cls}${S.tz&&!c.x.g&&c.x.v===S.tz?' tz':''}">${esc(c.t)}</span>`).join('')}</div></div>
+      <div class="sc">${esc(r.txt)}<small>${esc(r.sub||'')}</small></div></div>`}).join('');
+  let pad='';
+  if(R.done){
+    pad=`<div class="gres">Spiel beendet. Gewinner: <b>${esc(names(g,R.win))}</b>${R.lose.length?` · Verloren: <b>${esc(names(g,R.lose))}</b> – je 1× „Verlorenes Spiel“ wurde automatisch eingetragen.`:' · Kein Verlierer (Gleichstand).'}</div>`;
+  }else{
+    const pi=g.ps[R.cur];
+    let hint='';
+    if(R.slot)hint='Wohin zählt der Wurf?';
+    else if(d.type==='clear')hint=R.max<9?`noch ${R.max} Kegel stehen`:'volles Bild';
+    else if(d.type==='ladder')hint=`braucht genau ${R.target}`;
+    else if(d.type==='down')hint=`Rest ${R.rest}`;
+    const keys=R.slot?`<div class="slots">${[0,1,2].map(s=>`<button type="button" data-slot="${s}" ${R.slot.includes(s)?'':'disabled'}>als ${SLOTN[s]}</button>`).join('')}</div>`
+      :`<div class="keys">${[1,2,3,4,5,6,7,8,9,0].map(v=>`<button type="button" data-v="${v}" ${v>R.max?'disabled':''}>${v}</button>`).join('')}
+        <button type="button" class="w gk" data-gosse="1">Gosse</button>
+        ${R.kranz?`<button type="button" class="w kk" data-kranz="1" ${R.max<8?'disabled':''}>Kranz</button>`:''}
+        ${d.type==='bj'?`<button type="button" class="w st" data-stop="1" ${R.stop?'':'disabled'}>Stopp</button>`:''}
+        <button type="button" class="w" data-back="1" ${g.t.length?'':'disabled'}>↶ Wurf löschen</button></div>`;
+    pad=`<div class="pad"><div class="who">${av(pi)}<span>${esc(S.players[pi].name)} ist dran${hint?' · '+esc(hint):''}</span></div>${keys}</div>`;
+  }
+  $('gpanel').innerHTML=`<div class="gh"><h3>${esc(d.name)}</h3>${R.done?`<button type="button" data-back="1">↶ Letzten Wurf löschen</button>`:''}<button type="button" data-close="1">Schließen</button></div>
+    <p class="grule">${esc(ruleTxt(d,g.cfg))}</p>${rows}${pad}`;
+}
+function renderEval(){
+  const A=autoCounts(),R=calc();
+  const total=R.reduce((a,r)=>a+r.total,0);
+  R.forEach(r=>{const t=$('tot'+r.i);if(t)t.textContent=eur(r.total)});
+  document.querySelectorAll('[data-n]').forEach(e=>{const [i,c]=e.dataset.n.split('|');e.textContent=cnt(A,+i,c)});
+  $('kasse').textContent=eur(total);$('navsum').textContent=eur(total);
+  const here=R.filter(r=>r.here).length;
+  const tot=k=>R.reduce((a,r)=>a+(r.here?r.lines[k].n:0),0);
+  $('kpis').innerHTML=`<div>Anwesend<b>${here} von ${R.length}</b></div><div>Spiele<b>${S.games.filter(g=>play(g).done).length}</b></div>`+S.cats.map((c,k)=>`<div>${esc(c.name)}<b>${tot(k)}×</b></div>`).join('');
+  const sorted=R.slice().sort((a,b)=>b.total-a.total);
+  const max=Math.max(...sorted.map(r=>r.total),0.01);
+  $('rank').innerHTML=sorted.map((r,k)=>`<div class="r ${k===0&&r.total>0?'top':''}">${av(r.i)}<span class="nm">${esc(r.name)}${r.here?'':' <span style="color:#c9b49b">(fehlt)</span>'}</span><span class="tr"><span class="fl" style="width:${r.total/max*100}%"></span></span><span class="v">${eur(r.total)}</span></div>`).join('');
+  $('evalsub').textContent=[S.tz?'Tageszahl '+S.tz:'',fmtDate(S.date),S.place].filter(Boolean).join(' · ');
+  $('tbl').innerHTML=`<thead><tr><th>Spieler</th>${S.cats.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>Pauschale</th><th>Summe</th></tr></thead><tbody>`+
+    R.map(r=>`<tr><td>${esc(r.name)}</td>${r.lines.map(l=>`<td>${r.here?l.n+'×':'–'}</td>`).join('')}<td>${eur(r.fees)}</td><td><b>${eur(r.total)}</b></td></tr>`).join('')+
+    `</tbody><tfoot><tr><td>Gesamt</td>${S.cats.map((c,k)=>`<td>${eur(tot(k)*c.price)}</td>`).join('')}<td>${eur(R.reduce((a,r)=>a+r.fees,0))}</td><td>${eur(total)}</td></tr></tfoot>`;
+  $('tzv').textContent=S.tz??'–';
+  $('undo').disabled=!S.hist.length;
+  drawPins();
+}
+function renderAll(){
+  $('date').value=S.date||'';$('place').value=S.place||'';
+  renderPlayers();renderRates();renderArchive();renderCards();renderGames();
+}
+function renderGames(){renderGame();renderPlayed();renderEval()}
+function changed(){persist();renderEval()}
+
+/* ---------- Ereignisse: Spieler ---------- */
+$('players').addEventListener('click',e=>{
+  const ni=e.target.closest('[data-noimg]');
+  if(ni){e.preventDefault();S.players[+ni.dataset.noimg].img='';persist();renderPlayers();renderGames();return}
+  const im=e.target.closest('[data-img]');
+  if(im){imgTarget=+im.dataset.img;$('file').value='';$('file').click();return}
+  const b=e.target.closest('button[data-d]');if(!b)return;
+  const i=+b.dataset.p,c=b.dataset.c,d=+b.dataset.d,p=S.players[i];
+  if(d<0&&cnt(autoCounts(),i,c)<=0)return;
+  p.c[c]=(p.c[c]||0)+d;S.hist.push([i,c,d]);if(S.hist.length>200)S.hist.shift();
+  changed();
+});
+$('players').addEventListener('input',e=>{const t=e.target;if(t.dataset.name!=null){S.players[+t.dataset.name].name=t.value;persist();renderGames()}});
+$('players').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.name!=null)renderPlayers();
+  if(t.dataset.here!=null){S.players[+t.dataset.here].here=t.checked;t.closest('.p').classList.toggle('off',!t.checked);changed()}
+});
+$('undo').addEventListener('click',()=>{
+  const h=S.hist.pop();if(!h)return;const [i,c,d]=h;S.players[i].c[c]=(S.players[i].c[c]||0)-d;changed();
+});
+
+/* Foto */
+let imgTarget=-1;
+$('file').addEventListener('change',async()=>{
+  const f=$('file').files[0];if(!f||imgTarget<0)return;
+  try{
+    const url=URL.createObjectURL(f);
+    const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url});
+    const s=160,cv=document.createElement('canvas');cv.width=cv.height=s;
+    const m=Math.min(img.width,img.height);
+    cv.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);
+    URL.revokeObjectURL(url);
+    S.players[imgTarget].img=cv.toDataURL('image/jpeg',0.8);
+    persist();renderPlayers();renderGames();
+  }catch(err){$('note').textContent='Das Bild konnte nicht gelesen werden.'}
+});
+
+/* ---------- Ereignisse: Spiele ---------- */
+$('gcards').addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset.cfg)return;
+  const [gid,k]=t.dataset.cfg.split('|'),v=Math.round(num(t.value));
+  if(v>0){GD[gid].cfg[k]=v;$('rule_'+gid).textContent=ruleTxt(GD[gid],GD[gid].cfg)}
+});
+$('gcards').addEventListener('click',e=>{
+  const b=e.target.closest('[data-start]');if(!b)return;
+  const d=GD[b.dataset.start];
+  const ps=S.players.map((p,i)=>p.here?i:-1).filter(i=>i>=0);
+  if(ps.length<2){$('note').textContent='';ask('Für ein Spiel müssen mindestens zwei Spieler als anwesend markiert sein.',()=>{});return}
+  const g={id:'g'+(uid++),gid:d.id,cfg:{...d.cfg},ps,t:[]};
+  S.games.push(g);S.active=g.id;persist();renderGames();
+  $('gpanel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+});
+$('played').addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]'),dl=e.target.closest('[data-del]');
+  if(o){S.active=o.dataset.open;persist();renderGames();$('gpanel').scrollIntoView()}
+  if(dl){const g=S.games.find(x=>x.id===dl.dataset.del);ask('Spiel „'+GD[g.gid].name+'“ mit allen Würfen löschen? Daraus entstandene Strafen entfallen.',()=>{
+    S.games=S.games.filter(x=>x!==g);if(S.active===g.id)S.active=null;persist();renderGames()})}
+});
+$('gpanel').addEventListener('click',e=>{
+  const g=S.games.find(x=>x.id===S.active);if(!g)return;
+  const b=e.target.closest('button');if(!b)return;
+  const R=play(g),d=GD[g.gid];
+  if(b.dataset.close){S.active=null;persist();renderGames();return}
+  if(b.dataset.back){g.t.pop();persist();renderGames();return}
+  if(R.done)return;
+  if(b.dataset.slot!=null){
+    const ts=g.t.filter(x=>x.p===R.cur&&!x.stop);ts[ts.length-1].slot=+b.dataset.slot;
+  }else if(b.dataset.stop){g.t.push({p:R.cur,stop:true})}
+  else{
+    const x={v:0};
+    if(b.dataset.gosse)x.g=true;
+    else if(b.dataset.kranz){x.v=8;x.k=true}
+    else if(b.dataset.v!=null)x.v=+b.dataset.v;else return;
+    enterThrow(x);return;
+  }
+  persist();renderGames();
+});
+/* Wurf eintragen (Tastatur oder Kamera). Gibt den Spielernamen zurück oder null. */
+function enterThrow(x){
+  const g=S.games.find(y=>y.id===S.active);if(!g)return null;
+  const R=play(g),d=GD[g.gid];
+  if(R.done||R.slot)return null;
+  x.p=R.cur;
+  if(x.v>R.max)return null;
+  if(x.k&&!R.kranz)delete x.k;
+  if(d.type==='house'){const used=g.t.filter(y=>y.p===R.cur&&y.slot!=null).map(y=>y.slot);const free=[0,1,2].filter(s=>!used.includes(s));if(free.length===1)x.slot=free[0]}
+  g.t.push(x);persist();renderGames();
+  return S.players[g.ps[R.cur]].name;
+}
+
+/* ---------- Kopf & Einstellungen ---------- */
+$('tzdraw').addEventListener('click',()=>{
+  const go=()=>{S.tz=1+Math.floor(Math.random()*9);persist();renderGames()};
+  if(S.tz)ask('Neue Tageszahl auslosen? Die bisherige ('+S.tz+') wird ersetzt.',go);else go();
+});
+$('date').addEventListener('input',e=>{S.date=e.target.value;changed()});
+$('place').addEventListener('input',e=>{S.place=e.target.value;changed()});
+$('rates').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.cn!=null)S.cats[+t.dataset.cn].name=t.value;
+  if(t.dataset.cp!=null)S.cats[+t.dataset.cp].price=Math.max(0,num(t.value));
+  changed();
+});
+$('rates').addEventListener('change',()=>{renderPlayers();renderEval()});
+$('rates').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cdel]');if(!b)return;const k=+b.dataset.cdel;
+  ask('Strafe „'+S.cats[k].name+'“ entfernen? Bereits gezählte Werte dafür werden nicht mehr berechnet.',()=>{S.cats.splice(k,1);renderRates();renderPlayers();changed()});
+});
+$('addcat').addEventListener('click',()=>{
+  S.cats.push({id:'c'+(uid++),name:'Neue Strafe',price:0.10});renderRates();renderPlayers();changed();
+  const ins=$('rates').querySelectorAll('[data-cn]');ins[ins.length-1]?.select();
+});
+$('base').addEventListener('input',e=>{S.base=Math.max(0,num(e.target.value));changed()});
+$('absentfee').addEventListener('input',e=>{S.absentfee=Math.max(0,num(e.target.value));changed()});
+$('autotz').addEventListener('change',e=>{S.autoTz=e.target.checked;changed()});
+
+/* ---------- Ergebnis ---------- */
+function resultText(){
+  const R=calc().sort((a,b)=>b.total-a.total);
+  const total=R.reduce((a,r)=>a+r.total,0);
+  let t=`Kegelabend ${fmtDate(S.date)}${S.place?' – '+S.place:''}\n`;
+  if(S.tz)t+=`Tageszahl: ${S.tz}\n`;
+  const done=S.games.filter(g=>play(g).done);
+  if(done.length){t+='\nSpiele:\n';done.forEach(g=>{const P=play(g);t+=`• ${GD[g.gid].name}: Sieger ${names(g,P.win)}${P.lose.length?', verloren '+names(g,P.lose):''}\n`})}
+  t+='\nStrafen:\n';
+  R.forEach(r=>{
+    const parts=r.here?S.cats.map((c,k)=>r.lines[k].n?`${r.lines[k].n}× ${c.name}`:'').filter(Boolean):['fehlt'];
+    t+=`${r.name}: ${eur(r.total)}${parts.length?' ('+parts.join(', ')+')':''}\n`;
+  });
+  return t+`\nKasse gesamt: ${eur(total)}`;
+}
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(resultText());$('note').textContent='Ergebnis kopiert – jetzt z. B. in die Vereinsgruppe einfügen.'}
+  catch(e){$('note').textContent='Kopieren wurde vom Browser blockiert. Tabelle bitte manuell markieren.'}
+});
+$('save').addEventListener('click',()=>{
+  const R=calc(),total=R.reduce((a,r)=>a+r.total,0),top=R.slice().sort((a,b)=>b.total-a.total)[0];
+  ask('Abend vom '+fmtDate(S.date)+' mit '+eur(total)+' archivieren und alles für den nächsten Abend leeren?',()=>{
+    S.archive.push({date:S.date,place:S.place,total,games:S.games.filter(g=>play(g).done).length,top:top?top.name+' ('+eur(top.total)+')':'',players:R.map(r=>({name:r.name,total:r.total}))});
+    S=fresh(S);renderAll();persist();$('note').textContent='Abend archiviert. Gut Holz beim nächsten Mal!';
+  });
+});
+$('reset').addEventListener('click',()=>ask('Alle Zähler, Spiele und die Tageszahl zurücksetzen? (Namen, Fotos, Strafenkatalog und Archiv bleiben erhalten.)',()=>{S=fresh(S);renderAll();persist()}));
+
+
+/* ---------- Live-Kamera ---------- */
+const CKEY='kegelabend-cam';
+const cam={stream:null,track:null,pts:null,cal:null,cand:-1,since:0,stable:null,wake:null,timer:null,
+  cfg:{stand:false,mode:'red',thr:30,stab:1000,auto:true,zoom:null}};
+try{const c=JSON.parse(localStorage.getItem(CKEY));if(c){cam.pts=c.pts||null;Object.assign(cam.cfg,c.cfg||{})}}catch(e){}
+const camSave=()=>{try{localStorage.setItem(CKEY,JSON.stringify({pts:cam.pts,cfg:cam.cfg}))}catch(e){}};
+const vid=$('vid'),ovl=$('ovl'),proc=document.createElement('canvas'),pctx=proc.getContext('2d',{willReadFrequently:true});
+const CAL=['die oberste Lampe','die linke äußere Lampe','die rechte äußere Lampe','die unterste Lampe'];
+const KING=4; /* mittlere Lampe = König */
+
+/* 9 Lampen aus den 4 Ecken der Raute (bilinear, gleicht Schrägsicht aus) */
+function nine(c){
+  const [T,L,Rr,B]=c,out=[];
+  for(const u of [0,.5,1])for(const v of [0,.5,1])
+    out.push([(1-u)*(1-v)*T[0]+u*(1-v)*L[0]+(1-u)*v*Rr[0]+u*v*B[0],(1-u)*(1-v)*T[1]+u*(1-v)*L[1]+(1-u)*v*Rr[1]+u*v*B[1]]);
+  return out;
+}
+function syncCamUI(){
+  $('cm_stand').value=cam.cfg.stand?'1':'0';$('cm_mode').value=cam.cfg.mode;
+  $('cm_thr').value=cam.cfg.thr;$('cm_thrv').textContent=cam.cfg.thr;
+  $('cm_stab').value=cam.cfg.stab;$('cm_stabv').textContent=(cam.cfg.stab/1000).toLocaleString('de-DE')+' s';
+  $('cm_auto').checked=cam.cfg.auto;
+}
+/* Messwerte der 9 Lampen aus dem aktuellen Bild */
+function measure(){
+  const W=480,H=Math.round(W*vid.videoHeight/vid.videoWidth)||270;
+  if(proc.width!==W||proc.height!==H){proc.width=W;proc.height=H}
+  pctx.drawImage(vid,0,0,W,H);
+  const img=pctx.getImageData(0,0,W,H).data;
+  const P=nine(cam.pts).map(([x,y])=>[x*W,y*H]);
+  const step=Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1]);
+  const r=Math.max(2,Math.round(step*0.28));
+  return P.map(([cx,cy])=>{
+    const vals=[];
+    for(let y=Math.round(cy-r);y<=cy+r;y++)for(let x=Math.round(cx-r);x<=cx+r;x++){
+      if(x<0||y<0||x>=W||y>=H||(x-cx)**2+(y-cy)**2>r*r)continue;
+      const o=(y*W+x)*4,R=img[o],G=img[o+1],Bb=img[o+2];
+      vals.push(cam.cfg.mode==='red'?R-(G+Bb)/2:(R+G+Bb)/3);
+    }
+    vals.sort((a,b)=>b-a);
+    const top=vals.slice(0,Math.max(1,Math.ceil(vals.length/3)));
+    return Math.round(top.reduce((a,v)=>a+v,0)/top.length);
+  });
+}
+function drawOverlay(vals,lit){
+  const w=ovl.clientWidth,h=ovl.clientHeight,dpr=devicePixelRatio||1;
+  if(ovl.width!==Math.round(w*dpr)){ovl.width=Math.round(w*dpr);ovl.height=Math.round(h*dpr)}
+  const c=ovl.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  c.lineWidth=3;c.font='600 13px Barlow,sans-serif';c.textAlign='center';
+  if(cam.cal){cam.cal.forEach(([x,y])=>{c.strokeStyle='#ffcf6b';c.beginPath();c.arc(x*w,y*h,10,0,7);c.stroke()});return}
+  if(!cam.pts)return;
+  const P=nine(cam.pts);
+  const step=Math.hypot((P[1][0]-P[0][0])*w,(P[1][1]-P[0][1])*h),rr=Math.max(8,step*0.3);
+  P.forEach(([x,y],i)=>{
+    c.strokeStyle=lit&&lit[i]?'#ffcf6b':'#ffffffaa';
+    c.fillStyle=lit&&lit[i]?'#ffcf6b55':'transparent';
+    c.beginPath();c.arc(x*w,y*h,rr,0,7);c.fill();c.stroke();
+    if(vals){c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=3;c.strokeText(vals[i],x*w,y*h+rr+14);c.fillText(vals[i],x*w,y*h+rr+14);c.lineWidth=3}
+  });
+}
+const pop=m=>{let n=0;for(;m;m&=m-1)n++;return n};
+function tick(){
+  if(!cam.stream)return;
+  if(vid.readyState>=2&&cam.pts&&!cam.cal){
+    const vals=measure();
+    const lit=vals.map(v=>v>cam.cfg.thr);
+    let set=0;lit.forEach((l,i)=>{if(l!==cam.cfg.stand)set|=1<<i});
+    drawOverlay(vals,lit);
+    $('camnow').textContent=pop(set);
+    const now=performance.now();
+    if(set!==cam.cand){cam.cand=set;cam.since=now}
+    else if(now-cam.since>=cam.cfg.stab&&set!==cam.stable){
+      const first=cam.stable===null;cam.stable=set;
+      if(!first&&set)onThrow(set);
+    }
+  }else drawOverlay(null,null);
+  cam.timer=setTimeout(tick,100);
+}
+function onThrow(set){
+  const n=pop(set),kranz=n===8&&!(set&(1<<KING));
+  const x=kranz?{v:8,k:true}:{v:n};
+  const label=kranz?'Kranz':n+' Holz';
+  if(!S.active){$('camlog').textContent=label+' erkannt – kein Spiel geöffnet.';return}
+  if(cam.cfg.auto){
+    const who=enterThrow(x);
+    $('camlog').innerHTML=who?`${esc(label)} für ${esc(who)} eingetragen <button type="button" id="camundo">Rückgängig</button>`:esc(label)+' erkannt – bitte zuerst die Auswahl im Spielblatt treffen.';
+  }else{
+    $('camlog').innerHTML=`${esc(label)} erkannt <button type="button" class="pri" id="camtake">Übernehmen</button>`;
+    cam.pending=x;
+  }
+}
+$('camlog').addEventListener('click',e=>{
+  if(e.target.id==='camundo'){const g=S.games.find(y=>y.id===S.active);if(g&&g.t.length){g.t.pop();persist();renderGames()}$('camlog').textContent='Letzter Wurf entfernt.'}
+  if(e.target.id==='camtake'&&cam.pending){const who=enterThrow(cam.pending);cam.pending=null;$('camlog').textContent=who?'Eingetragen für '+who+'.':'Konnte nicht eingetragen werden.'}
+});
+async function camStart(){
+  if(!navigator.mediaDevices?.getUserMedia){$('camhelp').textContent='Dieser Browser erlaubt keinen Kamerazugriff. Bitte die Seite über https in Chrome oder Safari öffnen.';return}
+  try{
+    cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  }catch(e){$('camhelp').textContent='Kein Zugriff auf die Kamera ('+e.name+'). Bitte die Kamera für diese Seite erlauben.';cam.stream=null;return}
+  vid.srcObject=cam.stream;await vid.play().catch(()=>{});
+  const fit=()=>{if(vid.videoWidth)$('vwrap').style.maxWidth=Math.min(720,innerHeight*0.55*vid.videoWidth/vid.videoHeight)+'px'};fit();vid.onloadedmetadata=fit;addEventListener('resize',fit);
+  cam.track=cam.stream.getVideoTracks()[0];
+  const cap=cam.track.getCapabilities?.()||{};
+  if(cap.zoom){const z=$('cm_zoom');z.min=cap.zoom.min;z.max=cap.zoom.max;z.step=cap.zoom.step||0.1;
+    const cur=cam.cfg.zoom??cam.track.getSettings().zoom??cap.zoom.min;z.value=cur;$('cm_zoomv').textContent=(+cur).toFixed(1)+'×';$('zoomrow').hidden=false;
+    if(cam.cfg.zoom)cam.track.applyConstraints({advanced:[{zoom:cam.cfg.zoom}]}).catch(()=>{})}
+  try{cam.wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  $('vwrap').hidden=false;$('camstat').hidden=false;$('camcal').disabled=false;
+  $('camon').textContent='Kamera stoppen';$('camon').classList.remove('pri');
+  cam.stable=null;cam.cand=-1;
+  if(!cam.pts)startCal();
+  tick();
+}
+function camStop(){
+  clearTimeout(cam.timer);cam.stream?.getTracks().forEach(t=>t.stop());cam.stream=null;
+  try{cam.wake?.release()}catch(e){}cam.wake=null;
+  $('vwrap').hidden=true;$('camstat').hidden=true;$('camcal').disabled=true;
+  $('camon').textContent='Kamera starten';$('camon').classList.add('pri');
+}
+function startCal(){cam.cal=[];$('camtip').hidden=false;$('camtip').textContent='Tippe auf '+CAL[0]+'.'}
+$('camon').addEventListener('click',()=>cam.stream?camStop():camStart());
+$('camcal').addEventListener('click',startCal);
+ovl.addEventListener('pointerdown',e=>{
+  if(!cam.cal)return;
+  const r=ovl.getBoundingClientRect();
+  cam.cal.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);
+  if(cam.cal.length<4){$('camtip').textContent='Tippe auf '+CAL[cam.cal.length]+'.';return}
+  cam.pts=cam.cal;cam.cal=null;cam.stable=null;cam.cand=-1;camSave();
+  $('camtip').hidden=true;$('camlog').textContent='Lampen festgelegt. Prüfe die Messwerte unter „Erkennung einstellen“.';
+});
+document.addEventListener('visibilitychange',async()=>{if(cam.stream&&document.visibilityState==='visible'&&!cam.wake){try{cam.wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
+$('cm_stand').addEventListener('change',e=>{cam.cfg.stand=e.target.value==='1';cam.stable=null;camSave()});
+$('cm_mode').addEventListener('change',e=>{cam.cfg.mode=e.target.value;cam.cfg.thr=e.target.value==='red'?30:150;syncCamUI();cam.stable=null;camSave()});
+$('cm_thr').addEventListener('input',e=>{cam.cfg.thr=+e.target.value;$('cm_thrv').textContent=e.target.value;camSave()});
+$('cm_stab').addEventListener('input',e=>{cam.cfg.stab=+e.target.value;syncCamUI();camSave()});
+$('cm_auto').addEventListener('change',e=>{cam.cfg.auto=e.target.checked;camSave()});
+$('cm_zoom').addEventListener('input',e=>{const z=+e.target.value;cam.cfg.zoom=z;$('cm_zoomv').textContent=z.toFixed(1)+'×';cam.track?.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{});camSave()});
+syncCamUI();
+
+
+/* Dialog */
+let okFn=null;
+function ask(text,fn){okFn=fn;$('dlgt').textContent=text;try{$('dlg').showModal()}catch(e){fn()}}
+$('dlgok').addEventListener('click',()=>{$('dlg').close();const f=okFn;okFn=null;f&&f()});
+$('dlgno').addEventListener('click',()=>{$('dlg').close();okFn=null});
+
+addEventListener('claude:export',e=>e.detail.setRows('#tbl',calc().map(r=>{
+  const o={Spieler:r.name};S.cats.forEach((c,k)=>o[c.name]=r.here?r.lines[k].n:'fehlt');o.Pauschale=eur(r.fees);o.Summe=eur(r.total);return o})));
+
+function start(d){S=load(d);renderAll();window.claude?.hot?.snapshot?.(()=>S)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
