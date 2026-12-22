@@ -133,6 +133,7 @@ section{padding:26px 0}
 .vwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .tip{pointer-events:none;position:absolute;left:8px;right:8px;top:8px;background:#2b1c10e6;color:#f4e6cf;border-radius:10px;padding:8px 12px;font-weight:600}
 .camstat{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.gr .nm .kmh{font-size:13px;color:var(--mut);font-weight:500;margin-inline-start:6px}
 .camstat b{font:800 40px/1 "Barlow Condensed";color:var(--red);min-width:2ch}
 #camlog{font-weight:600}
 #camlog button{min-height:36px;margin-inline-start:6px}
@@ -227,10 +228,12 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
     <div class="camhead"><h3>Live-Kamera</h3>
       <button type="button" class="pri" id="camon">Kamera starten</button>
       <button type="button" id="camcal" disabled>Lampen festlegen</button>
+      <button type="button" id="camlines" disabled>Messlinien festlegen</button>
     </div>
-    <p class="mut" id="camhelp">Handy in eine Halterung mit Blick auf die Kegelanzeige stellen, Kamera starten und einmal die vier äußeren Lampen antippen. Danach wird jeder Wurf automatisch beim Spieler eingetragen, der gerade dran ist.</p>
+    <p class="mut" id="camhelp">Handy in eine Halterung mit Blick auf die Kegelanzeige stellen, Kamera starten und einmal die vier äußeren Lampen antippen. Danach wird jeder Wurf automatisch beim Spieler eingetragen, der gerade dran ist. Für die Geschwindigkeit zusätzlich zwei Messlinien quer über die Bahn festlegen und ihren Abstand eintragen.</p>
     <div class="vwrap" id="vwrap" hidden><video id="vid" playsinline muted autoplay></video><canvas id="ovl"></canvas><div class="tip" id="camtip" hidden></div></div>
-    <div class="camstat" id="camstat" hidden><span>Erkannt:</span><b id="camnow">–</b><span id="camlog" aria-live="polite"></span></div>
+    <div class="camstat" id="camstat" hidden><span>Erkannt:</span><b id="camnow">–</b><span>Tempo:</span><b id="camspd">–</b><span id="camlog" aria-live="polite"></span></div>
+    <p class="mut" id="spdinfo" hidden></p>
     <details id="camset"><summary>Erkennung einstellen</summary>
       <div class="cset">
         <label>Lampen zeigen
@@ -243,6 +246,10 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
           <input type="range" id="cm_stab" min="300" max="4000" step="100"></label>
         <label id="zoomrow" hidden>Zoom: <output id="cm_zoomv"></output>
           <input type="range" id="cm_zoom" step="0.1"></label>
+        <label>Abstand der Messlinien in Metern
+          <input id="cm_dist" inputmode="decimal" style="max-width:8em"></label>
+        <label>Bewegungs-Empfindlichkeit (Tempo): <output id="cm_movv"></output>
+          <input type="range" id="cm_mov" min="8" max="80" step="1"></label>
         <label class="chk"><input type="checkbox" id="cm_auto"> Würfe automatisch eintragen (sonst erst bestätigen)</label>
         <p class="mut">Die Zahlen an den Lampen zeigen den Messwert. Leuchtende Lampen sollten deutlich über der Schwelle liegen, dunkle deutlich darunter.</p>
       </div>
@@ -517,8 +524,8 @@ function renderGame(){
   let rows=g.ps.map((pi,i)=>{const r=R.rows[i];
     const st=R.done?(R.win.includes(i)?' win':R.lose.includes(i)?' lose':''):'';
     return `<div class="gr${i===R.cur?' cur':''}${st}">${av(pi)}
-      <div><div class="nm">${esc(S.players[pi].name)}${R.done&&R.win.includes(i)?'<em>Gewinner</em>':''}${R.done&&R.lose.includes(i)?'<em>verloren</em>':''}</div>
-      <div class="chips">${r.chips.map(c=>`<span class="ch ${c.cls}${S.tz!=null&&!c.x.g&&c.x.v===S.tz?' tz':''}">${esc(c.t)}</span>`).join('')}</div></div>
+      <div><div class="nm">${esc(S.players[pi].name)}${(()=>{const m=Math.max(0,...g.t.filter(y=>y.p===i&&y.kmh).map(y=>y.kmh));return m?`<span class="kmh">${fmtKmh(m)} km/h</span>`:''})()}${R.done&&R.win.includes(i)?'<em>Gewinner</em>':''}${R.done&&R.lose.includes(i)?'<em>verloren</em>':''}</div>
+      <div class="chips">${r.chips.map(c=>`<span title="${c.x.kmh?fmtKmh(c.x.kmh)+' km/h':''}" class="ch ${c.cls}${S.tz!=null&&!c.x.g&&c.x.v===S.tz?' tz':''}">${esc(c.t)}</span>`).join('')}</div></div>
       <div class="sc">${esc(r.txt)}<small>${esc(r.sub||'')}</small></div></div>`}).join('');
   let pad='';
   if(R.done){
@@ -549,7 +556,8 @@ function renderEval(){
   $('kasse').textContent=eur(total);$('navsum').textContent=eur(total);
   const here=R.filter(r=>r.here).length;
   const tot=k=>R.reduce((a,r)=>a+(r.here?r.lines[k].n:0),0);
-  $('kpis').innerHTML=`<div>Anwesend<b>${here} von ${R.length}</b></div><div>Spiele<b>${S.games.filter(g=>play(g).done).length}</b></div><div>Bahnmiete<b>${eur(S.lane)}</b></div>${S.laneMode==='kasse'?`<div>Kasse nach Bahnmiete<b>${eur(total-S.lane)}</b></div>`:''}`+S.cats.map((c,k)=>`<div>${esc(c.name)}<b>${tot(k)}×</b></div>`).join('');
+  let best=null;S.games.forEach(g=>g.t.forEach(x=>{if(x.kmh&&(!best||x.kmh>best.kmh))best={kmh:x.kmh,pi:g.ps[x.p]}}));
+  $('kpis').innerHTML=(best?`<div>Schnellster Wurf<b>${fmtKmh(best.kmh)} km/h</b>${esc(S.players[best.pi].name)}</div>`:'')+`<div>Anwesend<b>${here} von ${R.length}</b></div><div>Spiele<b>${S.games.filter(g=>play(g).done).length}</b></div><div>Bahnmiete<b>${eur(S.lane)}</b></div>${S.laneMode==='kasse'?`<div>Kasse nach Bahnmiete<b>${eur(total-S.lane)}</b></div>`:''}`+S.cats.map((c,k)=>`<div>${esc(c.name)}<b>${tot(k)}×</b></div>`).join('');
   const sorted=R.slice().sort((a,b)=>b.total-a.total);
   const max=Math.max(...sorted.map(r=>r.total),0.01);
   $('rank').innerHTML=sorted.map((r,k)=>`<div class="r ${k===0&&r.total>0?'top':''}">${av(r.i)}<span class="nm">${esc(r.name)}${r.here?'':' <span style="color:#c9b49b">(fehlt)</span>'}</span><span class="tr"><span class="fl" style="width:${r.total/max*100}%"></span></span><span class="v">${eur(r.total)}</span></div>`).join('');
@@ -653,6 +661,7 @@ function enterThrow(x){
   const R=play(g),d=GD[g.gid];
   if(R.done||R.slot)return null;
   x.p=R.cur;
+  attachSpeed(x);
   if(x.v>R.max)return null;
   if(x.k&&!R.kranz)delete x.k;
   if(d.type==='house'){const used=g.t.filter(y=>y.p===R.cur&&y.slot!=null).map(y=>y.slot);const free=[0,1,2].filter(s=>!used.includes(s));if(free.length===1)x.slot=free[0]}
@@ -693,6 +702,8 @@ function resultText(){
   if(S.tz!=null)t+=`Tageszahl: ${S.tz}\n`;
   const done=S.games.filter(g=>play(g).done);
   if(done.length){t+='\nSpiele:\n';done.forEach(g=>{const P=play(g);t+=`• ${GD[g.gid].name}: Sieger ${names(g,P.win)}${P.lose.length?', verloren '+names(g,P.lose):''}\n`})}
+  let best=null;S.games.forEach(g=>g.t.forEach(x=>{if(x.kmh&&(!best||x.kmh>best.kmh))best={kmh:x.kmh,pi:g.ps[x.p]}}));
+  if(best)t+=`\nSchnellster Wurf: ${S.players[best.pi].name} mit ${fmtKmh(best.kmh)} km/h\n`;
   t+='\nStrafen:\n';
   R.forEach(r=>{
     const parts=r.here?S.cats.map((c,k)=>r.lines[k].n?`${r.lines[k].n}× ${c.name}`:'').filter(Boolean):['fehlt'];
@@ -721,9 +732,9 @@ $('reset').addEventListener('click',()=>ask('Alle Zähler, Spiele und die Tagesz
 /* ---------- Live-Kamera ---------- */
 const CKEY='kegelabend-cam';
 const cam={stream:null,track:null,pts:null,cal:null,cand:-1,since:0,stable:null,wake:null,timer:null,
-  cfg:{stand:false,mode:'red',thr:30,stab:1000,auto:true,zoom:null}};
-try{const c=JSON.parse(localStorage.getItem(CKEY));if(c){cam.pts=c.pts||null;Object.assign(cam.cfg,c.cfg||{})}}catch(e){}
-const camSave=()=>{try{localStorage.setItem(CKEY,JSON.stringify({pts:cam.pts,cfg:cam.cfg}))}catch(e){}};
+  cfg:{stand:false,mode:'red',thr:30,stab:1000,auto:true,zoom:null,dist:5,mov:25}};
+try{const c=JSON.parse(localStorage.getItem(CKEY));if(c){cam.pts=c.pts||null;cam.lines=c.lines||null;Object.assign(cam.cfg,c.cfg||{})}}catch(e){}
+const camSave=()=>{try{localStorage.setItem(CKEY,JSON.stringify({pts:cam.pts,lines:cam.lines,cfg:cam.cfg}))}catch(e){}};
 const vid=$('vid'),ovl=$('ovl'),proc=document.createElement('canvas'),pctx=proc.getContext('2d',{willReadFrequently:true});
 const CAL=['die oberste Lampe','die linke äußere Lampe','die rechte äußere Lampe','die unterste Lampe'];
 const KING=4; /* mittlere Lampe = König */
@@ -740,6 +751,8 @@ function syncCamUI(){
   $('cm_thr').value=cam.cfg.thr;$('cm_thrv').textContent=cam.cfg.thr;
   $('cm_stab').value=cam.cfg.stab;$('cm_stabv').textContent=(cam.cfg.stab/1000).toLocaleString('de-DE')+' s';
   $('cm_auto').checked=cam.cfg.auto;
+  $('cm_dist').value=String(cam.cfg.dist).replace('.',',');
+  $('cm_mov').value=cam.cfg.mov;$('cm_movv').textContent=cam.cfg.mov;
 }
 /* Messwerte der 9 Lampen aus dem aktuellen Bild */
 function measure(){
@@ -767,7 +780,13 @@ function drawOverlay(vals,lit){
   if(ovl.width!==Math.round(w*dpr)){ovl.width=Math.round(w*dpr);ovl.height=Math.round(h*dpr)}
   const c=ovl.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   c.lineWidth=3;c.font='600 13px Barlow,sans-serif';c.textAlign='center';
-  if(cam.cal){cam.cal.forEach(([x,y])=>{c.strokeStyle='#ffcf6b';c.beginPath();c.arc(x*w,y*h,10,0,7);c.stroke()});return}
+  if(cam.cal||cam.lcal){(cam.cal||cam.lcal).forEach(([x,y])=>{c.strokeStyle=cam.cal?'#ffcf6b':'#5be0ff';c.beginPath();c.arc(x*w,y*h,10,0,7);c.stroke()});return}
+  if(cam.lines)[0,1].forEach(k=>{
+    const [a,b]=[cam.lines[k*2],cam.lines[k*2+1]];
+    c.strokeStyle=spd.act[k]?'#ff5a64':'#5be0ff';c.lineWidth=spd.act[k]?5:3;
+    c.beginPath();c.moveTo(a[0]*w,a[1]*h);c.lineTo(b[0]*w,b[1]*h);c.stroke();
+    c.fillStyle='#5be0ff';c.fillText(String(k+1),a[0]*w-10,a[1]*h+4);c.lineWidth=3;
+  });
   if(!cam.pts)return;
   const P=nine(cam.pts);
   const step=Math.hypot((P[1][0]-P[0][0])*w,(P[1][1]-P[0][1])*h),rr=Math.max(8,step*0.3);
@@ -794,6 +813,7 @@ function tick(){
       if(!first&&set)onThrow(set);
     }
   }else drawOverlay(null,null);
+  if(cam.lines&&!cam.pts&&!cam.lcal)$('camnow').textContent='–';
   cam.timer=setTimeout(tick,100);
 }
 function onThrow(set){
@@ -813,10 +833,74 @@ $('camlog').addEventListener('click',e=>{
   if(e.target.id==='camundo'){const g=S.games.find(y=>y.id===S.active);if(g&&g.t.length){g.t.pop();persist();renderGames()}$('camlog').textContent='Letzter Wurf entfernt.'}
   if(e.target.id==='camtake'&&cam.pending){const who=enterThrow(cam.pending);cam.pending=null;$('camlog').textContent=who?'Eingetragen für '+who+'.':'Konnte nicht eingetragen werden.'}
 });
+/* ---------- Geschwindigkeit: zwei Messlinien, Zeit zwischen den Überquerungen ---------- */
+const spd={act:[false,false],bg:[null,null],t1:null,last:null,cool:0,frames:[],fps:0,
+  cv:document.createElement('canvas')};
+spd.ctx=spd.cv.getContext('2d',{willReadFrequently:true});
+const NS=48;
+function lineSamples(img,W,H,a,b){
+  const out=new Float32Array(NS);
+  for(let k=0;k<NS;k++){
+    const t=(k+.5)/NS,x=Math.round((a[0]+(b[0]-a[0])*t)*W),y=Math.round((a[1]+(b[1]-a[1])*t)*H);
+    let sum=0,n=0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const o=(yy*W+xx)*4;sum+=img[o]*.3+img[o+1]*.59+img[o+2]*.11;n++}
+    out[k]=n?sum/n:0;
+  }
+  return out;
+}
+function speedFrame(t){
+  if(!cam.lines||cam.lcal||vid.readyState<2)return;
+  spd.frames.push(t);while(spd.frames.length&&t-spd.frames[0]>2000)spd.frames.shift();
+  if(spd.frames.length>5)spd.fps=(spd.frames.length-1)/((t-spd.frames[0])/1000);
+  const W=320,H=Math.round(W*vid.videoHeight/vid.videoWidth)||180;
+  if(spd.cv.width!==W||spd.cv.height!==H){spd.cv.width=W;spd.cv.height=H}
+  spd.ctx.drawImage(vid,0,0,W,H);
+  const img=spd.ctx.getImageData(0,0,W,H).data;
+  for(let k=0;k<2;k++){
+    const v=lineSamples(img,W,H,cam.lines[k*2],cam.lines[k*2+1]);
+    if(!spd.bg[k]){spd.bg[k]=v;continue}
+    let ch=0;for(let i=0;i<NS;i++)if(Math.abs(v[i]-spd.bg[k][i])>cam.cfg.mov)ch++;
+    const act=ch>=3&&ch/NS>=0.06;
+    const rate=act?0.02:0.15;
+    for(let i=0;i<NS;i++)spd.bg[k][i]+= (v[i]-spd.bg[k][i])*rate;
+    if(act&&!spd.act[k])onLine(k,t);
+    spd.act[k]=act;
+  }
+}
+function onLine(k,t){
+  if(t<spd.cool)return;
+  if(k===0){spd.t1=t;return}
+  if(spd.t1==null)return;
+  const dt=(t-spd.t1)/1000;spd.t1=null;
+  if(dt<0.05||dt>4)return;
+  const kmh=cam.cfg.dist/dt*3.6;
+  if(kmh<3||kmh>80)return;
+  spd.last={kmh,at:performance.now()};spd.cool=t+1500;
+  const err=spd.fps?Math.round(100/(spd.fps*dt)):null;
+  $('camspd').textContent=fmtKmh(kmh)+' km/h';
+  $('spdinfo').hidden=false;
+  $('spdinfo').textContent=`Letzte Messung: ${fmtKmh(kmh)} km/h über ${String(cam.cfg.dist).replace('.',',')} m in ${dt.toFixed(2).replace('.',',')} s`+(err?` · Kamera ${Math.round(spd.fps)} Bilder/s, Genauigkeit etwa ±${err} %`:'');
+}
+const fmtKmh=v=>v.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+/* Tempo an einen Wurf hängen, der kurz nach der Messung eingetragen wird */
+function attachSpeed(x){
+  if(spd.last&&performance.now()-spd.last.at<12000){x.kmh=Math.round(spd.last.kmh*10)/10;spd.last=null}
+}
+function frameLoop(){
+  if(!cam.stream)return;
+  if(vid.requestVideoFrameCallback)vid.requestVideoFrameCallback((now,meta)=>{speedFrame((meta.mediaTime||meta.expectedDisplayTime/1000||now/1000)*1000);frameLoop()});
+  else requestAnimationFrame(t=>{speedFrame(t);frameLoop()});
+}
+const LCAL=['Messlinie 1 (näher bei dir): tippe auf den linken Bahnrand','Messlinie 1: tippe auf den rechten Bahnrand','Messlinie 2 (weiter hinten): tippe auf den linken Bahnrand','Messlinie 2: tippe auf den rechten Bahnrand'];
+function startLines(){cam.cal=null;cam.lcal=[];$('camtip').hidden=false;$('camtip').textContent=LCAL[0]}
+$('camlines').addEventListener('click',startLines);
+$('cm_dist').addEventListener('input',e=>{const v=num(e.target.value);if(v>0){cam.cfg.dist=v;camSave()}});
+$('cm_mov').addEventListener('input',e=>{cam.cfg.mov=+e.target.value;$('cm_movv').textContent=e.target.value;camSave()});
+
 async function camStart(){
   if(!navigator.mediaDevices?.getUserMedia){$('camhelp').textContent='Dieser Browser erlaubt keinen Kamerazugriff. Bitte die Seite über https in Chrome oder Safari öffnen.';return}
   try{
-    cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}},audio:false});
   }catch(e){$('camhelp').textContent='Kein Zugriff auf die Kamera ('+e.name+'). Bitte die Kamera für diese Seite erlauben.';cam.stream=null;return}
   vid.srcObject=cam.stream;await vid.play().catch(()=>{});
   const fit=()=>{if(vid.videoWidth)$('vwrap').style.maxWidth=Math.min(720,innerHeight*0.55*vid.videoWidth/vid.videoHeight)+'px'};fit();vid.onloadedmetadata=fit;addEventListener('resize',fit);
@@ -829,21 +913,30 @@ async function camStart(){
   $('vwrap').hidden=false;$('camstat').hidden=false;$('camcal').disabled=false;
   $('camon').textContent='Kamera stoppen';$('camon').classList.remove('pri');
   cam.stable=null;cam.cand=-1;
+  $('camlines').disabled=false;spd.bg=[null,null];spd.t1=null;spd.frames=[];
   if(!cam.pts)startCal();
-  tick();
+  tick();frameLoop();
 }
 function camStop(){
   clearTimeout(cam.timer);cam.stream?.getTracks().forEach(t=>t.stop());cam.stream=null;
   try{cam.wake?.release()}catch(e){}cam.wake=null;
-  $('vwrap').hidden=true;$('camstat').hidden=true;$('camcal').disabled=true;
+  $('vwrap').hidden=true;$('camstat').hidden=true;$('camcal').disabled=true;$('camlines').disabled=true;
   $('camon').textContent='Kamera starten';$('camon').classList.add('pri');
 }
-function startCal(){cam.cal=[];$('camtip').hidden=false;$('camtip').textContent='Tippe auf '+CAL[0]+'.'}
+function startCal(){cam.lcal=null;cam.cal=[];$('camtip').hidden=false;$('camtip').textContent='Tippe auf '+CAL[0]+'.'}
 $('camon').addEventListener('click',()=>cam.stream?camStop():camStart());
 $('camcal').addEventListener('click',startCal);
 ovl.addEventListener('pointerdown',e=>{
-  if(!cam.cal)return;
   const r=ovl.getBoundingClientRect();
+  if(cam.lcal){
+    cam.lcal.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);
+    if(cam.lcal.length<4){$('camtip').textContent=LCAL[cam.lcal.length];return}
+    cam.lines=cam.lcal;cam.lcal=null;spd.bg=[null,null];spd.t1=null;camSave();
+    $('camtip').hidden=true;$('camset').open=true;$('cm_dist').focus();
+    $('camlog').textContent='Messlinien festgelegt. Bitte den echten Abstand der Linien in Metern prüfen.';
+    return;
+  }
+  if(!cam.cal)return;
   cam.cal.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);
   if(cam.cal.length<4){$('camtip').textContent='Tippe auf '+CAL[cam.cal.length]+'.';return}
   cam.pts=cam.cal;cam.cal=null;cam.stable=null;cam.cand=-1;camSave();
