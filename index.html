@@ -382,7 +382,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
     <label class="fix">Lautstärke<input type="range" id="fx_vol" min="0" max="1" step="0.05" style="padding:0;accent-color:var(--red)"></label>
     <div class="acts" style="margin-top:8px">
       <button type="button" data-test="neune">Alle Neune</button><button type="button" data-test="kranz">Kranz</button>
-      <button type="button" data-test="pudel">Pudel</button><button type="button" data-test="coin">Tageszahl</button><button type="button" data-test="win">Sieg</button>
+      <button type="button" data-test="pudel">Gosse</button><button type="button" data-test="coin">Tageszahl</button><button type="button" data-test="win">Sieg</button>
     </div>
     <p class="mut">Jeder Spieler hat einen eigenen Jingle, der beim Spielerwechsel läuft – in der Spielerkarte unter „Sound“ austauschbar: Schlager, Rock &amp; Pop, C64-Melodien oder ein eigener Sound. Auf dem iPhone kommen Töne erst nach dem ersten Antippen und nicht bei eingeschaltetem Stumm-Schalter.</p>
   </div>
@@ -436,7 +436,7 @@ const GAMES=[
  {id:'schwein',name:'Schwein',type:'pig',cfg:{},rule:'Reihum ein Wurf. Wer weniger wirft als sein Vordermann, bekommt einen Buchstaben von S-C-H-W-E-I-N. Wer das Wort voll hat, verliert.'}
 ];
 const GD=Object.fromEntries(GAMES.map(g=>[g.id,g]));
-const ruleTxt=(d,cfg)=>d.rule.replace(/\{(\w+)\}/g,(_,k)=>cfg[k]);
+const ruleTxt=(d,cfg)=>d.rule.replace(/\{(\w+)\}/g,(_,k)=>cfg[k])+' Verloren hat immer mindestens die schlechtere Hälfte der Spieler.';
 const SLOTN=['Hunderter','Zehner','Einer'];
 
 function play(g){
@@ -495,10 +495,18 @@ function play(g){
       if(d.type==='ladder'){txt=st[i];sub=st[i]<9?'nächste: '+(st[i]+1):'oben'}
       if(d.type==='nail'){txt='✝'.repeat(st[i])||'0';sub=st[i]+' von '+c.lives+' Nägeln'}
       if(d.type==='pig'){txt='SCHWEIN'.slice(0,st[i])||'–';sub=st[i]+' / 7'}
-      R.rows.push({chips:chips[i],txt,sub});
+      R.rows.push({chips:chips[i],txt,sub,sv:st[i]});
     }
     if(d.type==='ladder'&&R.cur>=0)R.target=st[R.cur]+1;
     if(d.type==='down'&&R.cur>=0)R.rest=st[R.cur];
+  }
+  if(R.done&&k>1){
+    /* Vereinsregel: mindestens die Hälfte verliert (bei Gleichstand an der Grenze alle Gleichen), nie die Sieger */
+    let sc;
+    if(block||(d.type==='ladder'&&val.length))sc=d.type==='house'&&!d.big?val.map(x=>-x):val.slice();
+    else{const st2=R.rows.map(r=>r.sv);sc=d.type==='ladder'?st2:st2.map(x=>-x)}
+    const need=Math.ceil(k/2),srt=sc.slice().sort((a,b)=>a-b),lim=srt[need-1];
+    R.lose=sc.map((x,i)=>x<=lim&&!R.win.includes(i)?i:-1).filter(i=>i>=0);
   }
   if(R.win.length&&R.lose.length&&R.win.length===k)R.lose=[];
   return R;
@@ -1269,7 +1277,7 @@ const nm=pi=>esc(S.players[pi].name);
 const FXV={
  neune:pi=>showFx(`<div class="pa"><div class="rays"></div>${av(pi)}</div><h4>Alle Neune!</h4><p>${nm(pi)}</p>`,'neune',2.4,true),
  kranz:pi=>showFx(`<div class="pa">${av(pi)}${LAUREL}</div><h4>Kranz!</h4><p>${nm(pi)}</p>`,'kranz',2.1,false),
- pudel:(pi,g)=>showFx(`<div class="pa">${av(pi)}</div><h4>${g?'Gosse!':'Pudel!'}</h4><p>${nm(pi)}</p>${GUTTER}`,'gosse',2.4,false),
+ pudel:(pi,g)=>showFx(`<div class="pa">${av(pi)}</div><h4>Gosse!</h4><p>${nm(pi)}</p>${GUTTER}`,'gosse',2.4,false),
  coin:pi=>showFx(`${COIN3D}<h4>Tageszahl!</h4><p>${nm(pi)}</p>${(()=>{const c=S.cats.find(c=>c.id==='tz');return c?`<p class="sub">+${esc(eur(c.price))} in die Kasse</p>`:''})()}`,'coin',1.8,false),
  win:(names,lose)=>showFx(`${TROPHY}<h4>Gewonnen!</h4><p>${esc(names)}</p>${lose?`<p class="lose">Verloren: ${esc(lose)}</p>`:''}`,'win',2.9,true)
 };
