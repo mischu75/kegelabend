@@ -183,6 +183,30 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 @keyframes blink{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.fxc,.fxc h4,#turn,.rain,.coinsvg,#turn i{animation:none!important}}
 
+/* Figuren */
+.figav{overflow:hidden;padding:0}.figav svg{width:100%;height:100%;display:block}
+#figdlg{max-width:min(96vw,760px);width:100%;padding:18px}
+#figdlg h3{font-size:26px;margin:0 0 10px}
+.figbody{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:560px){.figbody{grid-template-columns:minmax(0,1fr)}.figprev{max-width:180px;justify-self:center}}
+.figprev{background:linear-gradient(#d9a865,#c8914c);border-radius:14px;padding:8px}
+.figprev svg{width:100%;height:auto;display:block}
+.figctl{display:grid;gap:8px;max-height:56vh;overflow:auto;padding-right:4px}
+.frow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center}
+.frow>span{font-weight:600;font-size:15px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;text-align:center;font-size:15px}
+.step button{padding:0;font-size:22px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}
+.figcode{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.figcode label{font-weight:600}.figcode input{flex:1 1 10em;width:auto;font-family:ui-monospace,monospace}
+#figdlg .acts{margin-top:10px}
+#intro{position:fixed;inset:0;z-index:55;background:#000a;display:grid;place-items:center;cursor:pointer}
+#intro[hidden]{display:none}
+#intro svg{width:min(94vw,600px);height:auto;border:8px solid #6c5eb5;background:#352879;image-rendering:auto}
+#intro p{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#fff9;font-size:13px;margin:0}
+
 /* Auswertung */
 #eval{background:var(--dark);color:#f4e6cf}
 #eval .lead{color:#c9b49b}
@@ -342,6 +366,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
     <h3>Sound &amp; Effekte</h3>
     <label class="chk"><input type="checkbox" id="fx_sound"> Töne an</label>
     <label class="chk"><input type="checkbox" id="fx_anim"> Animationen an</label>
+    <label class="chk"><input type="checkbox" id="fx_intro"> Wurf-Animation mit Figur vor jedem Spieler</label>
     <label class="fix">Lautstärke<input type="range" id="fx_vol" min="0" max="1" step="0.05" style="padding:0;accent-color:var(--red)"></label>
     <div class="acts" style="margin-top:8px">
       <button type="button" data-test="neune">Alle Neune</button><button type="button" data-test="kranz">Kranz</button>
@@ -360,6 +385,16 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="afile" accept="audio/*" hidden>
+<div id="intro" hidden></div>
+<dialog id="figdlg">
+  <h3 id="figtitle">Figur</h3>
+  <div class="figbody"><div class="figprev" id="figprev"></div><div class="figctl" id="figctl"></div></div>
+  <div class="figcode"><label for="figcode">Figuren-Code</label><input id="figcode" autocomplete="off" spellcheck="false">
+    <button type="button" id="figapply">Code übernehmen</button><button type="button" id="figcopy">Kopieren</button></div>
+  <p class="mut" id="fignote">Die Figur bleibt nur auf diesem Gerät gespeichert.</p>
+  <div class="acts"><button type="button" id="figrand">Zufall</button><button type="button" id="figtest">Animation testen</button><button type="button" id="figdel">Figur entfernen</button>
+    <span style="flex:1"></span><button type="button" id="figcancel">Abbrechen</button><button type="button" class="pri" id="figsave">Speichern</button></div>
+</dialog>
 <div id="fx" aria-hidden="true"><canvas id="fxc"></canvas><div id="fxbox"></div><div id="turn"></div></div>
 <dialog id="dlg"><p id="dlgt"></p><div class="acts"><button id="dlgno" type="button">Abbrechen</button><button class="pri" id="dlgok" type="button">OK</button></div></dialog>
 
@@ -475,7 +510,7 @@ function migrate(x){
   if(!x||!x.players)return null;
   while(x.players.length<NP)x.players.push({name:'Spieler '+(x.players.length+1),img:'',here:true,c:{}});
   x.players.forEach(p=>{p.c=p.c||{};p.img=p.img||''});
-  x.fx=x.fx||{sound:true,anim:true,vol:0.6};x.players.forEach((p,i)=>{p.mel=p.mel??i;p.own=!!p.own});
+  x.fx=x.fx||{sound:true,anim:true,vol:0.6};x.fx.intro=x.fx.intro??true;x.players.forEach((p,i)=>{p.mel=p.mel??i;p.own=!!p.own});
   x.lane=x.lane??20;x.laneMode=x.laneMode||'kasse';x.games=x.games||[];x.active=x.active??null;x.autoTz=x.autoTz??true;x.hist=x.hist||[];x.archive=x.archive||[];x.v=2;
   return x;
 }
@@ -514,6 +549,7 @@ function calc(){
 function av(i,cls='av'){
   const p=S.players[i];
   if(p.img)return `<img class="${cls}" src="${esc(p.img)}" alt="">`;
+  if(p.fig)return `<span class="${cls} figav" style="background:${FIG.shirt[p.fig.sh]||'#888'}" aria-hidden="true"><svg viewBox="20 8 80 80">${figInner(p.fig,{head:true})}</svg></span>`;
   const ini=(p.name||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
   return `<span class="${cls}" style="background:${COLORS[i%10]}" aria-hidden="true">${esc(ini)}</span>`;
 }
@@ -528,6 +564,7 @@ function renderPlayers(){
     <div class="ph"><button type="button" class="avb" data-img="${i}" aria-label="Foto für ${esc(p.name)} wählen">${av(i)}<small>Foto</small></button>
       <input id="name${i}" data-name="${i}" value="${esc(p.name)}" aria-label="Name Spieler ${i+1}"><span class="t" id="tot${i}"></span></div>
     <label class="here"><input type="checkbox" id="here${i}" data-here="${i}" ${p.here?'checked':''}> anwesend${p.img?` · <a href="#" data-noimg="${i}" style="color:inherit">Foto entfernen</a>`:''}</label>
+    <div class="sndrow"><button type="button" data-fig="${i}">${p.fig?'Figur bearbeiten':'Figur erstellen'}</button></div>
     <details class="snd" data-sndi="${i}" ${openSnd===i?'open':''}><summary>Sound: ${p.own?'eigener Sound':esc(jingleName(p.mel))}</summary>
       <div class="sndrow"><select data-mel="${i}" aria-label="Melodie oder Beat wählen"><optgroup label="C64-Melodien">${SONGS.map((_,k)=>`<option value="${k}" ${p.mel===k?'selected':''}>${jingleName(k)}</option>`).join('')}</optgroup><optgroup label="Rock &amp; Pop">${BEATS.map((b,k)=>`<option value="${SONGS.length+k}" ${p.mel===SONGS.length+k?'selected':''}>${esc(b.name)}</option>`).join('')}</optgroup></select>
         <button type="button" data-play="${i}">▶ Anhören</button></div>
@@ -641,6 +678,8 @@ function changed(){persist();renderEval()}
 
 /* ---------- Ereignisse: Spieler ---------- */
 $('players').addEventListener('click',e=>{
+  const fb=e.target.closest('[data-fig]');
+  if(fb){openFig(+fb.dataset.fig);return}
   const sb=e.target.closest('[data-play],[data-own],[data-rec],[data-noown]');
   if(sb){sndClick(sb);return}
   const ni=e.target.closest('[data-noimg]');
@@ -972,6 +1011,179 @@ function playBeat(b,t){
   BUS=null;
   return 16*st+.9;
 }
+/* ---- Figuren (Comic-Avatare) ---- */
+const FIG={
+  skin:['#ffe0c7','#f6c9a4','#e9b48d','#d59b6c','#b97c4f','#8e5b37','#5f3c23'],
+  hairC:['#1d1a19','#3b2417','#6b4226','#9a6a3c','#d9b25f','#e39a5a','#b3471d','#8f8f8f','#e8e8e8','#3a5bd9'],
+  shirt:['#c8202f','#1f5f8b','#2f8f46','#f2b705','#6b3fa0','#e46a1c','#2a2a2a','#f4f4f4','#0d7680','#d94f8c']
+};
+const FF=[
+  {k:'f',l:'Gesicht',n:['Rund','Oval','Kantig']},
+  {k:'s',l:'Hautton',c:'skin'},
+  {k:'h',l:'Frisur',n:['Glatze','Kurz','Seitenscheitel','Stoppelschnitt','Locken','Lang','Zopf','Halbglatze','Stachelig','Bob']},
+  {k:'hc',l:'Haarfarbe',c:'hairC'},
+  {k:'b',l:'Augenbrauen',n:['Normal','Buschig','Hochgezogen','Dünn']},
+  {k:'e',l:'Augen',n:['Punkte','Groß','Fröhlich','Verschlafen']},
+  {k:'g',l:'Brille',n:['Keine','Rund','Eckig','Sonnenbrille']},
+  {k:'br',l:'Bart',n:['Keiner','Stoppeln','Schnurrbart','Kinnbart','Vollbart','Schnauzer + Kinnbart']},
+  {k:'m',l:'Mund',n:['Lächeln','Grinsen','Neutral','Staunen']},
+  {k:'sh',l:'Shirt',c:'shirt'}
+];
+const figMax=f=>f.c?FIG[f.c].length:f.n.length;
+const figCode=a=>'K1-'+FF.map(f=>(a[f.k]||0).toString(36)).join('');
+function figParse(code){
+  const m=String(code).trim().match(/^K1-([0-9a-z]{10})$/i);if(!m)return null;
+  const a={};FF.forEach((f,i)=>{a[f.k]=Math.min(figMax(f)-1,parseInt(m[1][i],36))});return a;
+}
+const figDefault=i=>({f:i%3,s:i%4,h:[1,2,4,5,8,9,3,7,6,0][i%10],hc:i%8,b:0,e:i%2,g:i%4===1?1:0,br:i%5===2?4:0,m:i%3,sh:i%10});
+const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k))));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+function figInner(a,o={}){
+  const sk=FIG.skin[a.s]||FIG.skin[0],hc=FIG.hairC[a.hc]||FIG.hairC[0],sh=FIG.shirt[a.sh]||FIG.shirt[0],skD=shade(sk,.8),hcD=shade(hc,.75);
+  const face=a.f===2?`<rect x="27" y="16" width="66" height="74" rx="20" fill="${sk}"/>`:a.f===1?`<ellipse cx="60" cy="53" rx="31" ry="39" fill="${sk}"/>`:`<ellipse cx="60" cy="53" rx="34" ry="36" fill="${sk}"/>`;
+  const ears=`<ellipse cx="${a.f===1?29:26}" cy="56" rx="5" ry="7" fill="${skD}"/><ellipse cx="${a.f===1?91:94}" cy="56" rx="5" ry="7" fill="${skD}"/>`;
+  let hb='',hf='';
+  switch(a.h){
+    case 1:hf=`<path d="M26 50Q24 13 60 12Q96 13 94 50Q88 29 60 27Q32 29 26 50Z" fill="${hc}"/>`;break;
+    case 2:hf=`<path d="M26 54Q21 11 62 11Q99 13 94 52Q91 26 72 25Q58 35 40 30Q31 37 26 54Z" fill="${hc}"/>`;break;
+    case 3:hf=`<path d="M27 46Q28 16 60 15Q92 16 93 46Q86 26 60 24Q34 26 27 46Z" fill="${hc}" opacity=".75"/>`;break;
+    case 4:hb=[...Array(5)].map((_,k)=>`<circle cx="${24+k%2*4}" cy="${44+k*9}" r="8" fill="${hc}"/><circle cx="${96-k%2*4}" cy="${44+k*9}" r="8" fill="${hc}"/>`).join('');
+      hf=[...Array(9)].map((_,k)=>{const an=Math.PI*(1.05+k*.1125);return `<circle cx="${(60+Math.cos(an)*33).toFixed(1)}" cy="${(48+Math.sin(an)*33).toFixed(1)}" r="10" fill="${hc}"/>`}).join('');break;
+    case 5:hb=`<path d="M21 52Q19 9 60 9Q101 9 99 52L101 112Q60 120 19 112Z" fill="${hc}"/>`;hf=`<path d="M26 52Q24 13 60 12Q96 13 94 52Q82 29 60 31Q38 29 26 52Z" fill="${hc}"/>`;break;
+    case 6:hb=`<ellipse cx="97" cy="66" rx="9" ry="20" transform="rotate(-18 97 66)" fill="${hc}"/><circle cx="92" cy="44" r="5" fill="${hcD}"/>`;hf=`<path d="M26 50Q24 12 60 12Q96 12 94 50Q86 27 60 26Q34 27 26 50Z" fill="${hc}"/>`;break;
+    case 7:hf=`<path d="M25 60Q23 38 33 29L35 58Z M95 60Q97 38 87 29L85 58Z" fill="${hc}"/>`;break;
+    case 8:hf=`<path d="M26 48L28 21L38 30L42 9L52 24L60 5L68 24L78 9L82 30L92 21L94 48Q86 30 60 28Q34 30 26 48Z" fill="${hc}"/>`;break;
+    case 9:hb=`<path d="M21 52Q19 9 60 9Q101 9 99 52L99 86Q92 94 86 86L34 86Q28 94 21 86Z" fill="${hc}"/>`;hf=`<path d="M25 45Q25 11 60 11Q95 11 95 45Q78 40 60 40Q42 40 25 45Z" fill="${hc}"/>`;break;
+  }
+  const ex=[47,73],ey=52;let eyes='';
+  ex.forEach(x=>{
+    if(a.e===1)eyes+=`<ellipse cx="${x}" cy="${ey}" rx="5" ry="6.2" fill="#fff"/><circle cx="${x}" cy="${ey+1}" r="3.2" fill="#2a1a10"/><circle cx="${x+1.2}" cy="${ey-.4}" r="1.1" fill="#fff"/>`;
+    else if(a.e===2)eyes+=`<path d="M${x-5} ${ey+2}Q${x} ${ey-5} ${x+5} ${ey+2}" stroke="#2a1a10" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    else if(a.e===3)eyes+=`<circle cx="${x}" cy="${ey+1}" r="3.6" fill="#2a1a10"/><rect x="${x-5}" y="${ey-5}" width="10" height="5.5" fill="${sk}"/><path d="M${x-5} ${ey+.5}H${x+5}" stroke="#2a1a10" stroke-width="1.6"/>`;
+    else eyes+=`<circle cx="${x}" cy="${ey}" r="3.3" fill="#2a1a10"/>`;
+  });
+  const bw=[2.6,5,2.6,1.3][a.b]||2.6,by=a.b===2?37:42;
+  const brows=`<path d="M41 ${by+1}Q47 ${by-3} 53 ${by+1}M67 ${by+1}Q73 ${by-3} 79 ${by+1}" stroke="${a.h===0||a.h===7?hcD:hc}" stroke-width="${bw}" fill="none" stroke-linecap="round"/>`;
+  const nose=`<path d="M57.5 61Q60 65 62.5 61" stroke="${shade(sk,.65)}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  const mouth=[`<path d="M51 71Q60 79 69 71" stroke="#6b2a1a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    `<path d="M49 69Q60 85 71 69Z" fill="#7a2222"/><path d="M51 69.5H69Q68 73 60 73Q52 73 51 69.5Z" fill="#fff"/>`,
+    `<path d="M53 73H67" stroke="#6b2a1a" stroke-width="2.4" stroke-linecap="round"/>`,
+    `<ellipse cx="60" cy="74" rx="4" ry="5" fill="#5a1d14"/>`][a.m]||'';
+  const must=`<path d="M47 68Q53 63 60 66.5Q67 63 73 68Q67 71.5 60 69.5Q53 71.5 47 68Z" fill="${hc}"/>`;
+  const beard=[``,`<path d="M30 62Q33 93 60 95Q87 93 90 62Q85 80 60 83Q35 80 30 62Z" fill="${hc}" opacity=".35"/>`,``,
+    `<path d="M52 79Q60 93 68 79Q60 84 52 79Z" fill="${hc}"/>`,
+    `<path d="M27 54Q26 99 60 100Q94 99 93 54Q89 75 76 77Q60 70 44 77Q31 75 27 54Z" fill="${hc}"/>`,
+    `<path d="M52 79Q60 93 68 79Q60 84 52 79Z" fill="${hc}"/>`][a.br]||'';
+  const glasses=a.g===1?`<g stroke="#222" stroke-width="2" fill="#ffffff22"><circle cx="47" cy="52" r="8.5"/><circle cx="73" cy="52" r="8.5"/></g><path d="M55.5 51Q60 48 64.5 51M38.5 50L27 47M81.5 50L93 47" stroke="#222" stroke-width="2" fill="none"/>`
+    :a.g===2?`<g stroke="#222" stroke-width="2.2" fill="#ffffff22"><rect x="37" y="45" width="19" height="14" rx="3"/><rect x="64" y="45" width="19" height="14" rx="3"/></g><path d="M56 51H64M37 49L27 47M83 49L93 47" stroke="#222" stroke-width="2.2"/>`
+    :a.g===3?`<path d="M36 46H57Q57 60 47 60Q36 60 36 46ZM63 46H84Q84 60 74 60Q63 60 63 46Z" fill="#111"/><path d="M57 48H63M36 47L27 46M84 47L93 46" stroke="#111" stroke-width="2.2"/><path d="M40 49L45 49" stroke="#fff8" stroke-width="2"/>`:'';
+  const head=`<g class="fhead">${o.head?hb:''}${ears}${face}${eyes}${brows}${nose}${beard}${mouth}${a.br===2||a.br===5?must:''}${glasses}${hf}</g>`;
+  if(o.head)return head;
+  const arm=(x,cls)=>`<g class="${cls}"><rect x="${x-6}" y="92" width="12" height="36" rx="6" fill="${sh}"/><circle cx="${x}" cy="131" r="6.5" fill="${sk}"/></g>`;
+  const body=`<rect x="44" y="134" width="14" height="44" rx="5" fill="#2d3a5c"/><rect x="62" y="134" width="14" height="44" rx="5" fill="#2d3a5c"/>
+    <ellipse cx="50" cy="180" rx="10" ry="5" fill="#222"/><ellipse cx="70" cy="180" rx="10" ry="5" fill="#222"/>
+    <rect x="38" y="86" width="44" height="54" rx="14" fill="${sh}"/><path d="M52 87L60 97L68 87" fill="none" stroke="${shade(sh,.7)}" stroke-width="3"/>`;
+  return `${hb}<g class="fbody">${arm(38,'farm-l')}${body}</g>${head}${arm(82,'farm-r')}`;
+}
+const figSVG=(a,vb='0 0 120 190')=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${figInner(a)}</svg>`;
+
+/* Editor */
+let figEdit=null,figIdx=-1;
+function openFig(i){
+  figIdx=i;const p=S.players[i];figEdit={...(p.fig||figDefault(i))};
+  $('figtitle').textContent='Figur für '+(p.name||'Spieler '+(i+1));
+  $('figdel').hidden=!p.fig;renderFig();$('fignote').textContent='Die Figur bleibt nur auf diesem Gerät gespeichert.';
+  try{$('figdlg').showModal()}catch(e){}
+}
+function renderFig(){
+  $('figprev').innerHTML=figSVG(figEdit);
+  $('figcode').value=figCode(figEdit);
+  $('figctl').innerHTML=FF.map(f=>{
+    const v=figEdit[f.k]||0;
+    if(f.c)return `<div class="frow"><span>${f.l}</span><div class="sw">${FIG[f.c].map((c,k)=>`<button type="button" data-fk="${f.k}" data-fv="${k}" aria-pressed="${k===v}" aria-label="${f.l} ${k+1}" style="background:${c}"></button>`).join('')}</div></div>`;
+    return `<div class="frow"><span>${f.l}</span><div class="step"><button type="button" data-fk="${f.k}" data-fd="-1" aria-label="${f.l} zurück">‹</button><span>${f.n[v]}</span><button type="button" data-fk="${f.k}" data-fd="1" aria-label="${f.l} weiter">›</button></div></div>`;
+  }).join('');
+}
+$('figctl').addEventListener('click',e=>{
+  const b=e.target.closest('[data-fk]');if(!b)return;
+  const f=FF.find(x=>x.k===b.dataset.fk),n=figMax(f);
+  figEdit[f.k]=b.dataset.fv!=null?+b.dataset.fv:((figEdit[f.k]||0)+ +b.dataset.fd+n)%n;
+  renderFig();
+});
+$('figrand').addEventListener('click',()=>{FF.forEach(f=>figEdit[f.k]=Math.floor(Math.random()*figMax(f)));renderFig()});
+$('figapply').addEventListener('click',()=>{const a=figParse($('figcode').value);if(!a){$('fignote').textContent='Der Code ist ungültig – er muss so aussehen: K1- und 10 Zeichen.';return}figEdit=a;renderFig();$('fignote').textContent='Code übernommen. Mit „Speichern“ beim Spieler hinterlegen.'});
+$('figcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(figCode(figEdit));$('fignote').textContent='Code kopiert.'}catch(e){$('figcode').select()}});
+$('figcancel').addEventListener('click',()=>$('figdlg').close());
+$('figsave').addEventListener('click',()=>{S.players[figIdx].fig={...figEdit};persist();$('figdlg').close();renderPlayers();renderGames()});
+$('figdel').addEventListener('click',()=>{S.players[figIdx].fig=null;persist();$('figdlg').close();renderPlayers();renderGames()});
+$('figtest').addEventListener('click',()=>{const save=S.players[figIdx].fig;S.players[figIdx].fig={...figEdit};$('figdlg').close();playIntro(figIdx,true);S.players[figIdx].fig=save;
+  setTimeout(()=>{try{$('figdlg').showModal()}catch(e){}},INTRO_MS+300)});
+
+/* Wurf-Animation: Figur wirft, Kugel rollt, Kegel fallen */
+const INTRO_MS=3800;
+const PINPOS=[[190,52],[184,57],[196,57],[178,62],[190,62],[202,62],[184,67],[196,67],[190,72]];
+const PIN=`<path d="M-3 0Q-4.6-6-2-10Q-1-12-1.7-14.5Q0-17.5 1.7-14.5Q1-12 2-10Q4.6-6 3 0Z" fill="#f4efe4"/><rect x="-2.2" y="-11.2" width="4.4" height="1.5" fill="#c8202f"/>`;
+let introRun=0;
+function playIntro(pi,force){
+  if(!force&&(!S.fx.anim||S.fx.intro===false))return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const p=S.players[pi],a=p.fig||figDefault(pi),run=++introRun;
+  const n=Math.random()<.3?9:3+Math.floor(Math.random()*6);
+  const fall=new Set([...PINPOS.keys()].sort(()=>Math.random()-.5).slice(0,n));
+  const el=$('intro');
+  el.innerHTML=`<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(p.name)} wirft">
+    <defs><linearGradient id="ilane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98445"/><stop offset="1" stop-color="#e2b273"/></linearGradient></defs>
+    <rect width="360" height="260" fill="#352879"/><rect y="0" width="360" height="40" fill="#2a1f66"/>
+    <rect x="150" y="30" width="80" height="22" fill="#1d1640"/>
+    <path d="M140 260L176 46H204L240 260Z" fill="#2b1c10"/><path d="M152 260L181 46H199L228 260Z" fill="url(#ilane)"/>
+    <path d="M190 260V46" stroke="#0002" stroke-width="1"/>
+    <g id="ipins">${PINPOS.map(([x,y],k)=>`<g id="ip${k}" transform="translate(${x} ${y}) scale(${.75+(y-52)*.02})">${PIN}</g>`).join('')}</g>
+    <circle id="iball" r="9" cx="-50" cy="-50" fill="#1b1b3a"/><circle id="ishine" r="2.5" cx="-50" cy="-50" fill="#fff6"/>
+    <g id="ifig" transform="translate(-90 108) scale(.78)">${figInner(a)}</g>
+    <text x="14" y="26" fill="#fff" font-family="'Press Start 2P',monospace" font-size="11">${esc(up(p.name))}</text>
+    <text id="itxt" x="292" y="130" fill="#ffcf6b" font-family="'Press Start 2P',monospace" font-size="15" text-anchor="middle" opacity="0"><tspan x="292">ALLE</tspan><tspan x="292" dy="24">NEUNE!</tspan></text>
+  </svg><p>Tippen zum Überspringen</p>`;
+  el.hidden=false;
+  const q=s=>el.querySelector(s),fig=q('#ifig'),armR=fig.querySelector('.farm-r'),armL=fig.querySelector('.farm-l'),head=fig.querySelector('.fhead'),ball=q('#iball'),shine=q('#ishine'),txt=q('#itxt');
+  const pins=PINPOS.map((_,k)=>({el:q('#ip'+k),d:Math.random()*160,dir:Math.random()<.5?-1:1,base:q('#ip'+k).getAttribute('transform')}));
+  const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,cl=x=>Math.max(0,Math.min(1,x));
+  const FX=72,FY=108,K=.78;
+  const handAt=th=>{const r=th*Math.PI/180;return [FX+K*(82-37*Math.sin(r)),FY+K*(94+37*Math.cos(r))]};
+  let rel=null;const t0=performance.now();
+  const frame=now=>{
+    if(run!==introRun)return;
+    const t=now-t0;
+    const fx=-90+(FX+90)*ease(cl(t/550));let fy=FY;
+    let th=0;
+    if(t>550&&t<1050)th=-70*ease((t-550)/500);else if(t>=1050&&t<1350)th=-70+105*ease((t-1050)/300);else if(t>=1350)th=35-35*cl((t-1350)/400);
+    let lth=0,hr=0;
+    if(t>2700){const r=(t-2700)/700;
+      if(n===9){fy=FY-Math.abs(Math.sin(r*Math.PI*2))*14;th=-160;lth=160}
+      else{hr=Math.sin(r*Math.PI*4)*9;th=-150;lth=150}}
+    fig.setAttribute('transform',`translate(${fx.toFixed(1)} ${fy.toFixed(1)}) scale(${K})`);
+    armR.setAttribute('transform',`rotate(${th.toFixed(1)} 82 94)`);armL.setAttribute('transform',`rotate(${lth} 38 94)`);
+    head.setAttribute('transform',`rotate(${hr.toFixed(1)} 60 88)`);
+    let bx,by,br;
+    if(t<1270){[bx,by]=handAt(th);br=9}
+    else{ if(!rel)rel=handAt(th);
+      if(t<1520){const u=ease((t-1270)/250);bx=rel[0]+(190-rel[0])*u;by=rel[1]+(250-rel[1])*u-Math.sin(u*Math.PI)*14;br=9}
+      else{const u=cl((t-1520)/900),v=u*(2-u)*.5+u*.5;bx=190+Math.sin(u*Math.PI)*6;by=250-(250-70)*v;br=9-6.2*v}}
+    if(t>2420){bx=190;by=60;br=2.6}
+    if(t>2600)br=0;
+    ball.setAttribute('cx',bx.toFixed(1));ball.setAttribute('cy',by.toFixed(1));ball.setAttribute('r',br.toFixed(1));
+    shine.setAttribute('cx',(bx+br*.35).toFixed(1));shine.setAttribute('cy',(by-br*.35).toFixed(1));shine.setAttribute('r',(br*.28).toFixed(1));
+    pins.forEach((pn,k)=>{
+      const tt=t-2420-pn.d;
+      if(fall.has(k)&&tt>0){const u=cl(tt/380);pn.el.setAttribute('transform',`${pn.base} translate(${pn.dir*u*7} ${u*2}) rotate(${pn.dir*u*85})`);pn.el.setAttribute('opacity',String(1-u*.45))}
+      else if(!fall.has(k)&&tt>0&&tt<400)pn.el.setAttribute('transform',`${pn.base} rotate(${Math.sin(tt/30)*6*(1-tt/400)})`);
+    });
+    if(n===9&&t>2650)txt.setAttribute('opacity',String(Math.floor(t/150)%2?1:.6));
+    if(t<INTRO_MS)requestAnimationFrame(frame);else closeIntro();
+  };
+  requestAnimationFrame(frame);
+}
+function closeIntro(){introRun++;$('intro').hidden=true;$('intro').innerHTML=''}
+$('intro').addEventListener('click',closeIntro);
+
 /* ---- Animationen ---- */
 const pixCache={};
 function pixAv(pi){
@@ -1027,7 +1239,7 @@ function fxAfter(g,before,x){
     if(S.tz!=null&&S.autoTz&&!x.g&&x.v===S.tz&&S.cats.some(c=>c.id==='tz')){sfx('coin',d);later(d,()=>FXV.coin(pi));d+=SFX_LEN.coin}
   }
   if(R.done&&before!==-1){sfx('win',d);later(d,()=>FXV.win(names(g,R.win),R.lose.length?names(g,R.lose):''))}
-  else if(!R.done&&R.cur!==before){const pi=g.ps[R.cur];playTurnSound(pi,d);later(d,()=>showTurn(pi))}
+  else if(!R.done&&R.cur!==before){const pi=g.ps[R.cur];playTurnSound(pi,d);later(d,()=>{showTurn(pi);playIntro(pi)})}
 }
 const SFX_LEN={neune:1.5,kranz:1,pudel:2.2,coin:.55,win:1.6};
 /* Bedienung */
@@ -1058,7 +1270,8 @@ async function saveOwn(i,blob){
   S.players[i].own=true;persist();openSnd=i;renderPlayers();renderEval();playOwn(i,0);
 }
 $('afile').addEventListener('change',()=>{const f=$('afile').files[0];if(f&&sndTarget>=0)saveOwn(sndTarget,f)});
-function syncFxUI(){$('fx_sound').checked=S.fx.sound;$('fx_anim').checked=S.fx.anim;$('fx_vol').value=S.fx.vol}
+function syncFxUI(){$('fx_sound').checked=S.fx.sound;$('fx_anim').checked=S.fx.anim;$('fx_vol').value=S.fx.vol;$('fx_intro').checked=S.fx.intro!==false}
+$('fx_intro').addEventListener('change',e=>{S.fx.intro=e.target.checked;persist()});
 $('fx_sound').addEventListener('change',e=>{S.fx.sound=e.target.checked;persist()});
 $('fx_anim').addEventListener('change',e=>{S.fx.anim=e.target.checked;persist()});
 $('fx_vol').addEventListener('input',e=>{S.fx.vol=+e.target.value;if(master)master.gain.value=S.fx.vol;persist()});
