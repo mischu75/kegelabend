@@ -132,6 +132,9 @@ section{padding:26px 0}
 .vwrap video{display:block;width:100%;height:auto}
 .vwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .tip{pointer-events:none;position:absolute;left:8px;right:8px;top:8px;background:#2b1c10e6;color:#f4e6cf;border-radius:10px;padding:8px 12px;font-weight:600}
+.camdev{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600}
+.camdev select{flex:1 1 14em;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:16px}
+.fpsline{font-size:14px;font-weight:600;margin:0}.fpsline.low{color:var(--red)}.fpsline.ok{color:#3d7a2a}
 .camstat{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .gr .nm .kmh{font-size:13px;color:var(--mut);font-weight:500;margin-inline-start:6px}
 .camstat b{font:800 40px/1 "Barlow Condensed";color:var(--red);min-width:2ch}
@@ -267,9 +270,11 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
       <button type="button" id="camcal" disabled>Lampen festlegen</button>
       <button type="button" id="camlines" disabled>Messlinien festlegen</button>
     </div>
+    <label class="camdev" id="camdevrow" hidden>Kamera <select id="camdev" aria-label="Kamera auswählen"></select></label>
     <p class="mut" id="camhelp">Handy in eine Halterung mit Blick auf die Kegelanzeige stellen, Kamera starten und einmal die vier äußeren Lampen antippen. Danach wird jeder Wurf automatisch beim Spieler eingetragen, der gerade dran ist. Für die Geschwindigkeit zusätzlich zwei Messlinien quer über die Bahn festlegen und ihren Abstand eintragen.</p>
     <div class="vwrap" id="vwrap" hidden><video id="vid" playsinline muted autoplay></video><canvas id="ovl"></canvas><div class="tip" id="camtip" hidden></div></div>
     <div class="camstat" id="camstat" hidden><span>Erkannt:</span><b id="camnow">–</b><span>Tempo:</span><b id="camspd">–</b><span id="camlog" aria-live="polite"></span></div>
+    <p class="fpsline" id="camfps" hidden></p>
     <p class="mut" id="spdinfo" hidden></p>
     <details id="camset"><summary>Erkennung einstellen</summary>
       <div class="cset">
@@ -983,7 +988,7 @@ document.querySelectorAll('[data-test]').forEach(b=>b.addEventListener('click',a
 /* ---------- Live-Kamera ---------- */
 const CKEY='kegelabend-cam';
 const cam={stream:null,track:null,pts:null,cal:null,cand:-1,since:0,stable:null,wake:null,timer:null,
-  cfg:{stand:false,mode:'red',thr:30,stab:1000,auto:true,zoom:null,dist:5,mov:25}};
+  cfg:{stand:false,mode:'red',thr:30,stab:1000,auto:true,zoom:null,dist:5,mov:25,dev:null}};
 try{const c=JSON.parse(localStorage.getItem(CKEY));if(c){cam.pts=c.pts||null;cam.lines=c.lines||null;Object.assign(cam.cfg,c.cfg||{})}}catch(e){}
 const camSave=()=>{try{localStorage.setItem(CKEY,JSON.stringify({pts:cam.pts,lines:cam.lines,cfg:cam.cfg}))}catch(e){}};
 const vid=$('vid'),ovl=$('ovl'),proc=document.createElement('canvas'),pctx=proc.getContext('2d',{willReadFrequently:true});
@@ -1065,6 +1070,7 @@ function tick(){
     }
   }else drawOverlay(null,null);
   if(cam.lines&&!cam.pts&&!cam.lcal)$('camnow').textContent='–';
+  showFps();
   cam.timer=setTimeout(tick,100);
 }
 function onThrow(set){
@@ -1100,9 +1106,10 @@ function lineSamples(img,W,H,a,b){
   return out;
 }
 function speedFrame(t){
-  if(!cam.lines||cam.lcal||vid.readyState<2)return;
+  if(vid.readyState<2)return;
   spd.frames.push(t);while(spd.frames.length&&t-spd.frames[0]>2000)spd.frames.shift();
   if(spd.frames.length>5)spd.fps=(spd.frames.length-1)/((t-spd.frames[0])/1000);
+  if(!cam.lines||cam.lcal)return;
   const W=320,H=Math.round(W*vid.videoHeight/vid.videoWidth)||180;
   if(spd.cv.width!==W||spd.cv.height!==H){spd.cv.width=W;spd.cv.height=H}
   spd.ctx.drawImage(vid,0,0,W,H);
@@ -1148,10 +1155,38 @@ $('camlines').addEventListener('click',startLines);
 $('cm_dist').addEventListener('input',e=>{const v=num(e.target.value);if(v>0){cam.cfg.dist=v;camSave()}});
 $('cm_mov').addEventListener('input',e=>{cam.cfg.mov=+e.target.value;$('cm_movv').textContent=e.target.value;camSave()});
 
+let fpsShown=0;
+function showFps(){
+  const now=performance.now();if(now-fpsShown<1000)return;fpsShown=now;
+  const el=$('camfps');el.hidden=false;
+  const st=cam.track?.getSettings?.()||{},res=st.width?` · ${st.width}×${st.height}`:'';
+  if(!spd.fps){el.className='fpsline';el.textContent='Bildrate wird gemessen …';return}
+  const f=Math.round(spd.fps),low=f<50;
+  el.className='fpsline '+(low?'low':'ok');
+  el.textContent=`Kamera liefert ${f} Bilder/s${res}`+(low?' – für genaue Tempomessung sind 60 Bilder/s empfohlen (Tempo-Genauigkeit etwa halb so gut).':' – gut für die Tempomessung.');
+}
+async function listCams(){
+  if(!navigator.mediaDevices?.enumerateDevices)return;
+  const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  const cur=cam.track?.getSettings?.().deviceId;
+  $('camdev').innerHTML=devs.map((d,k)=>`<option value="${esc(d.deviceId)}" ${d.deviceId===cur?'selected':''}>${esc(d.label||('Kamera '+(k+1)))}</option>`).join('');
+  $('camdevrow').hidden=devs.length<1;
+}
+$('camdev').addEventListener('change',async e=>{cam.cfg.dev=e.target.value;camSave();if(cam.stream){camStop();await camStart()}});
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(cam.stream)listCams()});
+
 async function camStart(){
   if(!navigator.mediaDevices?.getUserMedia){$('camhelp').textContent='Dieser Browser erlaubt keinen Kamerazugriff. Bitte die Seite über https in Chrome oder Safari öffnen.';return}
+  const base={width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}};
   try{
-    cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}},audio:false});
+    try{
+      cam.stream=await navigator.mediaDevices.getUserMedia({video:cam.cfg.dev?{...base,deviceId:{exact:cam.cfg.dev}}:{...base,facingMode:{ideal:'environment'}},audio:false});
+    }catch(e1){
+      if(!cam.cfg.dev||!/Overconstrained|NotFound|NotReadable/.test(e1.name))throw e1;
+      cam.cfg.dev=null;camSave();
+      cam.stream=await navigator.mediaDevices.getUserMedia({video:{...base,facingMode:{ideal:'environment'}},audio:false});
+      $('camlog').textContent='Die gewählte Kamera ist nicht verfügbar – Standardkamera wird verwendet.';
+    }
   }catch(e){$('camhelp').textContent='Kein Zugriff auf die Kamera ('+e.name+'). Bitte die Kamera für diese Seite erlauben.';cam.stream=null;return}
   vid.srcObject=cam.stream;await vid.play().catch(()=>{});
   const fit=()=>{if(vid.videoWidth)$('vwrap').style.maxWidth=Math.min(720,innerHeight*0.55*vid.videoWidth/vid.videoHeight)+'px'};fit();vid.onloadedmetadata=fit;addEventListener('resize',fit);
@@ -1164,14 +1199,15 @@ async function camStart(){
   $('vwrap').hidden=false;$('camstat').hidden=false;$('camcal').disabled=false;
   $('camon').textContent='Kamera stoppen';$('camon').classList.remove('pri');
   cam.stable=null;cam.cand=-1;
-  $('camlines').disabled=false;spd.bg=[null,null];spd.t1=null;spd.frames=[];
+  $('camlines').disabled=false;spd.bg=[null,null];spd.t1=null;spd.frames=[];spd.fps=0;fpsShown=0;
+  listCams();
   if(!cam.pts)startCal();
   tick();frameLoop();
 }
 function camStop(){
   clearTimeout(cam.timer);cam.stream?.getTracks().forEach(t=>t.stop());cam.stream=null;
   try{cam.wake?.release()}catch(e){}cam.wake=null;
-  $('vwrap').hidden=true;$('camstat').hidden=true;$('camcal').disabled=true;$('camlines').disabled=true;
+  $('vwrap').hidden=true;$('camstat').hidden=true;$('camcal').disabled=true;$('camlines').disabled=true;$('camfps').hidden=true;
   $('camon').textContent='Kamera starten';$('camon').classList.add('pri');
 }
 function startCal(){cam.lcal=null;cam.cal=[];$('camtip').hidden=false;$('camtip').textContent='Tippe auf '+CAL[0]+'.'}
