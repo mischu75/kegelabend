@@ -196,6 +196,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(prefers-reduced-motion:reduce){.fxc,.fxc h4,#turn,.rays,.coin3d,.trophy,.laurel{animation:none!important}}
 
 /* Figuren */
+.fgrp{grid-column:1/-1;margin:14px 0 2px;font:700 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#8a7a66}.fgrp:first-child{margin-top:0}
 .figav{overflow:hidden;padding:0}.figav svg{width:100%;height:100%;display:block}
 #figdlg{max-width:min(96vw,760px);width:100%;padding:18px}
 #figdlg h3{font-size:26px;margin:0 0 10px}
@@ -569,7 +570,7 @@ function calc(){
 function av(i,cls='av'){
   const p=S.players[i];
   if(p.img)return `<img class="${cls}" src="${esc(p.img)}" alt="">`;
-  if(p.fig)return `<span class="${cls} figav" style="background:${FIG.shirt[p.fig.sh]||'#888'}" aria-hidden="true"><svg viewBox="20 8 80 80">${figInner(p.fig,{head:true})}</svg></span>`;
+  if(p.fig)return `<span class="${cls} figav" style="background:${FIG.shirt[p.fig.sh]||'#888'}" aria-hidden="true"><svg viewBox="18 4 84 84">${figInner(p.fig,{head:true})}</svg></span>`;
   const ini=(p.name||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
   return `<span class="${cls}" style="background:${COLORS[i%10]}" aria-hidden="true">${esc(ini)}</span>`;
 }
@@ -1067,31 +1068,62 @@ function playBeat(b,t){
 const FIG={
   skin:['#ffe0c7','#f6c9a4','#e9b48d','#d59b6c','#b97c4f','#8e5b37','#5f3c23'],
   hairC:['#1d1a19','#3b2417','#6b4226','#9a6a3c','#d9b25f','#e39a5a','#b3471d','#8f8f8f','#e8e8e8','#3a5bd9'],
-  shirt:['#c8202f','#1f5f8b','#2f8f46','#f2b705','#6b3fa0','#e46a1c','#2a2a2a','#f4f4f4','#0d7680','#d94f8c']
+  shirt:['#c8202f','#1f5f8b','#2f8f46','#f2b705','#6b3fa0','#e46a1c','#2a2a2a','#f4f4f4','#0d7680','#d94f8c','#5b7db1','#7a1f2b'],
+  pants:['#2d3a5c','#4a6a96','#1e1e22','#6b7280','#c8b28a','#5a3b24']
 };
+/* k: Schlüssel, d: Standardwert; Reihenfolge = Reihenfolge im Figuren-Code */
 const FF=[
-  {k:'f',l:'Gesicht',n:['Rund','Oval','Kantig']},
+  {k:'f',l:'Gesicht',n:['Rund','Oval','Kantig'],grp:'Kopf'},
   {k:'s',l:'Hautton',c:'skin'},
   {k:'h',l:'Frisur',n:['Glatze','Kurz','Seitenscheitel','Stoppelschnitt','Locken','Lang','Zopf','Halbglatze','Stachelig','Bob']},
   {k:'hc',l:'Haarfarbe',c:'hairC'},
   {k:'b',l:'Augenbrauen',n:['Normal','Buschig','Hochgezogen','Dünn']},
   {k:'e',l:'Augen',n:['Punkte','Groß','Fröhlich','Verschlafen']},
-  {k:'g',l:'Brille',n:['Keine','Rund','Eckig','Sonnenbrille']},
+  {k:'g',l:'Brille',n:['Keine','Rund','Eckig','Sonnenbrille','Halbrand']},
   {k:'br',l:'Bart',n:['Keiner','Stoppeln','Schnurrbart','Kinnbart','Vollbart','Schnauzer + Kinnbart']},
   {k:'m',l:'Mund',n:['Lächeln','Grinsen','Neutral','Staunen']},
-  {k:'sh',l:'Shirt',c:'shirt'}
+  {k:'sh',l:'Oberteil-Farbe',c:'shirt'},
+  {k:'gy',l:'Graue Haare',n:['Keine','Schläfen','Meliert']},
+  {k:'gt',l:'Brillengläser',n:['Klar','Leicht getönt','Stark getönt']},
+  {k:'hat',l:'Kopfbedeckung',n:['Keine','Basecap','Wollmütze','Hut','Kegelkönig-Krone']},
+  {k:'st',l:'Statur',n:['Schlank','Normal','Kräftig','Mit Bauch'],d:1,grp:'Körper & Kleidung'},
+  {k:'gr',l:'Größe',n:['Klein','Mittel','Groß'],d:1},
+  {k:'ob',l:'Oberteil',n:['T-Shirt','Hemd','Polo','Pullover','Vereinstrikot','Kapuzenpulli']},
+  {k:'ho',l:'Hose',c:'pants'}
 ];
+const FDISP=['f','s','h','hc','gy','b','e','g','gt','br','m','hat','st','gr','ob','sh','ho'];
+const FK1=['f','s','h','hc','b','e','g','br','m','sh'];
 const figMax=f=>f.c?FIG[f.c].length:f.n.length;
-const figCode=a=>'K1-'+FF.map(f=>(a[f.k]||0).toString(36)).join('');
+const figV=(a,f)=>a[f.k]??f.d??0;
+const figCode=a=>'K2-'+FF.map(f=>figV(a,f).toString(36)).join('');
 function figParse(code){
-  const m=String(code).trim().match(/^K1-([0-9a-z]{10})$/i);if(!m)return null;
-  const a={};FF.forEach((f,i)=>{a[f.k]=Math.min(figMax(f)-1,parseInt(m[1][i],36))});return a;
+  const c=String(code).trim(),m1=c.match(/^K1-([0-9a-z]{10})$/i),m2=c.match(/^K2-([0-9a-z]{17})$/i);
+  if(!m1&&!m2)return null;
+  const a={};FF.forEach(f=>a[f.k]=f.d??0);
+  const keys=m2?FF.map(f=>f.k):FK1,str=(m2||m1)[1];
+  keys.forEach((k,i)=>{const f=FF.find(x=>x.k===k);a[k]=Math.min(figMax(f)-1,parseInt(str[i],36))});
+  return a;
 }
-const figDefault=i=>({f:i%3,s:i%4,h:[1,2,4,5,8,9,3,7,6,0][i%10],hc:i%8,b:0,e:i%2,g:i%4===1?1:0,br:i%5===2?4:0,m:i%3,sh:i%10});
+const figDefault=i=>({f:i%3,s:i%4,h:[1,2,4,5,8,9,3,7,6,0][i%10],hc:i%8,b:0,e:i%2,g:i%4===1?1:0,br:i%5===2?4:0,m:i%3,sh:i%10,
+  gy:0,gt:0,hat:0,st:[1,2,0,1,3,1,2,0,1,2][i%10],gr:[1,2,1,0,1,2,1,1,0,1][i%10],ob:[0,1,2,3,0,5,1,2,3,0][i%10],ho:i%3});
 const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k))));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+const mix=(h1,h2,u)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),a=p(h1),b=p(h2);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*u).toString(16).padStart(2,'0')).join('')};
+const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
+let figSeq=0;
+/* Körpermaße je nach Statur und Größe (für Zeichnung und Wurf-Animation) */
+function figGeo(a){
+  const st=a.st??1,gr=a.gr??1,w=[36,44,54,48][st]||44,L=[34,44,54][gr]||44;
+  return {w,L,dy:44-L,sl:60-w/2,sr:60+w/2,aw:st>=2?14:12};
+}
 function figInner(a,o={}){
-  const sk=FIG.skin[a.s]||FIG.skin[0],hc=FIG.hairC[a.hc]||FIG.hairC[0],sh=FIG.shirt[a.sh]||FIG.shirt[0],skD=shade(sk,.8),hcD=shade(hc,.75);
-  const face=a.f===2?`<rect x="27" y="16" width="66" height="74" rx="20" fill="${sk}"/>`:a.f===1?`<ellipse cx="60" cy="53" rx="31" ry="39" fill="${sk}"/>`:`<ellipse cx="60" cy="53" rx="34" ry="36" fill="${sk}"/>`;
+  a={...Object.fromEntries(FF.map(f=>[f.k,f.d??0])),...a};
+  const id='fg'+(++figSeq);
+  const sk=FIG.skin[a.s]||FIG.skin[0],sh=FIG.shirt[a.sh]||FIG.shirt[0],skD=shade(sk,.8);
+  let hc=FIG.hairC[a.hc]||FIG.hairC[0];if(a.gy===2)hc=mix(hc,'#b9b9b9',.5);
+  const hcD=shade(hc,.75);
+  const faceD=a.f===2?`<rect x="27" y="16" width="66" height="74" rx="20"/>`:a.f===1?`<ellipse cx="60" cy="53" rx="31" ry="39"/>`:`<ellipse cx="60" cy="53" rx="34" ry="36"/>`;
+  const face=`<clipPath id="${id}f">${faceD}</clipPath><g fill="${sk}">${faceD}</g>
+    <g clip-path="url(#${id}f)"><ellipse cx="92" cy="62" rx="24" ry="46" fill="#000" opacity=".06"/><ellipse cx="46" cy="30" rx="20" ry="11" fill="#fff" opacity=".2"/><ellipse cx="44" cy="66" rx="7" ry="4.5" fill="#ff6b6b" opacity=".16"/><ellipse cx="76" cy="66" rx="7" ry="4.5" fill="#ff6b6b" opacity=".16"/></g>`;
   const ears=`<ellipse cx="${a.f===1?29:26}" cy="56" rx="5" ry="7" fill="${skD}"/><ellipse cx="${a.f===1?91:94}" cy="56" rx="5" ry="7" fill="${skD}"/>`;
   let hb='',hf='';
   switch(a.h){
@@ -1106,12 +1138,14 @@ function figInner(a,o={}){
     case 8:hf=`<path d="M26 48L28 21L38 30L42 9L52 24L60 5L68 24L78 9L82 30L92 21L94 48Q86 30 60 28Q34 30 26 48Z" fill="${hc}"/>`;break;
     case 9:hb=`<path d="M21 52Q19 9 60 9Q101 9 99 52L99 86Q92 94 86 86L34 86Q28 94 21 86Z" fill="${hc}"/>`;hf=`<path d="M25 45Q25 11 60 11Q95 11 95 45Q78 40 60 40Q42 40 25 45Z" fill="${hc}"/>`;break;
   }
+  if([1,2,4,5,6,8,9].includes(a.h)&&!a.hat)hf+=`<path d="M40 21Q52 14 68 17" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".22"/>`;
+  if(a.gy===1&&a.h!==0)hf+=`<path d="M25.3 45Q24.8 54 26.5 59L33 57.5Q32 51 33 43Z M94.7 45Q95.2 54 93.5 59L87 57.5Q88 51 87 43Z" fill="${mix(hc,'#d8d8d8',.6)}"/>`;
   const ex=[47,73],ey=52;let eyes='';
   ex.forEach(x=>{
     if(a.e===1)eyes+=`<ellipse cx="${x}" cy="${ey}" rx="5" ry="6.2" fill="#fff"/><circle cx="${x}" cy="${ey+1}" r="3.2" fill="#2a1a10"/><circle cx="${x+1.2}" cy="${ey-.4}" r="1.1" fill="#fff"/>`;
     else if(a.e===2)eyes+=`<path d="M${x-5} ${ey+2}Q${x} ${ey-5} ${x+5} ${ey+2}" stroke="#2a1a10" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
     else if(a.e===3)eyes+=`<circle cx="${x}" cy="${ey+1}" r="3.6" fill="#2a1a10"/><rect x="${x-5}" y="${ey-5}" width="10" height="5.5" fill="${sk}"/><path d="M${x-5} ${ey+.5}H${x+5}" stroke="#2a1a10" stroke-width="1.6"/>`;
-    else eyes+=`<circle cx="${x}" cy="${ey}" r="3.3" fill="#2a1a10"/>`;
+    else eyes+=`<circle cx="${x}" cy="${ey}" r="3.3" fill="#2a1a10"/><circle cx="${x+1}" cy="${ey-1}" r=".9" fill="#fff"/>`;
   });
   const bw=[2.6,5,2.6,1.3][a.b]||2.6,by=a.b===2?37:42;
   const brows=`<path d="M41 ${by+1}Q47 ${by-3} 53 ${by+1}M67 ${by+1}Q73 ${by-3} 79 ${by+1}" stroke="${a.h===0||a.h===7?hcD:hc}" stroke-width="${bw}" fill="none" stroke-linecap="round"/>`;
@@ -1125,18 +1159,47 @@ function figInner(a,o={}){
     `<path d="M52 79Q60 93 68 79Q60 84 52 79Z" fill="${hc}"/>`,
     `<path d="M27 54Q26 99 60 100Q94 99 93 54Q89 75 76 77Q60 70 44 77Q31 75 27 54Z" fill="${hc}"/>`,
     `<path d="M52 79Q60 93 68 79Q60 84 52 79Z" fill="${hc}"/>`][a.br]||'';
-  const glasses=a.g===1?`<g stroke="#222" stroke-width="2" fill="#ffffff22"><circle cx="47" cy="52" r="8.5"/><circle cx="73" cy="52" r="8.5"/></g><path d="M55.5 51Q60 48 64.5 51M38.5 50L27 47M81.5 50L93 47" stroke="#222" stroke-width="2" fill="none"/>`
-    :a.g===2?`<g stroke="#222" stroke-width="2.2" fill="#ffffff22"><rect x="37" y="45" width="19" height="14" rx="3"/><rect x="64" y="45" width="19" height="14" rx="3"/></g><path d="M56 51H64M37 49L27 47M83 49L93 47" stroke="#222" stroke-width="2.2"/>`
-    :a.g===3?`<path d="M36 46H57Q57 60 47 60Q36 60 36 46ZM63 46H84Q84 60 74 60Q63 60 63 46Z" fill="#111"/><path d="M57 48H63M36 47L27 46M84 47L93 46" stroke="#111" stroke-width="2.2"/><path d="M40 49L45 49" stroke="#fff8" stroke-width="2"/>`:'';
-  const head=`<g class="fhead">${o.head?hb:''}${ears}${face}${eyes}${brows}${nose}${beard}${mouth}${a.br===2||a.br===5?must:''}${glasses}${hf}</g>`;
+  const tint=['#ffffff22','#6b4f3a66','#2a1d14bb'][a.gt]||'#ffffff22',refl=`<path d="M40 48L44 46M66 48L70 46" stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"/>`;
+  const glasses=a.g===1?`<g stroke="#222" stroke-width="2" fill="${tint}"><circle cx="47" cy="52" r="8.5"/><circle cx="73" cy="52" r="8.5"/></g><path d="M55.5 51Q60 48 64.5 51M38.5 50L27 47M81.5 50L93 47" stroke="#222" stroke-width="2" fill="none"/>${refl}`
+    :a.g===2?`<g stroke="#222" stroke-width="2.2" fill="${tint}"><rect x="37" y="45" width="19" height="14" rx="3"/><rect x="64" y="45" width="19" height="14" rx="3"/></g><path d="M56 51H64M37 49L27 47M83 49L93 47" stroke="#222" stroke-width="2.2"/>${refl}`
+    :a.g===3?`<path d="M36 46H57Q57 60 47 60Q36 60 36 46ZM63 46H84Q84 60 74 60Q63 60 63 46Z" fill="#111"/><path d="M57 48H63M36 47L27 46M84 47L93 46" stroke="#111" stroke-width="2.2"/><path d="M40 49L45 49" stroke="#fff8" stroke-width="2"/>`
+    :a.g===4?`<g fill="${tint}" stroke="#2228" stroke-width=".9"><path d="M36.5 46H56.5Q56.5 59 46.5 59Q36.5 59 36.5 46Z"/><path d="M63.5 46H83.5Q83.5 59 73.5 59Q63.5 59 63.5 46Z"/></g><path d="M36 46.5H57M63 46.5H84" stroke="#1d1d1f" stroke-width="3.4" stroke-linecap="round"/><path d="M57 47Q60 45 63 47M36 47L26.5 45.5M84 47L93.5 45.5" stroke="#1d1d1f" stroke-width="2" fill="none"/>${refl}`:'';
+  const hatC=shade(sh,1),hatD=shade(sh,.72);
+  const hat=[``,
+    `<path d="M25 42Q24 7 60 7Q96 7 95 42Z" fill="${hatC}"/><path d="M60 7V40" stroke="${hatD}" stroke-width="1.5"/><circle cx="60" cy="8" r="3" fill="${hatD}"/><path d="M22 44Q60 32 104 41L106 47Q62 39 20 49Z" fill="${hatD}"/><path d="M36 22Q46 13 58 12" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/>`,
+    `<path d="M24 44Q22 4 60 4Q98 4 96 44Z" fill="${hatC}"/><rect x="22" y="34" width="76" height="13" rx="6" fill="${hatD}"/><path d="M30 34V47M38 34V47M46 34V47M54 34V47M62 34V47M70 34V47M78 34V47M86 34V47" stroke="${shade(sh,.6)}" stroke-width="1.2"/><circle cx="60" cy="3" r="7.5" fill="#f4f4f4"/>`,
+    `<ellipse cx="60" cy="33" rx="45" ry="7" fill="#3b3b40"/><path d="M35 33Q33 6 60 5Q87 6 85 33Z" fill="#4a4a52"/><path d="M35 26Q60 31 85 26L85.5 32Q60 37 34.5 32Z" fill="${hatC}"/>`,
+    `<path d="M33 30L31 8L44 19L60 1L76 19L89 8L87 30Z" fill="#f4c430" stroke="#b8860b" stroke-width="1.5" stroke-linejoin="round"/><circle cx="60" cy="22" r="3.5" fill="#c8202f"/><circle cx="44" cy="25" r="2.5" fill="#1f5f8b"/><circle cx="76" cy="25" r="2.5" fill="#2f8f46"/><path d="M38 14L40 24" stroke="#fff" stroke-width="2" opacity=".4"/>`][a.hat]||'';
+  const head=`<g class="fhead">${o.head?hb:''}${ears}${face}${eyes}${brows}${nose}${beard}${mouth}${a.br===2||a.br===5?must:''}${glasses}${hf}${hat}</g>`;
   if(o.head)return head;
-  const arm=(x,cls)=>`<g class="${cls}"><rect x="${x-6}" y="92" width="12" height="36" rx="6" fill="${sh}"/><circle cx="${x}" cy="131" r="6.5" fill="${sk}"/></g>`;
-  const body=`<rect x="44" y="134" width="14" height="44" rx="5" fill="#2d3a5c"/><rect x="62" y="134" width="14" height="44" rx="5" fill="#2d3a5c"/>
-    <ellipse cx="50" cy="180" rx="10" ry="5" fill="#222"/><ellipse cx="70" cy="180" rx="10" ry="5" fill="#222"/>
-    <rect x="38" y="86" width="44" height="54" rx="14" fill="${sh}"/><path d="M52 87L60 97L68 87" fill="none" stroke="${shade(sh,.7)}" stroke-width="3"/>`;
-  return `${hb}<g class="fbody">${arm(38,'farm-l')}${body}</g>${head}${arm(82,'farm-r')}`;
+  /* Körper */
+  const G=figGeo(a),{w,L,sl,sr,aw}=G,ho=FIG.pants[a.ho]||FIG.pants[0],shD=shade(sh,.72),shL=shade(sh,1.18);
+  const lw=[12,14,16,17][a.st]||14,top=86,bot=140;
+  const cuff=a.ob===3||a.ob===5?`<rect x="-${aw/2}" y="122" width="${aw}" height="6" rx="3" fill="${shD}"/>`:'';
+  const arm=(x,cls)=>`<g class="${cls}"><g transform="translate(${x} 0)"><rect x="-${aw/2}" y="92" width="${aw}" height="36" rx="${aw/2}" fill="${sh}"/>${a.ob===0||a.ob===2||a.ob===4?`<rect x="-${aw/2}" y="111" width="${aw}" height="17" rx="${aw/2}" fill="${sk}"/><rect x="-${aw/2}" y="108" width="${aw}" height="5" rx="2" fill="${a.ob===4?'#fff':shD}"/>`:''}${cuff}<circle cx="0" cy="131" r="${aw/2+.5}" fill="${sk}"/></g></g>`;
+  const legs=`<rect x="${60-3-lw}" y="134" width="${lw}" height="${L}" rx="5" fill="${ho}"/><rect x="63" y="134" width="${lw}" height="${L}" rx="5" fill="${ho}"/>
+    <rect x="${60-3-lw}" y="134" width="${lw*.35}" height="${L}" rx="4" fill="#fff" opacity=".08"/>
+    <ellipse cx="${60-3-lw/2}" cy="${136+L}" rx="${lw/2+4}" ry="5" fill="#222"/><ellipse cx="${63+lw/2}" cy="${136+L}" rx="${lw/2+4}" ry="5" fill="#222"/>`;
+  const torsoD=a.st===3?`<path d="M${sl} ${top+14}Q${sl} ${top} ${sl+14} ${top}H${sr-14}Q${sr} ${top} ${sr} ${top+14}V${top+20}Q${sr+16} ${bot-16} ${sr-3} ${bot+2}H${sl+3}Q${sl-16} ${bot-16} ${sl} ${top+20}Z"/>`
+    :`<rect x="${sl}" y="${top}" width="${w}" height="${bot-top}" rx="14"/>`;
+  const dark=lum(sh)>.6;
+  let deco='';
+  switch(a.ob){
+    case 0:deco=`<path d="M52 87L60 97L68 87" fill="none" stroke="${shD}" stroke-width="3"/>`;break;
+    case 1:deco=`<path d="M60 92V${bot}" stroke="${shD}" stroke-width="1.2"/>${[102,113,124].map(y=>`<circle cx="62.5" cy="${y}" r="1.4" fill="${shD}"/>`).join('')}<path d="M60 92L49 85L46 93L57 99Z M60 92L71 85L74 93L63 99Z" fill="${shL}" stroke="${shD}" stroke-width="1"/>`;break;
+    case 2:deco=`<path d="M57 90V106H63V90" fill="none" stroke="${shD}" stroke-width="1.2"/><circle cx="60" cy="97" r="1.3" fill="${shD}"/><circle cx="60" cy="103" r="1.3" fill="${shD}"/><path d="M60 90L50 85L48 92L57 95Z M60 90L70 85L72 92L63 95Z" fill="${shL}" stroke="${shD}" stroke-width="1"/>`;break;
+    case 3:deco=`<path d="M51 87Q60 96 69 87" fill="none" stroke="${shD}" stroke-width="4"/><rect x="${sl}" y="${bot-7}" width="${w}" height="7" fill="${shD}"/>`;break;
+    case 4:deco=`<path d="M52 87L60 95L68 87" fill="none" stroke="#fff" stroke-width="3"/><path d="M${sl+3} ${top+6}L${sl+3} ${bot-2}M${sr-3} ${top+6}L${sr-3} ${bot-2}" stroke="#fff" stroke-width="3" opacity=".9"/>
+      <text x="60" y="124" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="20" fill="${dark?'#222':'#fff'}">${o.num??''}</text>`;break;
+    case 5:deco=`<path d="M46 88Q60 80 74 88Q72 96 60 97Q48 96 46 88Z" fill="${shD}"/><path d="M55 96L54 110M65 96L66 110" stroke="#f4f4f4" stroke-width="1.6" stroke-linecap="round"/><path d="M${60-w/2+8} ${bot-20}H${60+w/2-8}L${60+w/2-11} ${bot-6}H${60-w/2+11}Z" fill="${shD}" opacity=".6"/>`;break;
+  }
+  const belt=a.st===3?'':`<rect x="${60-3-lw}" y="${bot-6}" width="${lw*2+6}" height="5" fill="#00000044"/>`;
+  const body=`${legs}${belt}<rect x="54" y="80" width="12" height="10" fill="${skD}"/>
+    <clipPath id="${id}t">${torsoD}</clipPath><g fill="${sh}">${torsoD}</g>
+    <g clip-path="url(#${id}t)">${deco}<rect x="${60+w*.18}" y="${top}" width="${w}" height="${bot-top}" fill="#000" opacity=".1"/><ellipse cx="60" cy="${top}" rx="16" ry="8" fill="#000" opacity=".14"/>${a.st===3?`<path d="M${sl+6} ${bot-26}Q60 ${bot-12} ${sr-6} ${bot-26}" stroke="#fff" stroke-width="2" fill="none" opacity=".2"/>`:''}</g>`;
+  return `<g transform="translate(0 ${G.dy})">${hb}<g class="fbody">${arm(sl,'farm-l')}${body}</g>${head}${arm(sr,'farm-r')}</g>`;
 }
-const figSVG=(a,vb='0 0 120 190')=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${figInner(a)}</svg>`;
+const figSVG=(a,vb='0 -14 120 206',o)=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${figInner(a,o)}</svg>`;
 
 /* Editor */
 let figEdit=null,figIdx=-1;
@@ -1147,22 +1210,23 @@ function openFig(i){
   try{$('figdlg').showModal()}catch(e){}
 }
 function renderFig(){
-  $('figprev').innerHTML=figSVG(figEdit);
+  $('figprev').innerHTML=figSVG(figEdit,undefined,{num:figIdx+1});
   $('figcode').value=figCode(figEdit);
-  $('figctl').innerHTML=FF.map(f=>{
-    const v=figEdit[f.k]||0;
+  $('figctl').innerHTML=FDISP.map(k=>FF.find(f=>f.k===k)).map(f=>{
+    const v=figV(figEdit,f),gh=f.k==='f'?'<h4 class="fgrp">Kopf</h4>':f.k==='st'?'<h4 class="fgrp">Körper &amp; Kleidung</h4>':'';
+    return gh+(()=>{
     if(f.c)return `<div class="frow"><span>${f.l}</span><div class="sw">${FIG[f.c].map((c,k)=>`<button type="button" data-fk="${f.k}" data-fv="${k}" aria-pressed="${k===v}" aria-label="${f.l} ${k+1}" style="background:${c}"></button>`).join('')}</div></div>`;
     return `<div class="frow"><span>${f.l}</span><div class="step"><button type="button" data-fk="${f.k}" data-fd="-1" aria-label="${f.l} zurück">‹</button><span>${f.n[v]}</span><button type="button" data-fk="${f.k}" data-fd="1" aria-label="${f.l} weiter">›</button></div></div>`;
-  }).join('');
+    })()}).join('');
 }
 $('figctl').addEventListener('click',e=>{
   const b=e.target.closest('[data-fk]');if(!b)return;
   const f=FF.find(x=>x.k===b.dataset.fk),n=figMax(f);
-  figEdit[f.k]=b.dataset.fv!=null?+b.dataset.fv:((figEdit[f.k]||0)+ +b.dataset.fd+n)%n;
+  figEdit[f.k]=b.dataset.fv!=null?+b.dataset.fv:(figV(figEdit,f)+ +b.dataset.fd+n)%n;
   renderFig();
 });
-$('figrand').addEventListener('click',()=>{FF.forEach(f=>figEdit[f.k]=Math.floor(Math.random()*figMax(f)));renderFig()});
-$('figapply').addEventListener('click',()=>{const a=figParse($('figcode').value);if(!a){$('fignote').textContent='Der Code ist ungültig – er muss so aussehen: K1- und 10 Zeichen.';return}figEdit=a;renderFig();$('fignote').textContent='Code übernommen. Mit „Speichern“ beim Spieler hinterlegen.'});
+$('figrand').addEventListener('click',()=>{FF.forEach(f=>figEdit[f.k]=Math.floor(Math.random()*figMax(f)));figEdit.hat=Math.random()<.75?0:figEdit.hat;figEdit.gt=figEdit.g===0||figEdit.g===3?0:figEdit.gt;renderFig()});
+$('figapply').addEventListener('click',()=>{const a=figParse($('figcode').value);if(!a){$('fignote').textContent='Der Code ist ungültig – er muss so aussehen: K2- und 17 Zeichen (ältere K1-Codes gehen auch).';return}figEdit=a;renderFig();$('fignote').textContent='Code übernommen. Mit „Speichern“ beim Spieler hinterlegen.'});
 $('figcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(figCode(figEdit));$('fignote').textContent='Code kopiert.'}catch(e){$('figcode').select()}});
 $('figcancel').addEventListener('click',()=>$('figdlg').close());
 $('figsave').addEventListener('click',()=>{S.players[figIdx].fig={...figEdit};persist();$('figdlg').close();renderPlayers();renderGames()});
@@ -1192,8 +1256,8 @@ function playIntro(pi,force){
     <path d="M165 260L185 46M215 260L195 46" stroke="#ffffff22" stroke-width="1"/><path d="M181 230L190 222L199 230" fill="none" stroke="#c8202f" stroke-width="2"/>
     <ellipse cx="102" cy="250" rx="34" ry="6" fill="#0006"/>
     <g id="ipins">${PINPOS.map(([x,y],k)=>`<g id="ip${k}" transform="translate(${x} ${y}) scale(${.75+(y-52)*.02})">${PIN}</g>`).join('')}</g>
+    <g id="ifig" transform="translate(-90 108) scale(.78)">${figInner(a,{num:pi+1})}</g>
     <circle id="iball" r="9" cx="-50" cy="-50" fill="#1b1b3a"/><circle id="ishine" r="2.5" cx="-50" cy="-50" fill="#fff6"/>
-    <g id="ifig" transform="translate(-90 108) scale(.78)">${figInner(a)}</g>
     <text x="18" y="34" fill="#fff" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="26">${esc(p.name)}</text>
     <text x="18" y="52" fill="#ffffffaa" font-family="Barlow,sans-serif" font-weight="600" font-size="13">ist dran</text>
     <text id="itxt" x="292" y="128" fill="#ffcf4a" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="34" text-anchor="middle" opacity="0"><tspan x="292">Alle</tspan><tspan x="292" dy="34">Neune!</tspan></text>
@@ -1203,7 +1267,7 @@ function playIntro(pi,force){
   const pins=PINPOS.map((_,k)=>({el:q('#ip'+k),d:Math.random()*160,dir:Math.random()<.5?-1:1,base:q('#ip'+k).getAttribute('transform')}));
   const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2,cl=x=>Math.max(0,Math.min(1,x));
   const FX=72,FY=108,K=.78;
-  const handAt=th=>{const r=th*Math.PI/180;return [FX+K*(82-37*Math.sin(r)),FY+K*(94+37*Math.cos(r))]};
+  const G=figGeo({...a}),handAt=th=>{const r=th*Math.PI/180;return [FX+K*(G.sr-37*Math.sin(r)),FY+K*(G.dy+94+37*Math.cos(r))]};
   let rel=null;const t0=performance.now();
   const frame=now=>{
     if(run!==introRun)return;
@@ -1216,7 +1280,7 @@ function playIntro(pi,force){
       if(n===9){fy=FY-Math.abs(Math.sin(r*Math.PI*2))*14;th=-160;lth=160}
       else{hr=Math.sin(r*Math.PI*4)*9;th=-150;lth=150}}
     fig.setAttribute('transform',`translate(${fx.toFixed(1)} ${fy.toFixed(1)}) scale(${K})`);
-    armR.setAttribute('transform',`rotate(${th.toFixed(1)} 82 94)`);armL.setAttribute('transform',`rotate(${lth} 38 94)`);
+    armR.setAttribute('transform',`rotate(${th.toFixed(1)} ${G.sr} 94)`);armL.setAttribute('transform',`rotate(${lth} ${G.sl} 94)`);
     head.setAttribute('transform',`rotate(${hr.toFixed(1)} 60 88)`);
     let bx,by,br;
     if(t<1270){[bx,by]=handAt(th);br=9}
