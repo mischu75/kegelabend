@@ -4,47 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kegelabend</title>
-<meta name="theme-color" content="#2b1c10">
+<meta name="theme-color" content="#0d1224">
 <meta name="claude:search" content="Erfassungsbogen für einen Kegelabend mit zehn Spielern samt Profilbildern. Zehn Spielblätter für beliebte Kegelspiele wie Hausnummer, 17 und 4, Tannenbaum oder Sargnageln erfassen jeden Wurf; Gossen, Tageszahl-Treffer und verlorene Spiele fließen automatisch in die Strafenauswertung und die Kasse. Optik einer Kegelbahn in Ahornholz mit roten Kegelstreifen, als Strafenrechner, Kegelliste oder Spielblock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f4e6cf,#1d1611);--card:light-dark(#fffaf1,#2a2018);--ink:light-dark(#2b1c10,#f4e6cf);--mut:light-dark(#7a6450,#b9a38b);
---wood:light-dark(#d9a865,#5a3d22);--wood2:light-dark(#c8914c,#4a311b);--red:light-dark(#c8202f,#ff5a64);--line:light-dark(#e6d3b6,#3d2f23);--dark:#2b1c10;--gold:#ffcf6b;--hi:light-dark(#fff1d2,#3a2b1d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;
+--bg:#0d1224;--bg2:#111a33;--card:#172042;--card2:#1e2a52;--ink:#eef1fb;--mut:#9aa6c8;--line:#2b3866;
+--red:#ff4d6d;--gold:#ffcf4a;--green:#4ade80;--dark:#0a0e1c;--hi:#1c2850;--btn:#22305e;--btnh:#2c3d75;--lane:#d9a768}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#26335c 0,transparent 70%) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0}
 h2{font-size:32px;line-height:1.05;margin:0 0 4px}
 h3{line-height:1.1}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 button,input,select{font:inherit;color:inherit}
-button,a.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:600}
+button,a.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--btn);padding:0 14px;cursor:pointer;font-weight:600;transition:background .15s,transform .1s}
+button:hover:not(:disabled),a.btn:hover{background:var(--btnh)}button:active:not(:disabled){transform:scale(.97)}
 a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-button.pri{background:var(--red);border-color:var(--red);color:#fff}
-input{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;width:100%}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 6px 18px #ff4d6d40}
+button.pri:hover:not(:disabled){background:#ff6a85}
+input{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 10px;width:100%}
 .scroll{overflow-x:auto}
 .mut{color:var(--mut);font-size:14px}
 
-header{background:repeating-linear-gradient(90deg,var(--wood) 0 38px,var(--wood2) 38px 40px);color:var(--ink);padding:22px 0 26px;border-bottom:6px solid var(--red)}
+header{position:relative;background:radial-gradient(600px 260px at 50% 0,#ffe9b833,transparent 70%),linear-gradient(180deg,#0f1528,#1a2547);color:var(--ink);padding:22px 0 26px;border-bottom:1px solid var(--line);overflow:hidden}
+header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),var(--red),transparent)}
 .hrow{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
 .meta{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .meta label{display:grid;gap:2px;font-size:14px;font-weight:600}
-.meta input{width:auto;background:color-mix(in srgb,var(--card) 85%,transparent)}
-.tz{display:flex;align-items:center;gap:10px;background:var(--dark);color:#f4e6cf;border-radius:14px;padding:8px 10px 8px 16px}
+.meta input{width:auto;background:#0d1224b0}
+.tz{display:flex;align-items:center;gap:10px;background:#0a0e1ccc;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px 10px 8px 16px;box-shadow:0 10px 30px #0006}
 .tz b{font:800 46px/1 "Barlow Condensed",sans-serif;color:var(--gold);min-width:1ch;text-align:center}
 .tz span{font-size:13px;line-height:1.2}
-.tz select{font:800 42px/1 "Barlow Condensed",sans-serif;color:var(--gold);background:#3d2a1b;border:1px solid #5a3d22;border-radius:10px;min-height:56px;padding:0 8px;cursor:pointer}
+.tz select{font:800 42px/1 "Barlow Condensed",sans-serif;color:var(--gold);background:var(--btn);border:1px solid var(--line);border-radius:10px;min-height:56px;padding:0 8px;cursor:pointer}
 .pins{display:block;width:84px;height:84px;flex:none}
 
-nav.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.bar{position:sticky;top:0;z-index:5;background:#0d1224d9;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav.bar .wrap{display:flex;gap:8px;padding-block:8px;align-items:center;flex-wrap:wrap}
 nav.bar .sum{margin-inline-start:auto;font-weight:600}
-nav.bar .sum b{font:800 24px "Barlow Condensed";color:var(--red)}
+nav.bar .sum b{font:800 24px "Barlow Condensed";color:var(--gold)}
 section{padding:26px 0}
 .lead{color:var(--mut);margin:0 0 16px;max-width:70ch}
 
@@ -52,32 +54,32 @@ section{padding:26px 0}
 .av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;font:700 18px "Barlow Condensed";color:#fff;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
 .avb{padding:0;border:0;background:none;min-height:0;position:relative;border-radius:50%;flex:none}
 .avb .av{width:56px;height:56px;font-size:22px}
-.avb small{position:absolute;inset-inline-end:-4px;bottom:-2px;background:var(--dark);color:#f4e6cf;border-radius:8px;font-size:11px;padding:1px 5px}
+.avb small{position:absolute;inset-inline-end:-4px;bottom:-2px;background:var(--dark);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:11px;padding:1px 5px}
 
 /* Spielerkarten */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
-.p{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;display:grid;gap:8px}
+.p{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px #0004;padding:12px 14px 14px;display:grid;gap:8px}
 .p.off{opacity:.55}
 .ph{display:flex;align-items:center;gap:10px}
 .ph input{font:700 22px "Barlow Condensed";border:0;background:transparent;padding:0 4px;min-height:40px}
-.ph input:hover,.ph input:focus{background:var(--bg)}
-.ph .t{font:800 26px "Barlow Condensed";color:var(--red);white-space:nowrap}
+.ph input:hover,.ph input:focus{background:var(--bg2)}
+.ph .t{font:800 26px "Barlow Condensed";color:var(--gold);white-space:nowrap}
 .here{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);cursor:pointer;min-height:32px}
 .here input{width:20px;min-height:20px;accent-color:var(--red)}
 .c{display:grid;grid-template-columns:minmax(0,1fr) 48px 44px 48px;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:8px}
 .c .l{font-weight:600;line-height:1.2}.c .l small{display:block;font-weight:400;color:var(--mut);font-size:13px}
 .c button{padding:0;font-size:24px;line-height:1}
-.c .plus{background:var(--dark);color:#f4e6cf;border-color:var(--dark)}
+.c .plus{background:var(--red);color:#fff;border-color:var(--red)}
 .c .n{text-align:center;font:800 28px "Barlow Condensed"}
 .p.off .c{display:none}
 .absent{font-size:14px;color:var(--mut);display:none}.p.off .absent{display:block}
 
 /* Spiele */
-#games{background:var(--hi);border-block:1px solid var(--line)}
+#games{background:var(--bg2);border-block:1px solid var(--line)}
 .gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
-.gc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;align-content:start}
+.gc{background:linear-gradient(180deg,var(--card2),var(--card));box-shadow:0 10px 30px #0004;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;align-content:start}
 .gc h3{font-size:24px;margin:0;display:flex;gap:10px;align-items:center}
-.gc h3 i{font-style:normal;background:var(--red);color:#fff;border-radius:8px;font-size:16px;padding:0 8px}
+.gc h3 i{font-style:normal;background:var(--gold);color:#0d1224;border-radius:8px;font-size:16px;padding:0 8px}
 .gc p{margin:0;font-size:15px}
 .gc .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}
 .gc label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
@@ -88,38 +90,38 @@ section{padding:26px 0}
 .pl .s{flex:1 1 14em;font-size:14px;color:var(--mut)}
 .pl .live{color:var(--red);font-weight:600}
 
-#gpanel{background:var(--card);border:2px solid var(--dark);border-radius:18px;margin-bottom:24px;overflow:clip}
+#gpanel{background:var(--card);border:1px solid var(--line);box-shadow:0 20px 50px #0007;border-radius:18px;margin-bottom:24px;overflow:clip}
 #gpanel:empty{display:none}
-.gh{background:var(--dark);color:#f4e6cf;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gh{background:linear-gradient(180deg,#0f1528,#1a2547);color:var(--ink);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .gh h3{font-size:28px;margin:0;flex:1 1 auto}
-.gh button{background:#3d2a1b;border-color:#5a3d22;color:#f4e6cf}
+
 .grule{padding:10px 16px;margin:0;font-size:15px;color:var(--mut);border-bottom:1px solid var(--line)}
 .gr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
 .gr.cur{background:var(--hi);box-shadow:inset 5px 0 0 var(--red)}
 .gr .nm{font-weight:600;line-height:1.2}
 .gr .nm em{font-style:normal;color:var(--red);font-size:13px;margin-inline-start:6px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.ch{min-width:28px;height:28px;padding:0 6px;border-radius:7px;background:var(--bg);border:1px solid var(--line);display:inline-grid;place-items:center;font:700 16px "Barlow Condensed"}
-.ch.g{background:#7a6450;color:#fff;border-color:#7a6450}
-.ch.k{background:var(--gold);color:#2b1c10;border-color:var(--gold)}
+.ch{min-width:28px;height:28px;padding:0 6px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);display:inline-grid;place-items:center;font:700 16px "Barlow Condensed"}
+.ch.g{background:#55617f;color:#fff;border-color:#55617f}
+.ch.k{background:var(--gold);color:#0d1224;border-color:var(--gold)}
 .ch.x{text-decoration:line-through;color:var(--red)}
-.ch.ok{background:#2b1c10;color:var(--gold);border-color:#2b1c10}
+.ch.ok{background:#14532d;color:var(--green);border-color:#1f7a44}
 .ch.tzh{box-shadow:0 0 0 2px var(--red)}
 .ch.clr{border-color:var(--red)}
 .gr .sc{text-align:end;font:800 24px/1.1 "Barlow Condensed";white-space:nowrap}
 .gr .sc small{display:block;font:500 13px Barlow;color:var(--mut)}
-.gr.win .sc{color:#b07a00}.gr.lose .sc{color:var(--red)}
-.pad{position:sticky;bottom:0;background:var(--card);border-top:2px solid var(--dark);padding:12px 16px;display:grid;gap:8px}
+.gr.win .sc{color:var(--gold)}.gr.lose .sc{color:var(--red)}
+.pad{position:sticky;bottom:0;background:#141c3af2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 16px;display:grid;gap:8px}
 .pad .who{display:flex;gap:10px;align-items:center;font-weight:600}
 .pad .who .av{width:36px;height:36px;font-size:15px}
 .keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .keys button{font:800 26px "Barlow Condensed";min-height:52px;padding:0}
 .keys .w{grid-column:span 2;font:600 16px Barlow}
-.keys .gk{background:#7a6450;color:#fff;border-color:#7a6450}
-.keys .kk{background:var(--gold);color:#2b1c10;border-color:var(--gold)}
+.keys .gk{background:#55617f;color:#fff;border-color:#55617f}
+.keys .kk{background:var(--gold);color:#0d1224;border-color:var(--gold)}
 .keys .st{background:var(--red);color:#fff;border-color:var(--red)}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.slots button{min-height:56px;background:var(--dark);color:#f4e6cf}
+.slots button{min-height:56px;background:var(--gold);color:#0d1224;border-color:var(--gold)}
 .gres{padding:14px 16px;background:var(--hi);font-size:17px}
 .gres b{font-family:"Barlow Condensed";font-size:22px}
 
@@ -131,10 +133,10 @@ section{padding:26px 0}
 .vwrap{position:relative;background:#000;border-radius:12px;overflow:hidden;max-width:720px;width:100%;justify-self:center}
 .vwrap video{display:block;width:100%;height:auto}
 .vwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.tip{pointer-events:none;position:absolute;left:8px;right:8px;top:8px;background:#2b1c10e6;color:#f4e6cf;border-radius:10px;padding:8px 12px;font-weight:600}
+.tip{pointer-events:none;position:absolute;left:8px;right:8px;top:8px;background:#0d1224e6;color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:600}
 .camdev{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600}
-.camdev select{flex:1 1 14em;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:16px}
-.fpsline{font-size:14px;font-weight:600;margin:0}.fpsline.low{color:var(--red)}.fpsline.ok{color:#3d7a2a}
+.camdev select{flex:1 1 14em;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 8px;font-size:16px}
+.fpsline{font-size:14px;font-weight:600;margin:0}.fpsline.low{color:var(--red)}.fpsline.ok{color:var(--green)}
 .camstat{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .gr .nm .kmh{font-size:13px;color:var(--mut);font-weight:500;margin-inline-start:6px}
 .camstat b{font:800 40px/1 "Barlow Condensed";color:var(--red);min-width:2ch}
@@ -142,7 +144,7 @@ section{padding:26px 0}
 #camlog button{min-height:36px;margin-inline-start:6px}
 .cset{display:grid;gap:12px;padding-top:10px;max-width:560px}
 .cset label{display:grid;gap:4px;font-weight:600}
-.cset select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px}
+.cset select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 10px;font-size:16px}
 .cset input[type=range]{min-height:32px;padding:0;accent-color:var(--red)}
 summary{cursor:pointer;font-weight:600;min-height:32px}
 
@@ -150,7 +152,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 .snd summary{font-size:14px;color:var(--mut);min-height:32px}
 .snd[open]{border-top:1px dashed var(--line);padding-top:6px}
 .sndrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.sndrow select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:16px;flex:1 1 9em}
+.sndrow select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 8px;font-size:16px;flex:1 1 9em}
 .sndrow button{font-size:14px}
 .snd p{margin:6px 0 0}
 /* Effekte (modern) */
@@ -158,28 +160,28 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 #fx.on{background:#0e1020a0;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #fxc{position:absolute;inset:0;width:100%;height:100%}
 #fxbox:empty,#turn:empty{display:none}
-.fxc{position:relative;font-family:Barlow,system-ui,sans-serif;background:#fff;color:#1d1a2b;border-radius:28px;padding:26px 30px 24px;text-align:center;min-width:min(86vw,300px);max-width:min(92vw,460px);
+.fxc{position:relative;font-family:Barlow,system-ui,sans-serif;background:linear-gradient(180deg,#1e2a52,#141c3a);color:var(--ink);border:1px solid #3a4a80;border-radius:28px;padding:26px 30px 24px;text-align:center;min-width:min(86vw,300px);max-width:min(92vw,460px);
   box-shadow:0 30px 80px #0008,0 0 0 1px #fff2 inset;animation:fxin .5s cubic-bezier(.34,1.56,.64,1),fxout .35s ease-in var(--d,1.8s) forwards}
 .fxc h4{font:800 clamp(44px,11vw,76px)/.95 "Barlow Condensed",sans-serif;margin:16px 0 6px;letter-spacing:-.01em}
-.fxc p{font-size:18px;font-weight:600;margin:0;color:#5b5670}
+.fxc p{font-size:18px;font-weight:600;margin:0;color:#b8c2e0}
 .fxc .sub{font-size:15px;font-weight:500;margin-top:4px}
 .pa{width:112px;height:112px;margin:0 auto;position:relative}
-.pa>img,.pa>.av{width:112px;height:112px;border-radius:50%;border:5px solid #fff;box-shadow:0 8px 24px #0003;font-size:40px;position:relative;z-index:2}
-.fxc.neune{background:linear-gradient(160deg,#fff8e1,#fff)}
+.pa>img,.pa>.av{width:112px;height:112px;border-radius:50%;border:5px solid #2c3d75;box-shadow:0 8px 24px #0003;font-size:40px;position:relative;z-index:2}
+.fxc.neune{background:linear-gradient(160deg,#3a2f12,#141c3a 70%);border-color:#8a6d1a}
 .fxc.neune h4{background:linear-gradient(180deg,#ffc83d,#e07a00);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pulse .6s ease-in-out infinite alternate}
 .rays{position:absolute;inset:-70px;border-radius:50%;background:repeating-conic-gradient(#ffcf4a55 0 10deg,transparent 10deg 20deg);animation:spin 6s linear infinite;
   -webkit-mask:radial-gradient(circle,#000 35%,transparent 70%);mask:radial-gradient(circle,#000 35%,transparent 70%);z-index:1}
-.fxc.gosse h4{color:#55607a;animation:wobble .5s ease-in-out 2}
+.fxc.gosse h4{color:#9aa6c8;animation:wobble .5s ease-in-out 2}
 .fxc.gosse .pa>img,.fxc.gosse .pa>.av{filter:grayscale(1) brightness(.95)}
 .gutter{display:block;width:220px;height:56px;margin:8px auto 0}
-.fxc.kranz h4{color:#2f7d3a}
+.fxc.kranz h4{color:var(--green)}
 .laurel{position:absolute;inset:-22px;width:156px;height:156px;z-index:3;animation:grow .6s cubic-bezier(.34,1.56,.64,1)}
-.fxc.coin h4{color:#c8202f}
+.fxc.coin h4{color:var(--red)}
 .coin3d{width:96px;height:96px;margin:0 auto;animation:flip 1.6s ease-in-out infinite}
-.fxc.win{background:linear-gradient(160deg,#e9fff1,#fff)}.fxc.win h4{color:#1f8a4c}
+.fxc.win{background:linear-gradient(160deg,#12391f,#141c3a 70%);border-color:#1f7a44}.fxc.win h4{color:var(--green)}
 .trophy{width:104px;height:104px;margin:0 auto;display:block;animation:bounce .8s ease-in-out infinite alternate}
-.fxc .lose{margin-top:10px;color:#c8202f;font-size:16px}
-#turn{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:92vw;bottom:20px;display:flex;align-items:center;gap:12px;background:#fff;color:#1d1a2b;
+.fxc .lose{margin-top:10px;color:var(--red);font-size:16px}
+#turn{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:92vw;bottom:20px;display:flex;align-items:center;gap:12px;background:#1e2a52f2;color:var(--ink);border:1px solid #3a4a80;
   border-radius:999px;padding:8px 22px 8px 8px;box-shadow:0 14px 40px #0005;font:600 18px Barlow,sans-serif;animation:slideup .45s cubic-bezier(.34,1.56,.64,1),fadeout .3s ease-in 2s forwards}
 #turn .av{width:44px;height:44px;font-size:18px;border:0;box-shadow:none}
 #turn b{font:800 24px "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -196,13 +198,13 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(prefers-reduced-motion:reduce){.fxc,.fxc h4,#turn,.rays,.coin3d,.trophy,.laurel{animation:none!important}}
 
 /* Figuren */
-.fgrp{grid-column:1/-1;margin:14px 0 2px;font:700 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#8a7a66}.fgrp:first-child{margin-top:0}
+.fgrp{grid-column:1/-1;margin:14px 0 2px;font:700 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}.fgrp:first-child{margin-top:0}
 .figav{overflow:hidden;padding:0}.figav svg{width:100%;height:100%;display:block}
 #figdlg{max-width:min(96vw,760px);width:100%;padding:18px}
 #figdlg h3{font-size:26px;margin:0 0 10px}
 .figbody{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:560px){.figbody{grid-template-columns:minmax(0,1fr)}.figprev{max-width:180px;justify-self:center}}
-.figprev{background:linear-gradient(#d9a865,#c8914c);border-radius:14px;padding:8px}
+.figprev{background:radial-gradient(circle at 50% 30%,#3d4f86,#0f1528 75%);border:1px solid var(--line);border-radius:16px;padding:8px}
 .figprev svg{width:100%;height:auto;display:block}
 .figctl{display:grid;gap:8px;max-height:56vh;overflow:auto;padding-right:4px}
 .frow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center}
@@ -221,33 +223,32 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 #intro p{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#fff9;font-size:13px;margin:0}
 
 /* Auswertung */
-#eval{background:var(--dark);color:#f4e6cf}
-#eval .lead{color:#c9b49b}
+#eval{background:linear-gradient(180deg,#0a0e1c,#0f1630);color:var(--ink);border-top:1px solid var(--line)}
+#eval .lead{color:var(--mut)}
 .res{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:820px){.res{grid-template-columns:minmax(0,1fr)}}
 .kasse{font:800 clamp(56px,10vw,96px)/1 "Barlow Condensed";color:var(--gold)}
 .kpis{display:flex;flex-wrap:wrap;gap:22px;margin:10px 0 20px}
-.kpis div{font-size:14px;color:#c9b49b}.kpis b{display:block;font:700 28px "Barlow Condensed";color:#f4e6cf}
+.kpis div{font-size:14px;color:var(--mut)}.kpis b{display:block;font:700 28px "Barlow Condensed";color:var(--ink)}
 .rank{display:grid;gap:8px}
 .r{display:grid;grid-template-columns:32px minmax(0,8em) minmax(0,1fr) 5.5em;gap:10px;align-items:center}
-.r .av{width:32px;height:32px;font-size:14px;border-color:#2b1c10;box-shadow:none}
+.r .av{width:32px;height:32px;font-size:14px;border-color:var(--dark);box-shadow:none}
 .r .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.r .tr{height:26px;background:#3d2a1b;border-radius:6px;overflow:hidden}
-.r .fl{display:block;height:100%;background:var(--gold);border-radius:6px}
-.r.top .fl{background:#ff5a64}
+.r .tr{height:26px;background:#1c2850;border-radius:6px;overflow:hidden}
+.r .fl{display:block;height:100%;background:linear-gradient(90deg,#e0a800,var(--gold));border-radius:6px}
+.r.top .fl{background:linear-gradient(90deg,#d6254a,var(--red))}
 .r .v{text-align:end;font:700 22px "Barlow Condensed"}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{padding:8px;border-bottom:1px solid #4a3828;text-align:end;white-space:nowrap}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
 th:first-child,td:first-child{text-align:start}
-th{font-weight:600;color:#c9b49b;font-size:14px}
-tfoot td{font-weight:700;border-bottom:0;border-top:2px solid #c9b49b}
+th{font-weight:600;color:var(--mut);font-size:14px}
+tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--mut)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-#eval button{background:#3d2a1b;border-color:#5a3d22;color:#f4e6cf}
-#eval button.pri{background:#ff5a64;border-color:#ff5a64;color:#2b1c10}
-.note{font-size:14px;color:#c9b49b;margin-top:8px;min-height:1.5em}
+
+.note{font-size:14px;color:var(--mut);margin-top:8px;min-height:1.5em}
 
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.box{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px}
 .box h3{font-size:24px;margin:0 0 10px}
 .rate{display:grid;grid-template-columns:minmax(0,1fr) 7em 44px;gap:8px;margin-bottom:8px;align-items:center}
 .eur{text-align:end}
@@ -256,8 +257,8 @@ tfoot td{font-weight:700;border-bottom:0;border-top:2px solid #c9b49b}
 .chk input{width:20px;min-height:20px;accent-color:var(--red)}
 .arch{display:grid;gap:6px}
 .arch div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
-dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:20px;max-width:min(92vw,420px)}
-dialog::backdrop{background:#0008}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 30px 80px #000a;color:var(--ink);padding:20px;max-width:min(92vw,420px)}
+dialog::backdrop{background:#05070fcc;backdrop-filter:blur(4px)}
 dialog .acts{display:flex;gap:8px;justify-content:end;margin-top:14px}
 footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 @media(max-width:600px){table{font-size:13px}.keys button{min-height:48px}.r{grid-template-columns:32px minmax(0,6em) minmax(0,1fr) 5em}}
@@ -371,7 +372,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
     <label class="fix">Fehlgeld bei Abwesenheit (€)<input class="eur" id="absentfee" inputmode="decimal"></label>
     <label class="fix">Bahnmiete pro Abend (€)<input class="eur" id="lane" inputmode="decimal"></label>
     <label class="fix">Bahnmiete bezahlen
-      <select id="lanemode" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:16px"><option value="kasse">aus der Kasse</option><option value="split">auf Anwesende umlegen</option></select></label>
+      <select id="lanemode" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 8px;font-size:16px"><option value="kasse">aus der Kasse</option><option value="split">auf Anwesende umlegen</option></select></label>
     <label class="chk"><input type="checkbox" id="autotz"> Würfe, die die Tageszahl treffen, automatisch als Strafe zählen</label>
     <p class="mut">Die Beträge sind Beispielwerte – an eure Satzung anpassen. Sie bleiben für die nächsten Abende gespeichert.</p>
   </div>
@@ -576,8 +577,8 @@ function av(i,cls='av'){
 }
 function drawPins(){
   const pos=[[50,14],[34,32],[66,32],[18,50],[50,50],[82,50],[34,68],[66,68],[50,86]];
-  $('pinsvg').innerHTML=`<rect x="2" y="2" width="96" height="96" rx="14" fill="#2b1c10"/>`+pos.map(([x,y],i)=>
-    `<circle cx="${x}" cy="${y}" r="9" fill="${S.tz!=null&&i<S.tz?'#ffcf6b':'#f4e6cf'}"/><rect x="${x-9}" y="${y-2}" width="18" height="4" fill="#c8202f"/>`).join('');
+  $('pinsvg').innerHTML=`<rect x="2" y="2" width="96" height="96" rx="18" fill="#0a0e1c" stroke="#2b3866" stroke-width="2"/>`+pos.map(([x,y],i)=>
+    `<circle cx="${x}" cy="${y}" r="9" fill="${S.tz!=null&&i<S.tz?'#ffcf4a':'#3a4a80'}"/><rect x="${x-9}" y="${y-2}" width="18" height="4" fill="#c8202f"/>`).join('');
 }
 function renderPlayers(){
   $('players').innerHTML=S.players.map((p,i)=>`
@@ -680,7 +681,7 @@ function renderEval(){
   $('kpis').innerHTML=(best?`<div>Schnellster Wurf<b>${fmtKmh(best.kmh)} km/h</b>${esc(S.players[best.pi].name)}</div>`:'')+`<div>Anwesend<b>${here} von ${R.length}</b></div><div>Spiele<b>${S.games.filter(g=>play(g).done).length}</b></div><div>Bahnmiete<b>${eur(S.lane)}</b></div>${S.laneMode==='kasse'?`<div>Kasse nach Bahnmiete<b>${eur(total-S.lane)}</b></div>`:''}`+S.cats.map((c,k)=>`<div>${esc(c.name)}<b>${tot(k)}×</b></div>`).join('');
   const sorted=R.slice().sort((a,b)=>b.total-a.total);
   const max=Math.max(...sorted.map(r=>r.total),0.01);
-  $('rank').innerHTML=sorted.map((r,k)=>`<div class="r ${k===0&&r.total>0?'top':''}">${av(r.i)}<span class="nm">${esc(r.name)}${r.here?'':' <span style="color:#c9b49b">(fehlt)</span>'}</span><span class="tr"><span class="fl" style="width:${r.total/max*100}%"></span></span><span class="v">${eur(r.total)}</span></div>`).join('');
+  $('rank').innerHTML=sorted.map((r,k)=>`<div class="r ${k===0&&r.total>0?'top':''}">${av(r.i)}<span class="nm">${esc(r.name)}${r.here?'':' <span style="color:var(--mut)">(fehlt)</span>'}</span><span class="tr"><span class="fl" style="width:${r.total/max*100}%"></span></span><span class="v">${eur(r.total)}</span></div>`).join('');
   $('evalsub').textContent=[S.tz!=null?'Tageszahl '+S.tz:'',fmtDate(S.date),S.place].filter(Boolean).join(' · ');
   const split=S.laneMode==='split';
   $('tbl').innerHTML=`<thead><tr><th>Spieler</th>${S.cats.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>Pauschale</th>${split?'<th>Bahn</th>':''}<th>Summe</th></tr></thead><tbody>`+
@@ -1434,7 +1435,7 @@ function confettiBurst(){
 const LAUREL=(()=>{let l='';for(let side of [-1,1])for(let k=0;k<9;k++){const a=(110+k*17)*Math.PI/180,x=78+side*Math.cos(a)*-66,y=78+Math.sin(a)*66,rot=side*(k*17+20);
   l+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="6" ry="13" fill="${k%2?'#3f9a4b':'#2f7d3a'}" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}
   return `<svg class="laurel" viewBox="0 0 156 156" aria-hidden="true">${l}<circle cx="78" cy="146" r="6" fill="#e0a800"/><circle cx="66" cy="12" r="4" fill="#e0a800"/><circle cx="90" cy="12" r="4" fill="#e0a800"/></svg>`})();
-const GUTTER=`<svg class="gutter" viewBox="0 0 220 56" aria-hidden="true"><rect x="0" y="6" width="220" height="10" rx="5" fill="#cfd6e4"/><rect x="0" y="18" width="220" height="26" fill="#e9c08a"/><rect x="0" y="44" width="220" height="10" rx="5" fill="#cfd6e4"/>
+const GUTTER=`<svg class="gutter" viewBox="0 0 220 56" aria-hidden="true"><rect x="0" y="6" width="220" height="10" rx="5" fill="#3a4a80"/><rect x="0" y="18" width="220" height="26" fill="#e9c08a"/><rect x="0" y="44" width="220" height="10" rx="5" fill="#3a4a80"/>
   <circle r="9" fill="#2d3a5c"><animate attributeName="cx" values="10;120;200" dur="1.2s" fill="freeze"/><animate attributeName="cy" values="31;31;49" keyTimes="0;.55;1" dur="1.2s" fill="freeze"/></circle></svg>`;
 const COIN3D=`<svg class="coin3d" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe17a"/><stop offset="1" stop-color="#d99a00"/></linearGradient></defs>
   <circle cx="48" cy="48" r="44" fill="url(#cg)" stroke="#b37f00" stroke-width="4"/><circle cx="48" cy="48" r="33" fill="none" stroke="#fff6" stroke-width="3"/><text x="48" y="63" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="44" fill="#8a5d00">€</text></svg>`;
