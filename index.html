@@ -222,6 +222,67 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 #intro svg{width:min(94vw,620px);height:auto;border-radius:22px;box-shadow:0 30px 80px #000a;background:#141a30}
 #intro p{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#fff9;font-size:13px;margin:0}
 
+/* Großbild-Modus (Fernseher) */
+body.tvmode{overflow:hidden;height:100vh}
+body.tvmode>*:not(#tv):not(#fx):not(#intro):not(script){display:none!important}
+#tv{display:none}
+body.tvmode #tv{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;padding:1.6vh 2vw 2vh;gap:1.6vh;font-size:clamp(14px,1.75vh,40px)}
+.tvh{display:flex;align-items:center;gap:2vw}
+.tvh .pins{width:9vh;height:9vh}
+.tvh h1{font-size:6vh}
+.tvh .sub{color:var(--mut);font-size:2.2vh;font-weight:600}
+.tvbox{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:2vh;padding:1vh 2vh;text-align:center;box-shadow:0 1vh 3vh #0005}
+.tvbox span{display:block;color:var(--mut);font-size:1.8vh;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.tvbox b{display:block;font:800 6.5vh/1 "Barlow Condensed",sans-serif;color:var(--gold)}
+.tvh .grow{flex:1}
+.tvmain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,30vw);gap:2vw;min-height:0}
+.tvpanel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:2.4vh;box-shadow:0 2vh 5vh #0006;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tvpanel h2{font-size:4.2vh;margin:0;padding:1.4vh 2.4vh;background:linear-gradient(180deg,#0f1528,#1a2547);border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:1.5vh}
+.tvpanel h2 small{font:600 2vh Barlow,sans-serif;color:var(--mut)}
+.tvgame{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);flex:1;min-height:0}
+.tvhero{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:2vh;background:radial-gradient(circle at 50% 35%,#3d4f86,#0f1528 75%);border-right:1px solid var(--line);text-align:center}
+.tvhero .fig{height:36vh;width:auto;filter:drop-shadow(0 2vh 2vh #0008)}
+.tvhero img.av{width:24vh;height:24vh;border-width:.6vh}
+.tvhero .who{font:800 6vh/1 "Barlow Condensed",sans-serif}
+.tvhero .lab{font-weight:700;color:var(--gold);font-size:2.6vh;text-transform:uppercase;letter-spacing:.12em}
+.tvhero .hint{font-size:2.4vh;color:var(--mut);font-weight:600}
+.tvrows{overflow:hidden;display:flex;flex-direction:column}
+.tvr{display:grid;grid-template-columns:6vh minmax(0,1fr) auto;gap:1.6vh;align-items:center;padding:.9vh 2.4vh;border-bottom:1px solid var(--line);flex:1 1 0;max-height:11vh;min-height:0}
+.tvr .av{width:6vh;height:6vh;font-size:2.4vh}
+.tvr .nm{font-weight:700;font-size:2.8vh;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvr .nm em{font-style:normal;font-size:1.9vh;margin-left:1vh;padding:.2vh .8vh;border-radius:.8vh;background:var(--gold);color:#0d1224;vertical-align:middle}
+.tvr.lose .nm em{background:var(--red);color:#fff}
+.tvr .chips{gap:.5vh;margin-top:.4vh;flex-wrap:nowrap;overflow:hidden}
+.tvr .ch{min-width:3.6vh;height:3.6vh;font-size:2.2vh;border-radius:.8vh;padding:0 .6vh}
+.tvr .sc{font:800 5vh/1 "Barlow Condensed",sans-serif;text-align:end}
+.tvr .sc small{display:block;font:600 1.7vh Barlow;color:var(--mut)}
+.tvr.cur{background:linear-gradient(90deg,#ff4d6d26,transparent 60%);box-shadow:inset .7vh 0 0 var(--red)}
+.tvr.win .sc{color:var(--gold)}.tvr.lose .sc{color:var(--red)}
+.tvlast{padding:1.2vh 2.4vh;border-top:1px solid var(--line);font-size:2.4vh;color:var(--mut);font-weight:600}
+.tvlast b{color:var(--ink);font:800 3.4vh "Barlow Condensed"}
+.tvside{display:grid;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);gap:1.6vh;min-height:0}
+.tvrank{padding:1vh 2vh;display:flex;flex-direction:column;gap:.5vh;overflow:hidden;flex:1}
+.tvrk{display:grid;grid-template-columns:3vh 4.6vh minmax(0,1fr) auto;gap:1.2vh;align-items:center;font-size:2.4vh;font-weight:600;flex:1 1 0;max-height:7vh;min-height:0}
+.tvrk i{font-style:normal;color:var(--mut);font:800 2.6vh "Barlow Condensed"}
+.tvrk .av{width:4.6vh;height:4.6vh;font-size:1.8vh}
+.tvrk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvrk b{font:800 3vh "Barlow Condensed";color:var(--gold)}
+.tvrk.top b{color:var(--red)}
+.tvgl{padding:1vh 2vh;overflow:hidden;display:grid;gap:.8vh;align-content:start;font-size:2.1vh}
+.tvgl div{border-bottom:1px solid var(--line);padding-bottom:.6vh}
+.tvgl b{font:700 2.6vh "Barlow Condensed";color:var(--ink)}
+.tvgl .w{color:var(--gold)}.tvgl .l{color:var(--red)}
+.tvidle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:3vh}
+.tvidle .crowd{display:flex;flex-wrap:wrap;justify-content:center;gap:2vh 3vh}
+.tvidle .crowd div{display:grid;justify-items:center;gap:.6vh;font-weight:700;font-size:2.4vh}
+.tvidle .crowd svg{height:22vh;width:auto}
+.tvidle .crowd img.av{width:14vh;height:14vh}
+.tvidle p{font-size:3vh;color:var(--mut);margin:0}
+#tvhint{position:fixed;right:2vw;bottom:2vh;background:#000a;color:#fff;border-radius:1vh;padding:1vh 1.6vh;font-size:1.8vh;transition:opacity .6s;pointer-events:none}
+body.tvmode .fxc,body.tvmode #turn{zoom:1.9}
+body.tvmode #intro svg{width:min(92vw,150vh)}
+body.tvmode #intro p{font-size:2vh}
+
 /* Auswertung */
 #eval{background:linear-gradient(180deg,#0a0e1c,#0f1630);color:var(--ink);border-top:1px solid var(--line)}
 #eval .lead{color:var(--mut)}
@@ -289,6 +350,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
   <a class="btn" href="#erfassung">Spieler</a>
   <a class="btn" href="#games">Spiele</a>
   <a class="btn" href="#eval">Auswertung</a>
+  <button type="button" id="tvopen" title="Großbild-Ansicht für Fernseher oder Beamer in einem eigenen Fenster öffnen">📺 Großbild</button>
   <span class="sum">Kasse: <b id="navsum">0,00 €</b></span>
 </div></nav>
 
@@ -381,6 +443,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
     <label class="chk"><input type="checkbox" id="fx_sound"> Töne an</label>
     <label class="chk"><input type="checkbox" id="fx_anim"> Animationen an</label>
     <label class="chk"><input type="checkbox" id="fx_intro"> Wurf-Animation mit Figur vor jedem Spieler</label>
+    <label class="chk"><input type="checkbox" id="fx_tvonly"> Wurf-Animation nur auf dem Großbild zeigen, solange es offen ist</label>
     <label class="fix">Lautstärke<input type="range" id="fx_vol" min="0" max="1" step="0.05" style="padding:0;accent-color:var(--red)"></label>
     <div class="acts" style="margin-top:8px">
       <button type="button" data-test="neune">Alle Neune</button><button type="button" data-test="kranz">Kranz</button>
@@ -399,6 +462,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="afile" accept="audio/*" hidden>
+<div id="tv" aria-live="polite"></div>
 <div id="intro" hidden></div>
 <dialog id="figdlg">
   <h3 id="figtitle">Figur</h3>
@@ -415,6 +479,10 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 <script>
 {
 const KEY='kegelabend-v1',NP=10;
+const TV=new URLSearchParams(location.search).has('tv');
+const BC='BroadcastChannel' in window?new BroadcastChannel('kegelabend'):null;
+let tvSeen=0;
+const tvPost=m=>{try{BC&&BC.postMessage(m)}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>(Math.round(n*100)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -1282,11 +1350,12 @@ const PINPOS=[[190,52],[184,57],[196,57],[178,62],[190,62],[202,62],[184,67],[19
 const PIN=k=>`<ellipse cx="0" cy="0" rx="4.2" ry="1.3" fill="#0005"/><path d="M-3 0Q-4.8-6-2.1-10.2Q-1.1-12-1.8-14.6Q0-18 1.8-14.6Q1.1-12 2.1-10.2Q4.8-6 3 0Z" fill="#f7f2e8"/>
   <path d="M-2.3-10.7H2.3L2.1-9.5H-2.1ZM-1.95-12.3H1.95L1.85-11.6H-1.85Z" fill="#c8202f"/><path d="M1.3-1Q3.2-6 1.3-10" stroke="#0002" stroke-width="1.6" fill="none"/><path d="M-1.7-2Q-3.1-6-1.5-9.6" stroke="#fff" stroke-width=".8" fill="none"/>${k===4?'<circle cx="0" cy="-16.4" r="1.5" fill="#c8202f"/>':''}`;
 let introRun=0;
-function playIntro(pi,force){
+const introN=()=>Math.random()<.3?9:3+Math.floor(Math.random()*6);
+function playIntro(pi,force,nGiven){
   if(!force&&(!S.fx.anim||S.fx.intro===false))return;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const p=S.players[pi],a={...(p.fig||figDefault(pi))},run=++introRun,G=figGeo(a);
-  const n=Math.random()<.3?9:3+Math.floor(Math.random()*6);
+  const n=nGiven??introN();
   const off=n===9?0:(Math.random()<.5?-1:1)*(3+Math.random()*3);
   /* fallende Kegel: bevorzugt die auf der Seite, auf der die Kugel einschlägt */
   const order=[...PINPOS.keys()].sort((i,j)=>(Math.abs(PINPOS[i][0]-190-off)-Math.abs(PINPOS[j][0]-190-off))+(Math.random()-.5)*14);
@@ -1463,11 +1532,12 @@ function fxAfter(g,before,x){
   if(x){const pi=g.ps[x.p];
     let kind=null;
     if(x.g||(!x.k&&x.v===0))kind='pudel';else if(x.k)kind='kranz';else if(x.v===9)kind='neune';
-    if(kind){sfx(kind,0);FXV[kind](pi,x.g);d=SFX_LEN[kind]}
-    if(S.tz!=null&&S.autoTz&&!x.g&&x.v===S.tz&&S.cats.some(c=>c.id==='tz')){sfx('coin',d);later(d,()=>FXV.coin(pi));d+=SFX_LEN.coin}
+    if(kind){sfx(kind,0);FXV[kind](pi,x.g);tvPost({t:'fx',k:kind,pi,g:!!x.g});d=SFX_LEN[kind]}
+    if(S.tz!=null&&S.autoTz&&!x.g&&x.v===S.tz&&S.cats.some(c=>c.id==='tz')){sfx('coin',d);later(d,()=>{FXV.coin(pi);tvPost({t:'fx',k:'coin',pi})});d+=SFX_LEN.coin}
   }
-  if(R.done&&before!==-1){sfx('win',d);later(d,()=>FXV.win(names(g,R.win),R.lose.length?names(g,R.lose):''))}
-  else if(!R.done&&R.cur!==before){const pi=g.ps[R.cur];playTurnSound(pi,d);later(d,()=>{showTurn(pi);playIntro(pi)})}
+  if(R.done&&before!==-1){sfx('win',d);const w=names(g,R.win),l=R.lose.length?names(g,R.lose):'';later(d,()=>{FXV.win(w,l);tvPost({t:'win',w,l})})}
+  else if(!R.done&&R.cur!==before){const pi=g.ps[R.cur];playTurnSound(pi,d);later(d,()=>{const n=introN();showTurn(pi);tvPost({t:'turn',pi,n});
+    if(!(S.fx.tvonly&&Date.now()-tvSeen<12000))playIntro(pi,false,n)})}
 }
 const SFX_LEN={neune:2,kranz:1.2,pudel:2.2,coin:.7,win:1.6};
 /* Bedienung */
@@ -1498,15 +1568,16 @@ async function saveOwn(i,blob){
   S.players[i].own=true;persist();openSnd=i;renderPlayers();renderEval();playOwn(i,0);
 }
 $('afile').addEventListener('change',()=>{const f=$('afile').files[0];if(f&&sndTarget>=0)saveOwn(sndTarget,f)});
-function syncFxUI(){$('fx_sound').checked=S.fx.sound;$('fx_anim').checked=S.fx.anim;$('fx_vol').value=S.fx.vol;$('fx_intro').checked=S.fx.intro!==false}
+function syncFxUI(){$('fx_sound').checked=S.fx.sound;$('fx_anim').checked=S.fx.anim;$('fx_vol').value=S.fx.vol;$('fx_intro').checked=S.fx.intro!==false;$('fx_tvonly').checked=!!S.fx.tvonly}
 $('fx_intro').addEventListener('change',e=>{S.fx.intro=e.target.checked;persist()});
+$('fx_tvonly').addEventListener('change',e=>{S.fx.tvonly=e.target.checked;persist()});
 $('fx_sound').addEventListener('change',e=>{S.fx.sound=e.target.checked;persist()});
 $('fx_anim').addEventListener('change',e=>{S.fx.anim=e.target.checked;persist()});
 $('fx_vol').addEventListener('input',e=>{S.fx.vol=+e.target.value;if(master)master.gain.value=S.fx.vol;persist()});
 document.querySelectorAll('[data-test]').forEach(b=>b.addEventListener('click',async()=>{
   const a=ac();if(a&&a.state==='suspended')await a.resume();
   const k=b.dataset.test,pi=Math.max(0,S.players.findIndex(p=>p.here));
-  sfx(k,0);if(k==='win')FXV.win(S.players[pi].name,'');else FXV[k](pi,false);
+  sfx(k,0);if(k==='win'){FXV.win(S.players[pi].name,'');tvPost({t:'win',w:S.players[pi].name,l:''})}else{FXV[k](pi,false);tvPost({t:'fx',k,pi,g:false})}
 }));
 
 /* ---------- Live-Kamera ---------- */
@@ -1772,7 +1843,64 @@ $('dlgno').addEventListener('click',()=>{$('dlg').close();okFn=null});
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',calc().map(r=>{
   const o={Spieler:r.name};S.cats.forEach((c,k)=>o[c.name]=r.here?r.lines[k].n:'fehlt');o.Pauschale=eur(r.fees);o.Summe=eur(r.total);return o})));
 
-function start(d){S=load(d);renderAll();window.claude?.hot?.snapshot?.(()=>S)}
+/* ---------- Großbild-Ansicht ---------- */
+$('tvopen').addEventListener('click',()=>{
+  const w=window.open(location.pathname+'?tv','kegelabend-tv','popup,width=1280,height=720');
+  if(!w)location.href=location.pathname+'?tv';
+});
+function tvFig(pi,big){
+  const p=S.players[pi];
+  if(p.img)return `<img class="av" src="${esc(p.img)}" alt="">`;
+  return `<svg class="fig" viewBox="0 -14 120 206" aria-hidden="true">${figInner(p.fig||figDefault(pi),{num:pi+1})}</svg>`;
+}
+function renderTV(){
+  const R=calc(),total=R.reduce((a,r)=>a+r.total,0);
+  const pinsHTML=$('pinsvg')?$('pinsvg').innerHTML:'';
+  const g=S.games.find(x=>x.id===S.active)||S.games[S.games.length-1];
+  let main='';
+  if(g){
+    const d=GD[g.gid],P=play(g);
+    const heroPi=P.done?(P.win.length?g.ps[P.win[0]]:g.ps[0]):g.ps[P.cur];
+    let hint='';
+    if(!P.done){if(d.type==='clear')hint=P.max<9?`noch ${P.max} Kegel stehen`:'volles Bild';else if(d.type==='ladder')hint=`braucht genau ${P.target}`;else if(d.type==='down')hint=`Rest ${P.rest}`;else if(P.slot)hint='Hunderter, Zehner oder Einer?'}
+    const rows=g.ps.map((pi,i)=>{const r=P.rows[i],st=P.done?(P.win.includes(i)?' win':P.lose.includes(i)?' lose':''):'';
+      const chips=r.chips.slice(-10).map(c=>`<span class="ch ${c.cls}${S.tz!=null&&!c.x.g&&c.x.v===S.tz?' tzh':''}">${esc(c.t)}</span>`).join('');
+      return `<div class="tvr${!P.done&&i===P.cur?' cur':''}${st}">${av(pi)}<div style="min-width:0"><div class="nm">${esc(S.players[pi].name)}${st===' win'?'<em>Sieger</em>':st===' lose'?'<em>verloren</em>':''}</div><div class="chips">${chips}</div></div><div class="sc">${esc(r.txt)}<small>${esc(r.sub||'')}</small></div></div>`}).join('');
+    const lx=g.t.filter(x=>!x.stop).slice(-1)[0];
+    const last=lx?`Letzter Wurf: ${esc(S.players[g.ps[lx.p]].name)} · <b>${lx.g?'Gosse':lx.k?'Kranz':lx.v+' Holz'}</b>${lx.kmh?` · <b>${fmtKmh(lx.kmh)} km/h</b>`:''}`:'Noch kein Wurf';
+    main=`<div class="tvpanel"><h2>${esc(d.name)}<small>${P.done?'beendet':S.active===g.id?'läuft':''}</small></h2>
+      <div class="tvgame"><div class="tvhero">${tvFig(heroPi)}<div class="lab">${P.done?(P.win.length>1?'Sieger (geteilt)':'Sieger'):'ist dran'}</div><div class="who">${esc(P.done?names(g,P.win):S.players[heroPi].name)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}</div>
+      <div class="tvrows">${rows}</div></div><div class="tvlast">${last}</div></div>`;
+  }else{
+    const here=S.players.map((p,i)=>({p,i})).filter(o=>o.p.here);
+    main=`<div class="tvpanel"><h2>Heute dabei<small>${here.length} Kegler</small></h2><div class="tvidle"><div class="crowd">${here.map(o=>`<div>${tvFig(o.i)}<span>${esc(o.p.name)}</span></div>`).join('')}</div><p>Gleich geht’s los – gut Holz!</p></div></div>`;
+  }
+  const sorted=R.filter(r=>r.here).sort((a,b)=>b.total-a.total);
+  const rank=sorted.map((r,k)=>`<div class="tvrk${k===0&&r.total>0?' top':''}"><i>${k+1}</i>${av(r.i)}<span>${esc(r.name)}</span><b>${eur(r.total)}</b></div>`).join('');
+  const done=S.games.filter(x=>play(x).done).slice(-6).reverse();
+  const gl=done.length?done.map(x=>{const P=play(x);return `<div><b>${esc(GD[x.gid].name)}</b><br><span class="w">🏆 ${esc(names(x,P.win))}</span>${P.lose.length?`<br><span class="l">✗ ${esc(names(x,P.lose))}</span>`:''}</div>`}).join(''):'<div style="color:var(--mut)">Noch kein Spiel beendet</div>';
+  $('tv').innerHTML=`<header class="tvh"><svg class="pins" viewBox="0 0 100 100" aria-hidden="true">${pinsHTML}</svg><div><h1>Kegelabend</h1><div class="sub">${esc([fmtDate(S.date),S.place].filter(Boolean).join(' · '))}</div></div><div class="grow"></div>
+    <div class="tvbox"><span>Tageszahl</span><b>${S.tz??'–'}</b></div><div class="tvbox"><span>Kasse</span><b>${eur(total)}</b></div></header>
+    <div class="tvmain">${main}<aside class="tvside"><div class="tvpanel"><h2>Strafen<small>heute</small></h2><div class="tvrank">${rank}</div></div><div class="tvpanel"><h2>Spiele</h2><div class="tvgl">${gl}</div></div></aside></div>
+    <div id="tvhint">Doppelklick: Vollbild</div>`;
+  setTimeout(()=>{const h=$('tvhint');if(h)h.style.opacity=0},4000);
+}
+function startTV(){
+  document.body.classList.add('tvmode');document.title='Kegelabend – Großbild';
+  S=load({});drawPins();renderTV();
+  addEventListener('storage',e=>{if(e.key===KEY){S=load({});drawPins();renderTV()}});
+  addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()});
+  addEventListener('resize',()=>{});
+  const wl=async()=>{try{await navigator.wakeLock?.request('screen')}catch(e){}};wl();document.addEventListener('visibilitychange',()=>{if(!document.hidden)wl()});
+  if(BC){BC.onmessage=e=>{const m=e.data||{};
+    if(m.t==='fx'){if(m.k==='coin')FXV.coin(m.pi);else FXV[m.k]?.(m.pi,m.g)}
+    else if(m.t==='win')FXV.win(m.w,m.l);
+    else if(m.t==='turn'){showTurn(m.pi);playIntro(m.pi,false,m.n)}
+    else if(m.t==='ping')tvPost({t:'tv'})};
+    tvPost({t:'tv'});setInterval(()=>tvPost({t:'tv'}),5000);}
+}
+if(BC&&!TV)BC.addEventListener('message',e=>{if(e.data?.t==='tv')tvSeen=Date.now()});
+function start(d){if(TV){startTV();return}S=load(d);renderAll();tvPost({t:'ping'});window.claude?.hot?.snapshot?.(()=>S)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
