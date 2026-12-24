@@ -435,7 +435,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
   <p class="lead" id="evalsub">Strafen werden automatisch berechnet.</p>
   <div class="res">
     <div>
-      <div style="color:#c9b49b;font-size:14px">Gesamt in die Kasse</div>
+      <div style="color:var(--mut);font-size:14px">Gesamt in die Kasse</div>
       <div class="kasse" id="kasse">0,00 €</div>
       <div class="kpis" id="kpis"></div>
       <div class="rank" id="rank"></div>
@@ -443,7 +443,8 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
     <div>
       <div class="scroll"><table id="tbl"></table></div>
       <div class="acts">
-        <button class="pri" id="copy" type="button">Ergebnis kopieren</button>
+        <button class="pri" id="recapopen" type="button">📸 Abend-Rückblick</button>
+        <button id="copy" type="button">Ergebnis kopieren</button>
         <button id="save" type="button">Abend abschließen &amp; archivieren</button>
         <button id="reset" type="button">Neuer Abend</button>
       </div>
@@ -496,6 +497,13 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 <div id="tv" aria-live="polite"></div>
 <div id="talk" role="status" aria-live="polite"></div>
 <div id="intro" hidden></div>
+<dialog id="recapdlg" style="max-width:min(96vw,520px);width:100%">
+  <h3 style="font-size:26px;margin:0 0 8px">Abend-Rückblick</h3>
+  <div id="recapprev" style="display:grid;place-items:center;min-height:200px;background:var(--bg2);border-radius:14px;overflow:hidden"><p class="mut">Wird erstellt …</p></div>
+  <label class="chk" style="margin-top:10px"><input type="checkbox" id="recapphotos" checked> Fotos verwenden (sonst nur Figuren)</label>
+  <p class="note" id="recapmsg" style="color:var(--mut)"></p>
+  <div class="acts"><button type="button" id="recapclose">Schließen</button><button type="button" id="recapdl">Herunterladen</button><button type="button" class="pri" id="recapshare">Teilen</button></div>
+</dialog>
 <dialog id="seatdlg" style="max-width:min(94vw,560px);width:100%">
   <h3 style="font-size:26px;margin:0 0 6px">Sitzreihenfolge</h3>
   <p class="mut" style="margin:0">Spieler in der Reihenfolge antippen, in der sie sitzen – so wird auch gekegelt. Mit ↑ ↓ lässt sich nachträglich verschieben.</p>
@@ -1988,6 +1996,113 @@ $('dlgno').addEventListener('click',()=>{$('dlg').close();okFn=null});
 
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',calc().map(r=>{
   const o={Spieler:r.name};S.cats.forEach((c,k)=>o[c.name]=r.here?r.lines[k].n:'fehlt');o.Pauschale=eur(r.fees);o.Summe=eur(r.total);return o})));
+
+/* ---------- Abend-Rückblick (Bild zum Teilen) ---------- */
+function evStats(){
+  const P=S.players.map((p,i)=>({i,name:p.name||'Spieler '+(i+1),here:p.here,holz:0,n:0,gos:0,nine:0,kr:0,win:0,lose:0,kmh:0}));
+  S.games.forEach(g=>{g.t.forEach(x=>{if(x.stop)return;const o=P[g.ps[x.p]];o.n++;if(x.g)o.gos++;else{o.holz+=x.v;if(x.v===9)o.nine++}if(x.k)o.kr++;if(x.kmh>o.kmh)o.kmh=x.kmh});
+    const R=play(g);if(R.done){R.win.forEach(i=>P[g.ps[i]].win++);R.lose.forEach(i=>P[g.ps[i]].lose++)}});
+  const C=calc();P.forEach(o=>o.total=C[o.i].total);
+  return P;
+}
+function evTitles(P){
+  const H=P.filter(o=>o.here),T=[];
+  const best=(key,min=1,low=false)=>{const L=H.filter(o=>low?true:o[key]>=min);if(!L.length)return null;const v=low?Math.min(...L.map(o=>o[key])):Math.max(...L.map(o=>o[key]));const w=L.filter(o=>o[key]===v);return w.length>2?null:{w,v}};
+  const add=(emo,title,r,txt)=>{if(r)T.push({emo,title,who:r.w.map(o=>o.i),names:r.w.map(o=>o.name).join(' & '),txt:txt(r.v)})};
+  add('🏆','Spielkönig',best('win'),v=>`${v} ${v===1?'Spiel':'Spiele'} gewonnen`);
+  add('💥','Alle-Neune-König',best('nine'),v=>`${v}× alle Neune`);
+  add('👑','Kranzmeister',best('kr'),v=>`${v}× Kranz`);
+  {const L=H.filter(o=>o.n>=5);if(L.length){L.forEach(o=>o.avg=Math.round(o.holz/o.n*10)/10);add('🎳','Bester Schnitt',(()=>{const v=Math.max(...L.map(o=>o.avg)),w=L.filter(o=>o.avg===v);return v>0&&w.length<=2?{w,v}:null})(),v=>`${v.toLocaleString('de-DE')} Holz pro Wurf`)}}
+  add('🚀','Raketenwurf',best('kmh',.1),v=>`${fmtKmh(v)} km/h`);
+  add('🌀','Gossenkönig',best('gos'),v=>`${v} ${v===1?'Gosse':'Gossen'}`);
+  add('🍀','Pechvogel',best('lose'),v=>`${v} ${v===1?'Spiel':'Spiele'} verloren`);
+  if(H.length>1&&H.some(o=>o.total>0)){add('💸','Großspender',best('total',.01),v=>eur(v));add('🐷','Sparfuchs',best('total',0,true),v=>eur(v))}
+  return T;
+}
+const loadImg=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
+async function avImg(i,photos){
+  const p=S.players[i];
+  if(photos&&p.img)return {img:await loadImg(p.img),bg:'#22305e'};
+  const a=p.fig||figDefault(i);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 4 84 84" width="240" height="240">${figInner(a,{head:true})}</svg>`;
+  return {img:await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)),bg:FIG.shirt[a.sh]||'#22305e'};
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function fitText(c,t,maxW){if(c.measureText(t).width<=maxW)return t;while(t.length>1&&c.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'}
+async function drawRecap(photos){
+  try{await Promise.all(['800 60px "Barlow Condensed"','700 30px "Barlow Condensed"','600 28px Barlow','500 24px Barlow'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const BC='"Barlow Condensed",Barlow,sans-serif',B='Barlow,system-ui,sans-serif';
+  let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0f1528');g.addColorStop(1,'#1c2850');c.fillStyle=g;c.fillRect(0,0,W,H);
+  g=c.createRadialGradient(W/2,-80,40,W/2,-80,700);g.addColorStop(0,'rgba(255,233,184,.28)');g.addColorStop(1,'rgba(255,233,184,0)');c.fillStyle=g;c.fillRect(0,0,W,600);
+  /* Kopf */
+  c.fillStyle='#ffcf4a';c.font=`800 92px ${BC}`;c.textBaseline='alphabetic';c.fillText('Kegelabend',60,130);
+  c.fillStyle='#9aa6c8';c.font=`600 32px ${B}`;c.fillText([fmtDate(S.date),S.place].filter(Boolean).join(' · ')||'Rückblick',62,178);
+  if(S.tz!=null){rr(c,W-230,58,170,120,24);c.fillStyle='#0a0e1c';c.fill();c.strokeStyle='#2b3866';c.lineWidth=2;c.stroke();c.fillStyle='#9aa6c8';c.font=`700 20px ${B}`;c.textAlign='center';c.fillText('TAGESZAHL',W-145,96);c.fillStyle='#ffcf4a';c.font=`800 72px ${BC}`;c.fillText(String(S.tz),W-145,165);c.textAlign='left'}
+  g=c.createLinearGradient(60,0,W-60,0);g.addColorStop(0,'rgba(255,207,74,0)');g.addColorStop(.3,'#ffcf4a');g.addColorStop(.7,'#ff4d6d');g.addColorStop(1,'rgba(255,77,109,0)');c.fillStyle=g;c.fillRect(60,212,W-120,4);
+  /* Kasse */
+  const P=evStats(),C=calc(),total=C.reduce((a,r)=>a+r.total,0),done=S.games.filter(x=>play(x).done);
+  c.fillStyle='#9aa6c8';c.font=`700 24px ${B}`;c.fillText('IN DIE KASSE',62,268);
+  c.fillStyle='#ffcf4a';c.font=`800 120px ${BC}`;c.fillText(eur(total),58,380);
+  c.fillStyle='#eef1fb';c.font=`600 30px ${B}`;const here=P.filter(o=>o.here).length;
+  c.fillText(`${here} Kegler · ${done.length} ${done.length===1?'Spiel':'Spiele'} · ${P.reduce((a,o)=>a+o.n,0)} Würfe`,62,428);
+  /* Titel */
+  const T=evTitles(P).slice(0,6),cache={};
+  const getAv=async i=>cache[i]||(cache[i]=await avImg(i,photos));
+  const cw=(W-120-24)/2,ch=150,ty=500;
+  c.fillStyle='#eef1fb';c.font=`800 40px ${BC}`;c.fillText(T.length?'Titel des Abends':'Noch keine Titel – erst ein paar Würfe eintragen',60,ty);
+  for(let k=0;k<T.length;k++){
+    const t=T[k],x=60+(k%2)*(cw+24),y=ty+24+Math.floor(k/2)*(ch+18);
+    rr(c,x,y,cw,ch,24);g=c.createLinearGradient(0,y,0,y+ch);g.addColorStop(0,'#1e2a52');g.addColorStop(1,'#172042');c.fillStyle=g;c.fill();c.strokeStyle='#2b3866';c.lineWidth=2;c.stroke();
+    const n=Math.min(2,t.who.length);
+    for(let j=n-1;j>=0;j--){const a=await getAv(t.who[j]),cx=x+70+j*44,cy=y+ch/2,r=48;
+      c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fillStyle=a.bg;c.fill();c.clip();if(a.img){const s=Math.max(2*r/a.img.width,2*r/a.img.height);c.drawImage(a.img,cx-a.img.width*s/2,cy-a.img.height*s/2,a.img.width*s,a.img.height*s)}c.restore();
+      c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.strokeStyle='#0d1224';c.lineWidth=5;c.stroke()}
+    const tx=x+70+48+(n-1)*44+22,tw=x+cw-tx-18;
+    c.fillStyle='#ffcf4a';c.font=`700 26px ${B}`;c.fillText(fitText(c,t.emo+' '+t.title,tw),tx,y+48);
+    c.fillStyle='#eef1fb';c.font=`800 40px ${BC}`;c.fillText(fitText(c,t.names,tw),tx,y+94);
+    c.fillStyle='#9aa6c8';c.font=`500 24px ${B}`;c.fillText(fitText(c,t.txt,tw),tx,y+128);
+  }
+  /* Strafen-Rangliste */
+  let y=ty+24+Math.ceil(Math.max(T.length,1)/2)*(ch+18)+40;
+  const avail=H-80-y,gN=Math.min(done.length,4,Math.max(0,Math.floor((avail-74)/56))),gNeed=gN?74+gN*56:0;
+  let sN=Math.min(5,Math.floor((avail-gNeed-96)/60));if(sN<2)sN=0;
+  const top=C.filter(r=>r.here&&r.total>0).sort((a,b)=>b.total-a.total).slice(0,sN);
+  if(top.length){
+    c.fillStyle='#eef1fb';c.font=`800 40px ${BC}`;c.fillText('Strafen',60,y);y+=16;
+    const mx=top[0].total;
+    for(const r of top){y+=60;const a=await getAv(r.i),cx=88,cy=y-12,rad=24;
+      c.save();c.beginPath();c.arc(cx,cy,rad,0,Math.PI*2);c.fillStyle=a.bg;c.fill();c.clip();if(a.img){const sc=Math.max(2*rad/a.img.width,2*rad/a.img.height);c.drawImage(a.img,cx-a.img.width*sc/2,cy-a.img.height*sc/2,a.img.width*sc,a.img.height*sc)}c.restore();
+      c.fillStyle='#eef1fb';c.font=`600 28px ${B}`;c.fillText(fitText(c,r.name,250),126,y-2);
+      const bx=400,bw=W-60-bx-170;rr(c,bx,y-32,bw,30,8);c.fillStyle='#1c2850';c.fill();rr(c,bx,y-32,Math.max(12,bw*r.total/mx),30,8);c.fillStyle=r===top[0]?'#ff4d6d':'#ffcf4a';c.fill();
+      c.fillStyle=r===top[0]?'#ff4d6d':'#ffcf4a';c.font=`800 34px ${BC}`;c.textAlign='right';c.fillText(eur(r.total),W-60,y-4);c.textAlign='left'}
+    y+=80;
+  }
+  /* Spiele */
+  if(done.length&&H-80-y>=56+18){
+    c.fillStyle='#eef1fb';c.font=`800 40px ${BC}`;c.fillText('Spiele',60,y);y+=18;
+    const L=done.slice(-Math.max(0,Math.min(top.length?gN:6,Math.floor((H-80-y-18)/56))));
+    L.forEach(x=>{const R=play(x);y+=56;c.fillStyle='#ffcf4a';c.font=`700 30px ${BC}`;const gn=GD[x.gid].name;c.fillText(gn,62,y);const gw=c.measureText(gn).width;
+      c.fillStyle='#eef1fb';c.font=`600 26px ${B}`;c.fillText(fitText(c,'🏆 '+names(x,R.win),W-120-gw-30),62+gw+24,y)});
+  }
+  c.fillStyle='#5b6789';c.font=`500 22px ${B}`;c.textAlign='center';c.fillText('Gut Holz! · Kegelabend-App',W/2,H-40);c.textAlign='left';
+  return cv;
+}
+let recapBlob=null;
+async function renderRecap(){
+  $('recapprev').innerHTML='<p class="mut">Wird erstellt …</p>';$('recapmsg').textContent='';
+  const cv=await drawRecap($('recapphotos').checked);
+  recapBlob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  const url=URL.createObjectURL(recapBlob);$('recapprev').innerHTML=`<img src="${url}" alt="Abend-Rückblick" style="width:100%;height:auto;display:block">`;
+  const can=!!(navigator.canShare&&navigator.canShare({files:[new File([recapBlob],'k.png',{type:'image/png'})]}));
+  $('recapshare').hidden=!can;if(!can)$('recapmsg').textContent='Teilen direkt aus dem Browser geht auf diesem Gerät nicht – Bild herunterladen und dann z. B. in WhatsApp senden.';
+}
+const recapName=()=>`Kegelabend-${S.date||today()}.png`;
+$('recapopen').addEventListener('click',()=>{try{$('recapdlg').showModal()}catch(e){}renderRecap()});
+$('recapphotos').addEventListener('change',renderRecap);
+$('recapclose').addEventListener('click',()=>$('recapdlg').close());
+$('recapdl').addEventListener('click',()=>{if(!recapBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(recapBlob);a.download=recapName();document.body.appendChild(a);a.click();a.remove()});
+$('recapshare').addEventListener('click',async()=>{if(!recapBlob)return;try{await navigator.share({files:[new File([recapBlob],recapName(),{type:'image/png'})],title:'Kegelabend',text:'Unser Kegelabend '+fmtDate(S.date)})}catch(e){if(e.name!=='AbortError')$('recapmsg').textContent='Teilen hat nicht geklappt – bitte herunterladen.'}});
 
 /* ---------- Sitzreihenfolge ---------- */
 let seatTmp=[];
