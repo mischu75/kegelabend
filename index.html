@@ -1154,7 +1154,7 @@ function playBeat(b,t){
 const FIG={
   skin:['#ffe0c7','#f6c9a4','#e9b48d','#d59b6c','#b97c4f','#8e5b37','#5f3c23'],
   hairC:['#1d1a19','#3b2417','#6b4226','#9a6a3c','#d9b25f','#e39a5a','#b3471d','#8f8f8f','#e8e8e8','#3a5bd9'],
-  shirt:['#c8202f','#1f5f8b','#2f8f46','#f2b705','#6b3fa0','#e46a1c','#2a2a2a','#f4f4f4','#0d7680','#d94f8c','#5b7db1','#7a1f2b'],
+  shirt:['#c8202f','#1f5f8b','#2f8f46','#f2b705','#6b3fa0','#e46a1c','#2a2a2a','#f4f4f4','#0d7680','#d94f8c','#5b7db1','#7a1f2b','#1d2a4a','#efe6d2','#c9c9c9','#8a4a2a','#1f4d3a'],
   pants:['#2d3a5c','#4a6a96','#1e1e22','#6b7280','#c8b28a','#5a3b24']
 };
 /* k: Schlüssel, d: Standardwert; Reihenfolge = Reihenfolge im Figuren-Code */
@@ -1171,10 +1171,10 @@ const FF=[
   {k:'sh',l:'Oberteil-Farbe',c:'shirt'},
   {k:'gy',l:'Graue Haare',n:['Keine','Schläfen','Meliert']},
   {k:'gt',l:'Brillengläser',n:['Klar','Leicht getönt','Stark getönt']},
-  {k:'hat',l:'Kopfbedeckung',n:['Keine','Basecap','Wollmütze','Hut','Kegelkönig-Krone']},
+  {k:'hat',l:'Kopfbedeckung',n:['Keine','Basecap','Wollmütze','Hut','Kegelkönig-Krone','Weihnachtsmütze','Rentier-Haarreif']},
   {k:'st',l:'Statur',n:['Schlank','Normal','Kräftig','Mit Bauch'],d:1,grp:'Körper & Kleidung'},
   {k:'gr',l:'Größe',n:['Klein','Mittel','Groß'],d:1},
-  {k:'ob',l:'Oberteil',n:['T-Shirt','Hemd','Polo','Pullover','Vereinstrikot','Kapuzenpulli']},
+  {k:'ob',l:'Oberteil',n:['T-Shirt','Hemd','Polo','Pullover','Vereinstrikot','Kapuzenpulli','Weihnachtspulli']},
   {k:'ho',l:'Hose',c:'pants'}
 ];
 const FDISP=['f','s','h','hc','gy','b','e','g','gt','br','m','hat','st','gr','ob','sh','ho'];
@@ -1196,6 +1196,14 @@ const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255]
 const mix=(h1,h2,u)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),a=p(h1),b=p(h2);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*u).toString(16).padStart(2,'0')).join('')};
 const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
 let figSeq=0;
+/* Weihnachtspulli-Muster (Zickzack-Bänder, Schneeflocken, Bündchen) */
+function xmasDeco(sh,sl,sr,top,bot,front){
+  const pc=lum(sh)>.6?'#b8202f':'#f4f4f4',pc2=lum(sh)>.6?'#2f6f46':'#d6283a',w=sr-sl;let z1='',z2='';
+  for(let x=sl;x<sr;x+=6){z1+=`${x===sl?'M':'L'}${x} 106L${x+3} 102`;z2+=`${x===sl?'M':'L'}${x} 126L${x+3} 122`}
+  const flakes=[0.22,0.5,0.78].map(u=>{const x=sl+w*u,y=115;return `<path d="M${x-3} ${y}H${x+3}M${x} ${y-3}V${y+3}M${x-2} ${y-2}L${x+2} ${y+2}M${x+2} ${y-2}L${x-2} ${y+2}" stroke="${pc}" stroke-width="1.2"/>`}).join('');
+  return `<rect x="${sl}" y="99" width="${w}" height="3" fill="${pc2}"/><path d="${z1}" stroke="${pc}" stroke-width="1.6" fill="none"/>${flakes}<path d="${z2}" stroke="${pc}" stroke-width="1.6" fill="none"/><rect x="${sl}" y="127" width="${w}" height="3" fill="${pc2}"/>
+    ${front?`<path d="M51 87Q60 96 69 87" fill="none" stroke="${shade(sh,.7)}" stroke-width="4"/>`:''}<rect x="${sl}" y="${bot-7}" width="${w}" height="7" fill="${shade(sh,.72)}"/>`;
+}
 /* Körpermaße je nach Statur und Größe (für Zeichnung und Wurf-Animation) */
 function figGeo(a){
   const st=a.st??1,gr=a.gr??1,w=[36,44,54,48][st]||44,L=[34,44,54][gr]||44;
@@ -1256,13 +1264,15 @@ function figInner(a,o={}){
     `<path d="M25 42Q24 7 60 7Q96 7 95 42Z" fill="${hatC}"/><path d="M60 7V40" stroke="${hatD}" stroke-width="1.5"/><circle cx="60" cy="8" r="3" fill="${hatD}"/><path d="M22 44Q60 32 104 41L106 47Q62 39 20 49Z" fill="${hatD}"/><path d="M36 22Q46 13 58 12" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/>`,
     `<path d="M24 44Q22 4 60 4Q98 4 96 44Z" fill="${hatC}"/><rect x="22" y="34" width="76" height="13" rx="6" fill="${hatD}"/><path d="M30 34V47M38 34V47M46 34V47M54 34V47M62 34V47M70 34V47M78 34V47M86 34V47" stroke="${shade(sh,.6)}" stroke-width="1.2"/><circle cx="60" cy="3" r="7.5" fill="#f4f4f4"/>`,
     `<ellipse cx="60" cy="33" rx="45" ry="7" fill="#3b3b40"/><path d="M35 33Q33 6 60 5Q87 6 85 33Z" fill="#4a4a52"/><path d="M35 26Q60 31 85 26L85.5 32Q60 37 34.5 32Z" fill="${hatC}"/>`,
-    `<path d="M33 30L31 8L44 19L60 1L76 19L89 8L87 30Z" fill="#f4c430" stroke="#b8860b" stroke-width="1.5" stroke-linejoin="round"/><circle cx="60" cy="22" r="3.5" fill="#c8202f"/><circle cx="44" cy="25" r="2.5" fill="#1f5f8b"/><circle cx="76" cy="25" r="2.5" fill="#2f8f46"/><path d="M38 14L40 24" stroke="#fff" stroke-width="2" opacity=".4"/>`][a.hat]||'';
+    `<path d="M33 30L31 8L44 19L60 1L76 19L89 8L87 30Z" fill="#f4c430" stroke="#b8860b" stroke-width="1.5" stroke-linejoin="round"/><circle cx="60" cy="22" r="3.5" fill="#c8202f"/><circle cx="44" cy="25" r="2.5" fill="#1f5f8b"/><circle cx="76" cy="25" r="2.5" fill="#2f8f46"/><path d="M38 14L40 24" stroke="#fff" stroke-width="2" opacity=".4"/>`,
+    `<path d="M26 40Q34 0 66 2Q90 4 100 30L92 34Q82 16 64 16Q44 18 36 40Z" fill="#d6283a"/><path d="M40 14Q52 6 64 6" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/><rect x="22" y="33" width="76" height="13" rx="6.5" fill="#f4f4f4"/><circle cx="98" cy="33" r="7.5" fill="#f4f4f4"/>`,
+    `<path d="M27 46Q26 9 60 9Q94 9 93 46" fill="none" stroke="#5a3b24" stroke-width="3.5"/><g stroke="#9a6a3c" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M37 16L31 0M34 9L24 5M36 14L44 2"/><path d="M83 16L89 0M86 9L96 5M84 14L76 2"/></g><circle cx="48" cy="11" r="3" fill="#c8202f"/><circle cx="72" cy="11" r="3" fill="#2f8f46"/>`][a.hat]||'';
   const head=`<g class="fhead">${o.head?hb:''}${ears}${face}${eyes}${brows}${nose}${beard}${mouth}${a.br===2||a.br===5?must:''}${glasses}${hf}${hat}</g>`;
   if(o.head)return head;
   /* Körper */
   const G=figGeo(a),{w,L,sl,sr,aw}=G,ho=FIG.pants[a.ho]||FIG.pants[0],shD=shade(sh,.72),shL=shade(sh,1.18);
   const lw=[12,14,16,17][a.st]||14,top=86,bot=140;
-  const cuff=a.ob===3||a.ob===5?`<rect x="-${aw/2}" y="122" width="${aw}" height="6" rx="3" fill="${shD}"/>`:'';
+  const cuff=a.ob===3||a.ob===5||a.ob===6?`<rect x="-${aw/2}" y="122" width="${aw}" height="6" rx="3" fill="${shD}"/>`:'';
   const arm=(x,cls)=>`<g class="${cls}"><g transform="translate(${x} 0)"><rect x="-${aw/2}" y="92" width="${aw}" height="36" rx="${aw/2}" fill="${sh}"/>${a.ob===0||a.ob===2||a.ob===4?`<rect x="-${aw/2}" y="111" width="${aw}" height="17" rx="${aw/2}" fill="${sk}"/><rect x="-${aw/2}" y="108" width="${aw}" height="5" rx="2" fill="${a.ob===4?'#fff':shD}"/>`:''}${cuff}<circle cx="0" cy="131" r="${aw/2+.5}" fill="${sk}"/></g></g>`;
   const legs=`<rect x="${60-3-lw}" y="134" width="${lw}" height="${L}" rx="5" fill="${ho}"/><rect x="63" y="134" width="${lw}" height="${L}" rx="5" fill="${ho}"/>
     <rect x="${60-3-lw}" y="134" width="${lw*.35}" height="${L}" rx="4" fill="#fff" opacity=".08"/>
@@ -1278,6 +1288,7 @@ function figInner(a,o={}){
     case 3:deco=`<path d="M51 87Q60 96 69 87" fill="none" stroke="${shD}" stroke-width="4"/><rect x="${sl}" y="${bot-7}" width="${w}" height="7" fill="${shD}"/>`;break;
     case 4:deco=`<path d="M52 87L60 95L68 87" fill="none" stroke="#fff" stroke-width="3"/><path d="M${sl+3} ${top+6}L${sl+3} ${bot-2}M${sr-3} ${top+6}L${sr-3} ${bot-2}" stroke="#fff" stroke-width="3" opacity=".9"/>
       <text x="60" y="124" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="20" fill="${dark?'#222':'#fff'}">${o.num??''}</text>`;break;
+    case 6:deco=xmasDeco(sh,sl,sr,top,bot,true);break;
     case 5:deco=`<path d="M46 88Q60 80 74 88Q72 96 60 97Q48 96 46 88Z" fill="${shD}"/><path d="M55 96L54 110M65 96L66 110" stroke="#f4f4f4" stroke-width="1.6" stroke-linecap="round"/><path d="M${60-w/2+8} ${bot-20}H${60+w/2-8}L${60+w/2-11} ${bot-6}H${60-w/2+11}Z" fill="${shD}" opacity=".6"/>`;break;
   }
   const belt=a.st===3?'':`<rect x="${60-3-lw}" y="${bot-6}" width="${lw*2+6}" height="5" fill="#00000044"/>`;
@@ -1346,7 +1357,9 @@ function figBack(a,o={}){
   const hat=[``,`<path d="M25 42Q24 7 60 7Q96 7 95 42Z" fill="${hatC}"/><path d="M60 7V30" stroke="${hatD}" stroke-width="1.5"/><path d="M50 42Q60 32 70 42Z" fill="${sk}"/><path d="M50 40H70" stroke="${hatD}" stroke-width="2"/>`,
     `<path d="M24 44Q22 4 60 4Q98 4 96 44Z" fill="${hatC}"/><rect x="22" y="34" width="76" height="13" rx="6" fill="${hatD}"/><circle cx="60" cy="3" r="7.5" fill="#f4f4f4"/>`,
     `<ellipse cx="60" cy="33" rx="45" ry="7" fill="#3b3b40"/><path d="M35 33Q33 6 60 5Q87 6 85 33Z" fill="#4a4a52"/><path d="M35 26Q60 31 85 26L85.5 32Q60 37 34.5 32Z" fill="${hatC}"/>`,
-    `<path d="M33 30L31 8L44 19L60 1L76 19L89 8L87 30Z" fill="#f4c430" stroke="#b8860b" stroke-width="1.5" stroke-linejoin="round"/>`][a.hat]||'';
+    `<path d="M33 30L31 8L44 19L60 1L76 19L89 8L87 30Z" fill="#f4c430" stroke="#b8860b" stroke-width="1.5" stroke-linejoin="round"/>`,
+    `<path d="M26 40Q34 0 66 2Q90 4 100 30L92 34Q82 16 64 16Q44 18 36 40Z" fill="#d6283a"/><path d="M40 14Q52 6 64 6" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/><rect x="22" y="33" width="76" height="13" rx="6.5" fill="#f4f4f4"/><circle cx="98" cy="33" r="7.5" fill="#f4f4f4"/>`,
+    `<path d="M27 46Q26 9 60 9Q94 9 93 46" fill="none" stroke="#5a3b24" stroke-width="3.5"/><g stroke="#9a6a3c" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M37 16L31 0M34 9L24 5M36 14L44 2"/><path d="M83 16L89 0M86 9L96 5M84 14L76 2"/></g><circle cx="48" cy="11" r="3" fill="#c8202f"/><circle cx="72" cy="11" r="3" fill="#2f8f46"/>`][a.hat]||'';
   const head=`<g class="bhead"><ellipse cx="26" cy="56" rx="5" ry="7" fill="${skD}"/><ellipse cx="94" cy="56" rx="5" ry="7" fill="${skD}"/><ellipse cx="60" cy="52" rx="34" ry="37" fill="${sk}"/><ellipse cx="80" cy="58" rx="16" ry="30" fill="#000" opacity=".07"/>${hair}${a.g?`<path d="M26 50L32 50M88 50L94 50" stroke="#222" stroke-width="2"/>`:''}${hat}</g>`;
   const torsoD=a.st===3?`<path d="M${sl} ${top+14}Q${sl} ${top} ${sl+14} ${top}H${sr-14}Q${sr} ${top} ${sr} ${top+14}V${top+20}Q${sr+16} ${bot-16} ${sr-3} ${bot+2}H${sl+3}Q${sl-16} ${bot-16} ${sl} ${top+20}Z" fill="${sh}"/>`:`<rect x="${sl}" y="${top}" width="${w}" height="${bot-top}" rx="14" fill="${sh}"/>`;
   const nm=String(o.name||'').toUpperCase().slice(0,10);
@@ -1355,6 +1368,7 @@ function figBack(a,o={}){
   else if(a.ob===1||a.ob===2)deco=`<rect x="50" y="85" width="20" height="6" rx="3" fill="${shade(sh,1.18)}" stroke="${shD}" stroke-width="1"/>`+(a.ob===1?`<path d="M60 96V${bot}" stroke="${shD}" stroke-width="1" opacity=".6"/>`:'');
   else if(a.ob===5)deco=`<path d="M40 88Q60 78 80 88Q78 112 60 114Q42 112 40 88Z" fill="${shD}"/>`;
   else if(a.ob===3)deco=`<rect x="${sl}" y="${bot-7}" width="${w}" height="7" fill="${shD}"/>`;
+  else if(a.ob===6)deco=xmasDeco(sh,sl,sr,top,bot,false);
   const arm=(x,cls)=>`<g class="${cls}"><g transform="translate(${x} 0)"><rect x="-${aw/2}" y="92" width="${aw}" height="36" rx="${aw/2}" fill="${sh}"/>${a.ob===0||a.ob===2||a.ob===4?`<rect x="-${aw/2}" y="111" width="${aw}" height="17" rx="${aw/2}" fill="${sk}"/>`:''}<circle cx="0" cy="131" r="${aw/2+.5}" fill="${sk}"/></g></g>`;
   const legs=`<rect x="${60-3-lw}" y="134" width="${lw}" height="${L}" rx="5" fill="${ho}"/><rect x="63" y="134" width="${lw}" height="${L}" rx="5" fill="${ho}"/>
     <ellipse cx="${60-3-lw/2}" cy="${135+L}" rx="${lw/2+3}" ry="5" fill="#222"/><ellipse cx="${63+lw/2}" cy="${135+L}" rx="${lw/2+3}" ry="5" fill="#222"/>`;
