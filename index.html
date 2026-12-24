@@ -488,7 +488,9 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
   <div id="dlist" class="dlist"></div>
   <div class="dtools">
     <label>Neuer Termin<input type="date" id="dnew"></label><button type="button" id="dadd">Hinzufügen</button>
-    <label>Uhrzeit (für den Kalender)<input type="time" id="dtime"></label>
+    <label>Beginn<input type="time" id="dtime"></label>
+    <label>Kegeln (Std.)<input type="number" id="dddur" min="0.5" max="8" step="0.5" style="width:5em"></label>
+    <label>Danach<input type="text" id="dafter" placeholder="z. B. gemeinsames Essen" style="width:12em"></label>
     <button type="button" class="pri" id="dics">📅 Termine in den Kalender</button>
     <button type="button" id="dedit" aria-pressed="false">Bearbeiten</button>
   </div>
@@ -695,7 +697,7 @@ const fresh=prev=>({
   cats:prev?.cats||defCats(),
   base:prev?.base??0,absentfee:prev?.absentfee??3,fx:prev?.fx||{sound:true,anim:true,vol:0.6,intro:true,v2:true},lane:prev?.lane??20,laneMode:prev?.laneMode||'kasse',
   archive:prev?.archive||[],hist:[],games:[],active:null,
-  order:prev?.order,rotate:!!prev?.rotate,dates:prev?.dates||DEF_DATES.slice(),dtime:prev?.dtime||''
+  order:prev?.order,rotate:!!prev?.rotate,dates:prev?.dates||DEF_DATES.slice(),dtime:prev?.dtime??'17:00',ddur:prev?.ddur??2,dafter:prev?.dafter??'gemeinsames Essen'
 });
 function migrate(x){
   if(!x||!x.players)return null;
@@ -704,7 +706,7 @@ function migrate(x){
   x.fx=x.fx||{sound:true,anim:true,vol:0.6};x.fx.intro=x.fx.intro??true;if(!x.fx.v2){x.players.forEach((p,i)=>{if(p.mel==null||p.mel<10)p.mel=defMel(i)});x.fx.v2=true}x.players.forEach((p,i)=>{p.mel=p.mel??i;p.own=!!p.own});
   x.lane=x.lane??20;x.laneMode=x.laneMode||'kasse';x.games=x.games||[];x.active=x.active??null;x.autoTz=x.autoTz??true;x.hist=x.hist||[];x.archive=x.archive||[];x.v=2;
   {const o=Array.isArray(x.order)?x.order.filter((v,k,a)=>Number.isInteger(v)&&v>=0&&v<NP&&a.indexOf(v)===k):[];for(let i=0;i<NP;i++)if(!o.includes(i))o.push(i);x.order=o;x.rotate=!!x.rotate}
-  x.dates=Array.isArray(x.dates)?x.dates.filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)):DEF_DATES.slice();x.dtime=x.dtime||'';
+  x.dates=Array.isArray(x.dates)?x.dates.filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)):DEF_DATES.slice();if(!x.dsetup){x.dtime=x.dtime||'17:00';x.ddur=x.ddur??2;x.dafter=x.dafter??'gemeinsames Essen';x.dsetup=1}
   return x;
 }
 let S;
@@ -2049,6 +2051,8 @@ const dayDiff=s=>Math.round((dObj(s)-dObj(today()))/864e5);
 const relTxt=n=>n===0?'heute':n===1?'morgen':n<14?`in ${n} Tagen`:n<60?`in ${Math.round(n/7)} Wochen`:`in ${Math.round(n/30.4)} Monaten`;
 const sortedDates=()=>[...new Set(S.dates)].sort();
 const nextDate=()=>sortedDates().find(d=>dayDiff(d)>=0)||null;
+const endTime=()=>{if(!S.dtime)return '';const [h,m]=S.dtime.split(':').map(Number),t=h*60+m+Math.round((S.ddur||2)*60);return `${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
+const timeTxt=()=>S.dtime?`${S.dtime}–${endTime()} Uhr`:'';
 const fmtLong=s=>{const d=dObj(s);return `${WD[d.getDay()]} ${fmtDate(s)}`};
 let dEdit=false;
 function renderDates(){
@@ -2061,24 +2065,26 @@ function renderDates(){
     else if(d===nx){cls='next';st='nächster Termin · '+relTxt(n)}
     else if(n<0){cls=a?'played':'past';st=a&&!a.live?`✓ gespielt · Kasse ${eur(a.total)}`:'vorbei'}
     else st=relTxt(n);
-    return `<div class="dcard ${cls}"><div class="day"><small>${WD[o.getDay()]}</small><b>${o.getDate()}</b><i>${MON[o.getMonth()]}</i></div><div class="t">${fmtLong(d)}${S.dtime?' · '+esc(S.dtime)+' Uhr':''}</div><div class="s">${esc(st)}</div>${dEdit?`<button type="button" class="del" data-ddel="${d}" aria-label="Termin ${fmtDate(d)} löschen">✕</button>`:''}</div>`}).join('')}</div></div>`).join('')||'<p class="mut">Noch keine Termine eingetragen.</p>';
+    return `<div class="dcard ${cls}"><div class="day"><small>${WD[o.getDay()]}</small><b>${o.getDate()}</b><i>${MON[o.getMonth()]}</i></div><div class="t">${fmtLong(d)}</div><div class="s">${esc(st)}</div>${dEdit?`<button type="button" class="del" data-ddel="${d}" aria-label="Termin ${fmtDate(d)} löschen">✕</button>`:''}</div>`}).join('')}</div></div>`).join('')||'<p class="mut">Noch keine Termine eingetragen.</p>';
   const fut=L.filter(d=>dayDiff(d)>=0).length;
-  $('dsum').textContent=nx?`Nächster Kegelabend: ${fmtLong(nx)} (${relTxt(dayDiff(nx))}) · noch ${fut} ${fut===1?'Termin':'Termine'} geplant.`:'Keine kommenden Termine – unten neue eintragen.';
-  $('nextdate').textContent=nx?(dayDiff(nx)===0?'🎳 Heute ist Kegelabend!':`📅 Nächster Termin: ${fmtLong(nx)} · ${relTxt(dayDiff(nx))}`):'';
-  $('dtime').value=S.dtime||'';$('dedit').textContent=dEdit?'Fertig':'Bearbeiten';$('dedit').setAttribute('aria-pressed',String(dEdit));
+  $('dsum').textContent=(nx?`Nächster Kegelabend: ${fmtLong(nx)} (${relTxt(dayDiff(nx))}) · noch ${fut} ${fut===1?'Termin':'Termine'} geplant.`:'Keine kommenden Termine – unten neue eintragen.')+(S.dtime?` Gekegelt wird jeweils ${timeTxt()}${S.dafter?', danach '+S.dafter:''}.`:'');
+  $('nextdate').textContent=nx?(dayDiff(nx)===0?'🎳 Heute ist Kegelabend!':`📅 Nächster Termin: ${fmtLong(nx)}${S.dtime?', '+S.dtime+' Uhr':''} · ${relTxt(dayDiff(nx))}`):'';
+  $('dtime').value=S.dtime||'';$('dddur').value=S.ddur||2;$('dafter').value=S.dafter||'';$('dedit').textContent=dEdit?'Fertig':'Bearbeiten';$('dedit').setAttribute('aria-pressed',String(dEdit));
 }
 $('dadd').addEventListener('click',()=>{const v=$('dnew').value;if(!v){$('dnote').textContent='Bitte erst ein Datum wählen.';return}
   if(S.dates.includes(v)){$('dnote').textContent='Diesen Termin gibt es schon.';return}S.dates.push(v);persist();renderDates();$('dnote').textContent=`${fmtLong(v)} hinzugefügt.`;$('dnew').value=''});
 $('dedit').addEventListener('click',()=>{dEdit=!dEdit;renderDates()});
 $('dlist').addEventListener('click',e=>{const b=e.target.closest('[data-ddel]');if(!b)return;const d=b.dataset.ddel;ask(`Termin ${fmtLong(d)} löschen?`,()=>{S.dates=S.dates.filter(x=>x!==d);persist();renderDates()})});
 $('dtime').addEventListener('change',e=>{S.dtime=e.target.value;persist();renderDates()});
+$('dddur').addEventListener('change',e=>{S.ddur=Math.max(.5,Math.min(8,num(e.target.value)||2));persist();renderDates()});
+$('dafter').addEventListener('change',e=>{S.dafter=e.target.value.trim();persist();renderDates()});
 $('dics').addEventListener('click',()=>{
   const L=sortedDates().filter(d=>dayDiff(d)>=0);if(!L.length){$('dnote').textContent='Keine kommenden Termine.';return}
   const p2=n=>String(n).padStart(2,'0'),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   const ev=L.map(d=>{const c=d.replace(/-/g,'');let a,b;
-    if(S.dtime){const [h,m]=S.dtime.split(':').map(Number),e=h+3;a=`DTSTART:${c}T${p2(h)}${p2(m)}00`;b=e<24?`DTEND:${c}T${p2(e)}${p2(m)}00`:`DTEND:${c}T235900`}
+    if(S.dtime){const [h,m]=S.dtime.split(':').map(Number),et=endTime().split(':');a=`DTSTART:${c}T${p2(h)}${p2(m)}00`;b=`DTEND:${c}T${et[0]}${et[1]}00`}
     else{const n=dObj(d);n.setDate(n.getDate()+1);a=`DTSTART;VALUE=DATE:${c}`;b=`DTEND;VALUE=DATE:${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}`}
-    return ['BEGIN:VEVENT',`UID:kegelabend-${c}@kegelabend-app`,`DTSTAMP:${stamp}`,a,b,'SUMMARY:Kegelabend 🎳',S.place?`LOCATION:${S.place.replace(/[,;]/g,' ')}`:'','BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Morgen ist Kegelabend','END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')});
+    return ['BEGIN:VEVENT',`UID:kegelabend-${c}@kegelabend-app`,`DTSTAMP:${stamp}`,a,b,'SUMMARY:Kegelabend 🎳',S.dafter?`DESCRIPTION:Kegeln ${timeTxt()}\\, danach ${S.dafter.replace(/[,;]/g,' ')}`:'',S.place?`LOCATION:${S.place.replace(/[,;]/g,' ')}`:'','BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Morgen ist Kegelabend','END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')});
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kegelabend//DE','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='Kegeltermine.ics';document.body.appendChild(a);a.click();a.remove();
   $('dnote').textContent=`${L.length} Termine als Kalenderdatei gespeichert – öffnen, um sie in den Kalender zu übernehmen (mit Erinnerung am Vortag).`;
@@ -2172,7 +2178,7 @@ async function drawRecap(photos){
     L.forEach(x=>{const R=play(x);y+=56;c.fillStyle='#ffcf4a';c.font=`700 30px ${BC}`;const gn=GD[x.gid].name;c.fillText(gn,62,y);const gw=c.measureText(gn).width;
       c.fillStyle='#eef1fb';c.font=`600 26px ${B}`;c.fillText(fitText(c,'🏆 '+names(x,R.win),W-120-gw-30),62+gw+24,y)});
   }
-  c.fillStyle='#5b6789';c.font=`500 22px ${B}`;c.textAlign='center';{const nx=sortedDates().find(d=>d>(S.date||today()));c.fillText(nx?`Nächster Kegelabend: ${fmtLong(nx)} · Gut Holz!`:'Gut Holz! · Kegelabend-App',W/2,H-40)}c.textAlign='left';
+  c.fillStyle='#5b6789';c.font=`500 22px ${B}`;c.textAlign='center';{const nx=sortedDates().find(d=>d>(S.date||today()));c.fillText(nx?`Nächster Kegelabend: ${fmtLong(nx)}${S.dtime?', '+S.dtime+' Uhr':''} · Gut Holz!`:'Gut Holz! · Kegelabend-App',W/2,H-40)}c.textAlign='left';
   return cv;
 }
 let recapBlob=null;
