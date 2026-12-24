@@ -60,6 +60,19 @@ section{padding:26px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
 .p{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px #0004;padding:12px 14px 14px;display:grid;gap:8px}
 .p.off{opacity:.55}
+.p{position:relative}.seatno{position:absolute;top:-8px;left:-8px;min-width:28px;height:28px;border-radius:14px;background:var(--gold);color:#0d1224;font:800 17px/28px "Barlow Condensed";text-align:center;padding:0 6px;box-shadow:0 4px 10px #0006;z-index:1}
+.seatpool{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.seatpool button{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px}
+.seatpool .av{width:36px;height:36px;font-size:15px}
+.seatlist{display:grid;gap:6px;margin:8px 0;max-height:46vh;overflow:auto}
+.seatlist div{display:grid;grid-template-columns:30px 36px minmax(0,1fr) 44px 44px 44px;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px 6px}
+.seatlist b{font:800 22px "Barlow Condensed";color:var(--gold);text-align:center}
+.seatlist .av{width:36px;height:36px;font-size:15px}
+.seatlist span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seatlist button{padding:0;font-size:18px}
+.seatbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.seatbar .seq{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-weight:600;font-size:15px}
+.seatbar .seq .av{width:28px;height:28px;font-size:12px;border-width:1px}
 .ph{display:flex;align-items:center;gap:10px}
 .ph input{font:700 22px "Barlow Condensed";border:0;background:transparent;padding:0 4px;min-height:40px}
 .ph input:hover,.ph input:focus{background:var(--bg2)}
@@ -371,7 +384,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
   <h2>Spieler &amp; Strafen</h2>
   <p class="lead">Auf das Bild tippen, um ein Foto zu wählen; Namen antippen zum Ändern. Gossen, Tageszahl-Treffer und verlorene Spiele aus den Spielblättern werden automatisch mitgezählt – mit + und − lässt sich nachkorrigieren.</p>
   <div class="grid" id="players"></div>
-  <div class="acts"><button id="undo" type="button" disabled>↶ Letzte Zählung rückgängig</button><button id="impopen" type="button">Spielerliste importieren</button><button id="expcopy" type="button">Spielerliste kopieren</button></div>
+  <div class="acts"><button id="undo" type="button" disabled>↶ Letzte Zählung rückgängig</button><button id="seatopen" type="button" class="pri">Sitzreihenfolge festlegen</button><button id="impopen" type="button">Spielerliste importieren</button><button id="expcopy" type="button">Spielerliste kopieren</button></div>
   <p class="note" id="impnote" style="color:var(--mut)"></p>
 </div></section>
 
@@ -413,6 +426,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
   </div>
   <div id="gpanel"></div>
   <div class="played" id="played"></div>
+  <div id="seatbarbox"></div>
   <div class="gcards" id="gcards"></div>
 </div></section>
 
@@ -482,6 +496,15 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 <div id="tv" aria-live="polite"></div>
 <div id="talk" role="status" aria-live="polite"></div>
 <div id="intro" hidden></div>
+<dialog id="seatdlg" style="max-width:min(94vw,560px);width:100%">
+  <h3 style="font-size:26px;margin:0 0 6px">Sitzreihenfolge</h3>
+  <p class="mut" style="margin:0">Spieler in der Reihenfolge antippen, in der sie sitzen – so wird auch gekegelt. Mit ↑ ↓ lässt sich nachträglich verschieben.</p>
+  <div class="seatpool" id="seatpool"></div>
+  <div class="seatlist" id="seatlist"></div>
+  <label class="chk"><input type="checkbox" id="seatrot"> Beginner wechselt mit jedem neuen Spiel (reihum)</label>
+  <p class="note" id="seatmsg" style="color:var(--mut)"></p>
+  <div class="acts" style="justify-content:space-between"><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="seatclear">Neu antippen</button><button type="button" id="seatrand">🎲 Zufällig</button></span><span style="display:flex;gap:8px"><button type="button" id="seatcancel">Abbrechen</button><button type="button" class="pri" id="seatok">Übernehmen</button></span></div>
+</dialog>
 <dialog id="impdlg" style="max-width:min(94vw,560px);width:100%">
   <h3 style="font-size:26px;margin:0 0 6px">Spielerliste importieren</h3>
   <p class="mut" style="margin:0 0 10px">Eine Zeile pro Spieler: Name und – wenn vorhanden – Figuren-Code, z. B. <code>Dani K2-109400000c0051162</code>. Die Spieler werden der Reihe nach ab Platz 1 eingetragen. Fotos, Sounds und Strafen bleiben erhalten.</p>
@@ -628,9 +651,12 @@ function migrate(x){
   x.players.forEach(p=>{p.c=p.c||{};p.img=p.img||''});
   x.fx=x.fx||{sound:true,anim:true,vol:0.6};x.fx.intro=x.fx.intro??true;if(!x.fx.v2){x.players.forEach((p,i)=>{if(p.mel==null||p.mel<10)p.mel=defMel(i)});x.fx.v2=true}x.players.forEach((p,i)=>{p.mel=p.mel??i;p.own=!!p.own});
   x.lane=x.lane??20;x.laneMode=x.laneMode||'kasse';x.games=x.games||[];x.active=x.active??null;x.autoTz=x.autoTz??true;x.hist=x.hist||[];x.archive=x.archive||[];x.v=2;
+  {const o=Array.isArray(x.order)?x.order.filter((v,k,a)=>Number.isInteger(v)&&v>=0&&v<NP&&a.indexOf(v)===k):[];for(let i=0;i<NP;i++)if(!o.includes(i))o.push(i);x.order=o;x.rotate=!!x.rotate}
   return x;
 }
 let S;
+const seat=()=>S.order||[...Array(NP).keys()];
+const seatHere=()=>seat().filter(i=>S.players[i].here);
 function load(d){
   const a=migrate(d);if(a)return a;
   try{const x=migrate(JSON.parse(localStorage.getItem(KEY)));if(x)return x}catch(e){}
@@ -675,8 +701,9 @@ function drawPins(){
     `<circle cx="${x}" cy="${y}" r="9" fill="${S.tz!=null&&i<S.tz?'#ffcf4a':'#3a4a80'}"/><rect x="${x-9}" y="${y-2}" width="18" height="4" fill="#c8202f"/>`).join('');
 }
 function renderPlayers(){
-  $('players').innerHTML=S.players.map((p,i)=>`
-  <div class="p ${p.here?'':'off'}">
+  const sh=seatHere();
+  $('players').innerHTML=seat().map(i=>[S.players[i],i]).map(([p,i])=>`
+  <div class="p ${p.here?'':'off'}">${p.here?`<span class="seatno" title="Platz in der Sitzreihenfolge">${sh.indexOf(i)+1}</span>`:''}
     <div class="ph"><button type="button" class="avb" data-img="${i}" aria-label="Foto für ${esc(p.name)} wählen">${av(i)}<small>Foto</small></button>
       <input id="name${i}" data-name="${i}" value="${esc(p.name)}" aria-label="Name Spieler ${i+1}"><span class="t" id="tot${i}"></span></div>
     <label class="here"><input type="checkbox" id="here${i}" data-here="${i}" ${p.here?'checked':''}> anwesend${p.img?` · <a href="#" data-noimg="${i}" style="color:inherit">Foto entfernen</a>`:''}</label>
@@ -789,7 +816,7 @@ function renderAll(){
   $('date').value=S.date||'';$('place').value=S.place||'';
   renderPlayers();renderRates();renderArchive();renderCards();renderGames();syncFxUI();
 }
-function renderGames(){renderGame();renderPlayed();renderEval()}
+function renderGames(){renderGame();renderPlayed();renderEval();$('seatbarbox').innerHTML=seatBar()}
 function changed(){persist();renderEval()}
 
 /* ---------- Ereignisse: Spieler ---------- */
@@ -814,7 +841,7 @@ $('players').addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.name!=null)renderPlayers();
   if(t.dataset.mel!=null){const i=+t.dataset.mel;S.players[i].mel=+t.value;persist();openSnd=i;renderPlayers();renderEval();playTurnSound(i,0)}
-  if(t.dataset.here!=null){S.players[+t.dataset.here].here=t.checked;t.closest('.p').classList.toggle('off',!t.checked);changed()}
+  if(t.dataset.here!=null){S.players[+t.dataset.here].here=t.checked;changed();renderPlayers();renderEval();$('seatbarbox').innerHTML=seatBar()}
 });
 $('undo').addEventListener('click',()=>{
   const h=S.hist.pop();if(!h)return;const [i,c,d]=h;S.players[i].c[c]=(S.players[i].c[c]||0)-d;changed();
@@ -845,7 +872,8 @@ $('gcards').addEventListener('input',e=>{
 $('gcards').addEventListener('click',e=>{
   const b=e.target.closest('[data-start]');if(!b)return;
   const d=GD[b.dataset.start];
-  const ps=S.players.map((p,i)=>p.here?i:-1).filter(i=>i>=0);
+  let ps=seatHere();
+  if(S.rotate&&ps.length>1){const k=S.games.length%ps.length;ps=ps.slice(k).concat(ps.slice(0,k))}
   if(ps.length<2){$('note').textContent='';ask('Für ein Spiel müssen mindestens zwei Spieler als anwesend markiert sein.',()=>{});return}
   const g={id:'g'+(uid++),gid:d.id,cfg:{...d.cfg},ps,t:[]};
   S.games.push(g);S.active=g.id;persist();renderGames();fxAfter(g,-2,null);
@@ -1961,6 +1989,37 @@ $('dlgno').addEventListener('click',()=>{$('dlg').close();okFn=null});
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',calc().map(r=>{
   const o={Spieler:r.name};S.cats.forEach((c,k)=>o[c.name]=r.here?r.lines[k].n:'fehlt');o.Pauschale=eur(r.fees);o.Summe=eur(r.total);return o})));
 
+/* ---------- Sitzreihenfolge ---------- */
+let seatTmp=[];
+function renderSeat(){
+  const here=seat().filter(i=>S.players[i].here),pool=here.filter(i=>!seatTmp.includes(i));
+  $('seatpool').innerHTML=pool.length?pool.map(i=>`<button type="button" data-seatadd="${i}">${av(i)}${esc(S.players[i].name)}</button>`).join(''):'';
+  $('seatpool').hidden=!pool.length;
+  $('seatlist').innerHTML=seatTmp.map((i,k)=>`<div><b>${k+1}</b>${av(i)}<span>${esc(S.players[i].name)}</span><button type="button" data-seatup="${k}" ${k?'':'disabled'} aria-label="nach oben">↑</button><button type="button" data-seatdn="${k}" ${k<seatTmp.length-1?'':'disabled'} aria-label="nach unten">↓</button><button type="button" data-seatrm="${k}" aria-label="entfernen">✕</button></div>`).join('');
+  $('seatmsg').textContent=pool.length?`Noch ${pool.length} Spieler antippen.`:here.length?'Alle Spieler eingeordnet.':'Kein Spieler als anwesend markiert.';
+  $('seatok').disabled=!!pool.length&&!!seatTmp.length;
+}
+function openSeat(){seatTmp=seatHere();$('seatrot').checked=!!S.rotate;renderSeat();try{$('seatdlg').showModal()}catch(e){}}
+$('seatopen').addEventListener('click',openSeat);
+$('seatpool').addEventListener('click',e=>{const b=e.target.closest('[data-seatadd]');if(!b)return;seatTmp.push(+b.dataset.seatadd);renderSeat()});
+$('seatlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  const sw=(a,c)=>{[seatTmp[a],seatTmp[c]]=[seatTmp[c],seatTmp[a]]};
+  if(d.seatup!=null)sw(+d.seatup,+d.seatup-1);else if(d.seatdn!=null)sw(+d.seatdn,+d.seatdn+1);else if(d.seatrm!=null)seatTmp.splice(+d.seatrm,1);renderSeat()});
+$('seatclear').addEventListener('click',()=>{seatTmp=[];renderSeat()});
+$('seatrand').addEventListener('click',()=>{const h=seat().filter(i=>S.players[i].here);for(let k=h.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[h[k],h[j]]=[h[j],h[k]]}seatTmp=h;renderSeat()});
+$('seatcancel').addEventListener('click',()=>$('seatdlg').close());
+$('seatok').addEventListener('click',()=>{
+  const rest=seat().filter(i=>!seatTmp.includes(i));S.order=seatTmp.concat(rest);S.rotate=$('seatrot').checked;
+  persist();renderAll();$('seatdlg').close();
+  const g=S.games.find(x=>x.id===S.active);
+  $('impnote').textContent='Sitzreihenfolge gespeichert'+(g&&!play(g).done?' – gilt ab dem nächsten Spiel, das laufende Spiel behält seine Reihenfolge.':'.');
+});
+function seatBar(){
+  const h=seatHere();
+  return `<div class="seatbar"><span class="seq">Reihenfolge: ${h.map((i,k)=>`${k?'<span aria-hidden="true">→</span>':''}${av(i)}${esc(S.players[i].name)}`).join(' ')}</span><button type="button" data-seatopen="1">ändern</button>${S.rotate?'<span class="mut">· Beginner wechselt reihum</span>':''}</div>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-seatopen]'))openSeat()});
+
 /* ---------- Spielerliste importieren / kopieren ---------- */
 function parseImport(txt){
   return txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
@@ -1979,11 +2038,12 @@ $('impgo').addEventListener('click',()=>{
   if(!R.length){$('impmsg').textContent='Keine Spieler erkannt – eine Zeile pro Spieler eintragen.';return}
   R.forEach((r,i)=>{const p=S.players[i];if(r.name)p.name=r.name;if(r.fig)p.fig=r.fig;p.here=true});
   if($('imprest').checked)for(let i=R.length;i<NP;i++)S.players[i].here=false;
+  S.order=[...Array(NP).keys()];
   persist();renderAll();$('impdlg').close();
   $('impnote').textContent=`${R.length} Spieler importiert${R.filter(r=>r.fig).length?`, ${R.filter(r=>r.fig).length} mit Figur`:''}.`;
 });
 $('expcopy').addEventListener('click',async()=>{
-  const t=S.players.map((p,i)=>(p.name||'Spieler '+(i+1))+(p.fig?' '+figCode(p.fig):'')).join('\n');
+  const t=seat().map(i=>[S.players[i],i]).map(([p,i])=>(p.name||'Spieler '+(i+1))+(p.fig?' '+figCode(p.fig):'')).join('\n');
   try{await navigator.clipboard.writeText(t);$('impnote').textContent='Spielerliste mit Figuren-Codes kopiert – z. B. auf einem anderen Gerät mit „Spielerliste importieren“ einfügen.'}
   catch(e){$('imptext').value=t;try{$('impdlg').showModal()}catch(_){}$('impmsg').textContent='Kopieren nicht möglich – hier markieren und kopieren.'}
 });
@@ -2017,7 +2077,7 @@ function renderTV(){
       <div class="tvgame"><div class="tvhero">${tvFig(heroPi)}<div class="lab">${P.done?(P.win.length>1?'Sieger (geteilt)':'Sieger'):'ist dran'}</div><div class="who">${esc(P.done?names(g,P.win):S.players[heroPi].name)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}</div>
       <div class="tvrows">${rows}</div></div><div class="tvlast">${last}</div></div>`;
   }else{
-    const here=S.players.map((p,i)=>({p,i})).filter(o=>o.p.here);
+    const here=seatHere().map(i=>({p:S.players[i],i}));
     main=`<div class="tvpanel"><h2>Heute dabei<small>${here.length} Kegler</small></h2><div class="tvidle"><div class="crowd">${here.map(o=>`<div>${tvFig(o.i)}<span>${esc(o.p.name)}</span></div>`).join('')}</div><p>Gleich geht’s los – gut Holz!</p></div></div>`;
   }
   const sorted=R.filter(r=>r.here).sort((a,b)=>b.total-a.total);
