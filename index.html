@@ -371,7 +371,8 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
   <h2>Spieler &amp; Strafen</h2>
   <p class="lead">Auf das Bild tippen, um ein Foto zu wählen; Namen antippen zum Ändern. Gossen, Tageszahl-Treffer und verlorene Spiele aus den Spielblättern werden automatisch mitgezählt – mit + und − lässt sich nachkorrigieren.</p>
   <div class="grid" id="players"></div>
-  <div class="acts"><button id="undo" type="button" disabled>↶ Letzte Zählung rückgängig</button></div>
+  <div class="acts"><button id="undo" type="button" disabled>↶ Letzte Zählung rückgängig</button><button id="impopen" type="button">Spielerliste importieren</button><button id="expcopy" type="button">Spielerliste kopieren</button></div>
+  <p class="note" id="impnote" style="color:var(--mut)"></p>
 </div></section>
 
 <section id="games"><div class="wrap">
@@ -481,6 +482,14 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 <div id="tv" aria-live="polite"></div>
 <div id="talk" role="status" aria-live="polite"></div>
 <div id="intro" hidden></div>
+<dialog id="impdlg" style="max-width:min(94vw,560px);width:100%">
+  <h3 style="font-size:26px;margin:0 0 6px">Spielerliste importieren</h3>
+  <p class="mut" style="margin:0 0 10px">Eine Zeile pro Spieler: Name und – wenn vorhanden – Figuren-Code, z. B. <code>Dani K2-109400000c0051162</code>. Die Spieler werden der Reihe nach ab Platz 1 eingetragen. Fotos, Sounds und Strafen bleiben erhalten.</p>
+  <textarea id="imptext" rows="10" style="width:100%;font:15px/1.5 ui-monospace,monospace;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px" placeholder="Dani K2-109400000c0051162&#10;Tanja K2-115100001d0050162&#10;…"></textarea>
+  <label class="chk"><input type="checkbox" id="imprest" checked> Übrige Plätze als „nicht anwesend“ markieren</label>
+  <p class="note" id="impmsg" style="color:var(--mut)"></p>
+  <div class="acts"><button type="button" id="impcancel">Abbrechen</button><button type="button" class="pri" id="impgo">Importieren</button></div>
+</dialog>
 <dialog id="figdlg">
   <h3 id="figtitle">Figur</h3>
   <div class="figbody"><div class="figprev" id="figprev"></div><div class="figctl" id="figctl"></div></div>
@@ -1951,6 +1960,33 @@ $('dlgno').addEventListener('click',()=>{$('dlg').close();okFn=null});
 
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',calc().map(r=>{
   const o={Spieler:r.name};S.cats.forEach((c,k)=>o[c.name]=r.here?r.lines[k].n:'fehlt');o.Pauschale=eur(r.fees);o.Summe=eur(r.total);return o})));
+
+/* ---------- Spielerliste importieren / kopieren ---------- */
+function parseImport(txt){
+  return txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m=l.match(/\bK[12]-[0-9a-z]+\b/i),code=m?m[0]:null;
+    let name=(m?l.replace(m[0],' '):l).replace(/^\s*\d+[.)]\s*/,'').replace(/[|\t;:,–-]+\s*$/,'').replace(/^[\s|\t;:,–-]+/,'').replace(/\s+/g,' ').trim();
+    const fig=code?figParse(code):null;
+    return {name,code,fig,bad:!!code&&!fig};
+  }).filter(r=>r.name||r.fig);
+}
+$('impopen').addEventListener('click',()=>{$('impmsg').textContent='';try{$('impdlg').showModal()}catch(e){}});
+$('impcancel').addEventListener('click',()=>$('impdlg').close());
+$('imptext').addEventListener('input',()=>{const R=parseImport($('imptext').value);
+  $('impmsg').textContent=R.length?`${Math.min(R.length,NP)} Spieler erkannt, davon ${R.filter(r=>r.fig).length} mit Figur`+(R.some(r=>r.bad)?` · ${R.filter(r=>r.bad).length} ungültige Codes werden übersprungen`:'')+(R.length>NP?` · nur die ersten ${NP} werden übernommen`:''):''});
+$('impgo').addEventListener('click',()=>{
+  const R=parseImport($('imptext').value).slice(0,NP);
+  if(!R.length){$('impmsg').textContent='Keine Spieler erkannt – eine Zeile pro Spieler eintragen.';return}
+  R.forEach((r,i)=>{const p=S.players[i];if(r.name)p.name=r.name;if(r.fig)p.fig=r.fig;p.here=true});
+  if($('imprest').checked)for(let i=R.length;i<NP;i++)S.players[i].here=false;
+  persist();renderAll();$('impdlg').close();
+  $('impnote').textContent=`${R.length} Spieler importiert${R.filter(r=>r.fig).length?`, ${R.filter(r=>r.fig).length} mit Figur`:''}.`;
+});
+$('expcopy').addEventListener('click',async()=>{
+  const t=S.players.map((p,i)=>(p.name||'Spieler '+(i+1))+(p.fig?' '+figCode(p.fig):'')).join('\n');
+  try{await navigator.clipboard.writeText(t);$('impnote').textContent='Spielerliste mit Figuren-Codes kopiert – z. B. auf einem anderen Gerät mit „Spielerliste importieren“ einfügen.'}
+  catch(e){$('imptext').value=t;try{$('impdlg').showModal()}catch(_){}$('impmsg').textContent='Kopieren nicht möglich – hier markieren und kopieren.'}
+});
 
 /* ---------- Großbild-Ansicht ---------- */
 $('tvopen').addEventListener('click',()=>{
