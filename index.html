@@ -222,9 +222,22 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 #intro svg{width:min(94vw,620px);height:auto;border-radius:22px;box-shadow:0 30px 80px #000a;background:#141a30}
 #intro p{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#fff9;font-size:13px;margin:0}
 
+/* Kommentator */
+#talk{position:fixed;left:0;right:0;top:64px;margin:0 auto;width:max-content;max-width:min(92vw,560px);z-index:62;display:flex;gap:10px;align-items:flex-start;
+  background:#1e2a52f5;border:1px solid #3a4a80;border-radius:18px;padding:10px 16px 10px 10px;box-shadow:0 14px 40px #0007;pointer-events:none;
+  animation:talkin .4s cubic-bezier(.34,1.56,.64,1),fadeout .4s ease-in var(--d,4.4s) forwards}
+#talk:empty{display:none}
+#talk .mic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:19px}
+#talk small{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+#talk p{margin:0;font-weight:600;font-size:17px;line-height:1.3}
+@keyframes talkin{from{transform:translateY(-20px) scale(.9);opacity:0}}
+body.tvmode #talk{top:auto;bottom:2.5vh;max-width:45vw;zoom:2}
+body.tvmode #turn{bottom:auto;top:12vh}
+@media(prefers-reduced-motion:reduce){#talk{animation:none}}
+
 /* Großbild-Modus (Fernseher) */
 body.tvmode{overflow:hidden;height:100vh}
-body.tvmode>*:not(#tv):not(#fx):not(#intro):not(script){display:none!important}
+body.tvmode>*:not(#tv):not(#fx):not(#intro):not(#talk):not(script){display:none!important}
 #tv{display:none}
 body.tvmode #tv{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;padding:1.6vh 2vw 2vh;gap:1.6vh;font-size:clamp(14px,1.75vh,40px)}
 .tvh{display:flex;align-items:center;gap:2vw}
@@ -443,6 +456,9 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
     <label class="chk"><input type="checkbox" id="fx_sound"> Töne an</label>
     <label class="chk"><input type="checkbox" id="fx_anim"> Animationen an</label>
     <label class="chk"><input type="checkbox" id="fx_intro"> Wurf-Animation mit Figur vor jedem Spieler</label>
+    <label class="chk"><input type="checkbox" id="fx_talk"> Kommentator-Sprüche einblenden</label>
+    <label class="chk"><input type="checkbox" id="fx_speak"> Sprüche vorlesen (Sprachausgabe des Geräts)</label>
+    <label class="fix">Wie oft?<select id="fx_talkf" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 8px;font-size:16px"><option value="1">Nur besondere Würfe</option><option value="2">Normal</option><option value="3">Bei fast jedem Wurf</option></select></label>
     <label class="chk"><input type="checkbox" id="fx_tvonly"> Wurf-Animation nur auf dem Großbild zeigen, solange es offen ist</label>
     <label class="fix">Lautstärke<input type="range" id="fx_vol" min="0" max="1" step="0.05" style="padding:0;accent-color:var(--red)"></label>
     <div class="acts" style="margin-top:8px">
@@ -463,6 +479,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="afile" accept="audio/*" hidden>
 <div id="tv" aria-live="polite"></div>
+<div id="talk" role="status" aria-live="polite"></div>
 <div id="intro" hidden></div>
 <dialog id="figdlg">
   <h3 id="figtitle">Figur</h3>
@@ -1526,6 +1543,77 @@ function showTurn(pi){
   turnTimer=setTimeout(()=>{$('turn').innerHTML=''},2400);
 }
 const later=(d,fn)=>d>0?setTimeout(fn,d*1000):fn();
+/* ---------- Kommentator ---------- */
+const TALK={
+ gosse1:['Gosse! {n} testet heute mal die Rinne.','Und ab in die Rinne – {n}, die Kasse sagt danke!','Gosse bei {n}. Die Kegel atmen erleichtert auf.','{n} wählt die Abkürzung durch die Rinne.'],
+ gosse2:['Schon die {c}. Gosse für {n} – das wird teuer!','{n} kennt die Rinne inzwischen mit Vornamen. Gosse Nummer {c}!','Gosse Nummer {c}! {n}, die Kasse plant schon den nächsten Ausflug.'],
+ gosse4:['{c} Gossen! {n} ist heute offizieller Sponsor des Abends.','Gossenkönig-Alarm: {n} mit Nummer {c}!','{c}. Gosse – {n}, sollen wir die Rinne nach dir benennen?'],
+ gosseRow:['Zweimal hintereinander Gosse – {n}, die Kegel stehen da vorne!','Doppel-Gosse von {n}! Das hat Seltenheitswert.'],
+ null0:['Nix gefallen! {n}, die Kegel stehen stramm.','Null Holz – {n} hat die Kegel nur höflich gegrüßt.'],
+ neune1:['Alle Neune! {n} räumt ab, als gäb’s kein Morgen!','Wahnsinn, {n}! Alle Neune – da wackelt die Bahn!','Alle Neune von {n} – die Kegel haben keine Chance!'],
+ neune2:['Schon wieder alle Neune! {n} ist heute nicht zu stoppen.','Alle Neune zum {c}. Mal – {n} ist in Topform!'],
+ kranz:['Kranz! {n} lässt nur den König stehen – Majestätsbeleidigung!','Kranz für {n}! Der König steht ganz allein da.','Was für ein Kranz von {n}! Alle weg, nur der König bleibt.'],
+ tz:['Tageszahl! {n} trifft genau die {v} – macht {e} für die Kasse.','Ausgerechnet die {v}! {n} zahlt die Tageszahl.','Die {v}! Ausgerechnet {n} erwischt die Tageszahl.'],
+ low:['Nur {v} Holz … {n}, war das ein Aufwärmwurf?','{v} Holz – {n} schont heute die Kegel.','Immerhin {v}! {n} hat die Kegel wenigstens erschreckt.'],
+ high:['{v} Holz – starker Wurf von {n}!','Fast alle! {n} mit {v} Holz.','{v} Holz! {n} kommt langsam in Fahrt.'],
+ back:['Erst Gosse, jetzt {v} Holz – {n} ist zurück!','Comeback! {n} macht die Gosse mit {v} Holz wieder gut.'],
+ lead:['{n} übernimmt die Führung!','Führungswechsel! Jetzt liegt {n} vorne.','{n} zieht vorbei und führt!'],
+ speed:['Neuer Tempo-Rekord: {k} km/h von {n}!','{k} km/h! {n} hat heute den schnellsten Wurf.'],
+ normal:['{v} Holz für {n}. Solide.','{n} mit {v} Holz. Da geht noch mehr!','{v} Holz – {n} bleibt dran.','{n} wirft {v}. Ordentlich!'],
+ win:['{w} gewinnt „{g}“! Glückwunsch!','Sieg für {w} bei „{g}“!','„{g}“ ist entschieden: {w} holt sich den Sieg!'],
+ winTie:['Geteilter Sieg bei „{g}“: {w}!'],
+ lose:[' Verloren: {l} – die Kasse freut sich.',' Pech für {l}, das kostet.',' Für {l} wird’s teuer.'],
+ turn:['Jetzt ist {n} dran – Kegel, nehmt euch in Acht!','Bühne frei für {n}!','{n} betritt die Bahn. Ruhe bitte!','Achtung, jetzt kommt {n}!'],
+ turnG:['{n} ist dran – die Rinne wartet schon.','Jetzt {n}. Mal sehen, ob die Rinne heute verschont bleibt.']
+};
+const lastTalk={};
+function pickT(key,v){const L=TALK[key];let k=Math.floor(Math.random()*L.length);if(L.length>1&&lastTalk[key]===k)k=(k+1)%L.length;lastTalk[key]=k;
+  return L[k].replace(/\{(\w)\}/g,(_,c)=>v[c]??'')}
+function gossenOf(pi){let c=0;S.games.forEach(g=>g.t.forEach(x=>{if(x.g&&g.ps[x.p]===pi)c++}));return c}
+function ninesOf(pi){let c=0;S.games.forEach(g=>g.t.forEach(x=>{if(!x.g&&!x.stop&&x.v===9&&g.ps[x.p]===pi)c++}));return c}
+function talkForThrow(g,x){
+  const pi=g.ps[x.p],n=S.players[pi].name,v=x.v,d=GD[g.gid],f=S.fx.talkf||2;
+  const own=g.t.filter(y=>y.p===x.p&&!y.stop),prev=own[own.length-2];
+  if(S.tz!=null&&S.autoTz&&!x.g&&v===S.tz&&S.cats.some(c=>c.id==='tz')){const c=S.cats.find(c=>c.id==='tz');return pickT('tz',{n,v,e:eur(c.price)})}
+  if(x.g){const c=gossenOf(pi);if(prev&&prev.g)return pickT('gosseRow',{n,c});return pickT(c>=4?'gosse4':c>=2?'gosse2':'gosse1',{n,c})}
+  if(x.k)return pickT('kranz',{n});
+  if(v===9){const c=ninesOf(pi);return pickT(c>=2?'neune2':'neune1',{n,c})}
+  if(x.kmh){let best=0;S.games.forEach(h=>h.t.forEach(y=>{if(y!==x&&y.kmh>best)best=y.kmh}));if(x.kmh>best&&best>0)return pickT('speed',{n,k:fmtKmh(x.kmh)})}
+  if(v===0)return pickT('null0',{n});
+  if(['sum','clear','kranz'].includes(d.type)&&g.ps.length>1){
+    const sc=g.ps.map((_,i)=>g.t.filter(y=>y.p===i&&!y.stop).reduce((a,y)=>a+y.v,0)),old=sc.slice();old[x.p]-=v;
+    const mx=Math.max(...sc),omx=Math.max(...old);
+    if(sc[x.p]===mx&&sc.filter(s=>s===mx).length===1&&!(old[x.p]===omx&&old.filter(s=>s===omx).length===1)&&omx>0)return pickT('lead',{n})}
+  if(prev&&prev.g&&v>=6)return pickT('back',{n,v});
+  const r=Math.random();
+  if(v<=2&&r<(f>=2?.9:.5))return pickT('low',{n,v});
+  if(v===8&&r<(f>=2?.8:.4))return pickT('high',{n,v});
+  if(f===3&&r<.85||f===2&&r<.25)return pickT('normal',{n,v});
+  return null;
+}
+function talkForEnd(g,R){
+  const w=names(g,R.win);let t=pickT(R.win.length>1?'winTie':'win',{w,g:GD[g.gid].name});
+  if(R.lose.length)t+=pickT('lose',{l:names(g,R.lose).replace(/, ([^,]*)$/,' und $1')});return t;
+}
+function talkForTurn(pi){
+  const f=S.fx.talkf||2;if(Math.random()>(f===3?.7:f===2?.3:0))return null;
+  const n=S.players[pi].name;return gossenOf(pi)>=2&&Math.random()<.6?pickT('turnG',{n}):pickT('turn',{n});
+}
+let talkTimer=null,deVoice=null;
+function pickVoice(){const v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));deVoice=v.find(v=>/google|natural|online/i.test(v.name))||v[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(text){
+  if(!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[„“]/g,''));u.lang='de-DE';if(deVoice)u.voice=deVoice;u.rate=1.06;u.pitch=1.02;u.volume=Math.min(1,(S.fx.vol??.6)+.3);speechSynthesis.speak(u)}catch(e){}
+}
+function showTalk(text,fromTV){
+  if(!text||S.fx.talk===false)return;
+  clearTimeout(talkTimer);const dur=Math.max(3.5,Math.min(7,text.length/16));
+  const el=$('talk');el.innerHTML='';void el.offsetWidth;
+  el.style.setProperty('--d',(dur-.4)+'s');el.innerHTML=`<span class="mic" aria-hidden="true">🎙️</span><div><small>Kommentator</small><p>${esc(text)}</p></div>`;
+  talkTimer=setTimeout(()=>{el.innerHTML=''},dur*1000);
+  if(!fromTV){tvPost({t:'talk',text});if(S.fx.speak)say(text)}
+}
 /* nach jeder Änderung im Spielblatt: Effekte für den Wurf, dann Sieg oder nächster Spieler */
 function fxAfter(g,before,x){
   const R=play(g);let d=0;
@@ -1535,9 +1623,13 @@ function fxAfter(g,before,x){
     if(kind){sfx(kind,0);FXV[kind](pi,x.g);tvPost({t:'fx',k:kind,pi,g:!!x.g});d=SFX_LEN[kind]}
     if(S.tz!=null&&S.autoTz&&!x.g&&x.v===S.tz&&S.cats.some(c=>c.id==='tz')){sfx('coin',d);later(d,()=>{FXV.coin(pi);tvPost({t:'fx',k:'coin',pi})});d+=SFX_LEN.coin}
   }
-  if(R.done&&before!==-1){sfx('win',d);const w=names(g,R.win),l=R.lose.length?names(g,R.lose):'';later(d,()=>{FXV.win(w,l);tvPost({t:'win',w,l})})}
+  let tl=x?talkForThrow(g,x):null;
+  if(R.done&&before!==-1){sfx('win',d);const w=names(g,R.win),l=R.lose.length?names(g,R.lose):'';later(d,()=>{FXV.win(w,l);tvPost({t:'win',w,l})});
+    const te=talkForEnd(g,R);if(tl){showTalk(tl);later(d+1.6,()=>showTalk(te))}else later(Math.max(.3,d),()=>showTalk(te))}
   else if(!R.done&&R.cur!==before){const pi=g.ps[R.cur];playTurnSound(pi,d);later(d,()=>{const n=introN();showTurn(pi);tvPost({t:'turn',pi,n});
-    if(!(S.fx.tvonly&&Date.now()-tvSeen<12000))playIntro(pi,false,n)})}
+    if(!(S.fx.tvonly&&Date.now()-tvSeen<12000))playIntro(pi,false,n)});
+    if(tl)showTalk(tl);else{const tt=talkForTurn(pi);if(tt)later(d,()=>showTalk(tt))}}
+  else if(tl)showTalk(tl);
 }
 const SFX_LEN={neune:2,kranz:1.2,pudel:2.2,coin:.7,win:1.6};
 /* Bedienung */
@@ -1568,9 +1660,12 @@ async function saveOwn(i,blob){
   S.players[i].own=true;persist();openSnd=i;renderPlayers();renderEval();playOwn(i,0);
 }
 $('afile').addEventListener('change',()=>{const f=$('afile').files[0];if(f&&sndTarget>=0)saveOwn(sndTarget,f)});
-function syncFxUI(){$('fx_sound').checked=S.fx.sound;$('fx_anim').checked=S.fx.anim;$('fx_vol').value=S.fx.vol;$('fx_intro').checked=S.fx.intro!==false;$('fx_tvonly').checked=!!S.fx.tvonly}
+function syncFxUI(){$('fx_sound').checked=S.fx.sound;$('fx_anim').checked=S.fx.anim;$('fx_vol').value=S.fx.vol;$('fx_intro').checked=S.fx.intro!==false;$('fx_tvonly').checked=!!S.fx.tvonly;$('fx_talk').checked=S.fx.talk!==false;$('fx_speak').checked=!!S.fx.speak;$('fx_talkf').value=String(S.fx.talkf||2)}
 $('fx_intro').addEventListener('change',e=>{S.fx.intro=e.target.checked;persist()});
 $('fx_tvonly').addEventListener('change',e=>{S.fx.tvonly=e.target.checked;persist()});
+$('fx_talk').addEventListener('change',e=>{S.fx.talk=e.target.checked;persist()});
+$('fx_speak').addEventListener('change',e=>{S.fx.speak=e.target.checked;persist();if(e.target.checked)say('Der Kommentator ist bereit. Gut Holz!')});
+$('fx_talkf').addEventListener('change',e=>{S.fx.talkf=+e.target.value;persist()});
 $('fx_sound').addEventListener('change',e=>{S.fx.sound=e.target.checked;persist()});
 $('fx_anim').addEventListener('change',e=>{S.fx.anim=e.target.checked;persist()});
 $('fx_vol').addEventListener('input',e=>{S.fx.vol=+e.target.value;if(master)master.gain.value=S.fx.vol;persist()});
@@ -1896,6 +1991,7 @@ function startTV(){
     if(m.t==='fx'){if(m.k==='coin')FXV.coin(m.pi);else FXV[m.k]?.(m.pi,m.g)}
     else if(m.t==='win')FXV.win(m.w,m.l);
     else if(m.t==='turn'){showTurn(m.pi);playIntro(m.pi,false,m.n)}
+    else if(m.t==='talk')showTalk(m.text,true)
     else if(m.t==='ping')tvPost({t:'tv'})};
     tvPost({t:'tv'});setInterval(()=>tvPost({t:'tv'}),5000);}
 }
