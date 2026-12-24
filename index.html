@@ -45,7 +45,9 @@ header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;ba
 
 nav.bar{position:sticky;top:0;z-index:5;background:#0d1224d9;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav.bar .wrap{display:flex;gap:8px;padding-block:8px;align-items:center;flex-wrap:wrap}
-nav.bar .sum{margin-inline-start:auto;font-weight:600}
+nav.bar .sum{margin-inline-start:auto;font-weight:600;white-space:nowrap;flex:none}
+.navlinks{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto;min-width:0;max-width:100%}.navlinks::-webkit-scrollbar{display:none}.navlinks>*{flex:none;white-space:nowrap}
+@media(max-width:560px){nav.bar .wrap{flex-wrap:nowrap}.navlinks{flex:1 1 0}nav.bar .sum b{font-size:20px}.navlinks .btn,.navlinks button{padding:0 10px}.navlinks .lbl{display:none}}
 nav.bar .sum b{font:800 24px "Barlow Condensed";color:var(--gold)}
 section{padding:26px 0}
 .lead{color:var(--mut);margin:0 0 16px;max-width:70ch}
@@ -248,6 +250,31 @@ body.tvmode #talk{top:auto;bottom:2.5vh;max-width:45vw;zoom:2}
 body.tvmode #turn{bottom:auto;top:12vh}
 @media(prefers-reduced-motion:reduce){#talk{animation:none}}
 
+/* Termine */
+.nextdate{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:600;font-size:14px;color:var(--gold);text-decoration:none}
+.nextdate:empty{display:none}
+#termine{background:var(--bg2);border-block:1px solid var(--line)}
+.dlist{display:grid;gap:22px}
+.dyear h3{font-size:28px;margin:0 0 8px;color:var(--mut)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.dcard{position:relative;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.dcard .day{grid-row:span 2;text-align:center;min-width:54px;background:var(--bg2);border-radius:12px;padding:4px 6px}
+.dcard .day small{display:block;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase}
+.dcard .day b{display:block;font:800 30px/1 "Barlow Condensed"}
+.dcard .day i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--mut)}
+.dcard .t{font:700 20px "Barlow Condensed"}
+.dcard .s{font-size:14px;color:var(--mut)}
+.dcard.past{opacity:.55}
+.dcard.played{opacity:.8}.dcard.played .s{color:var(--green)}
+.dcard.next{border-color:var(--gold);box-shadow:0 0 0 2px #ffcf4a55,0 12px 30px #0006;opacity:1}
+.dcard.next .day{background:var(--gold);color:#0d1224}.dcard.next .day small,.dcard.next .day i{color:#0d1224}
+.dcard.next .s{color:var(--gold);font-weight:700}
+.dcard.today{border-color:var(--red);box-shadow:0 0 0 2px #ff4d6d66}
+.dcard .del{position:absolute;top:6px;right:6px;min-height:32px;width:32px;padding:0;border-radius:50%}
+.dtools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:20px}
+.dtools label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.dtools input{width:auto}
+
 /* Großbild-Modus (Fernseher) */
 body.tvmode{overflow:hidden;height:100vh}
 body.tvmode>*:not(#tv):not(#fx):not(#intro):not(#talk):not(script){display:none!important}
@@ -359,6 +386,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
       <svg class="pins" viewBox="0 0 100 100" aria-hidden="true" id="pinsvg"></svg>
       <div>
         <h1>Kegelabend</h1>
+        <a href="#termine" class="nextdate" id="nextdate"></a>
         <div class="meta" style="margin-top:8px">
           <label>Datum<input type="date" id="date"></label>
           <label>Bahn / Ort<input type="text" id="place" placeholder="z. B. Bahn 2" style="width:10em"></label>
@@ -373,10 +401,11 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 </header>
 
 <nav class="bar"><div class="wrap">
-  <a class="btn" href="#erfassung">Spieler</a>
+  <div class="navlinks"><a class="btn" href="#erfassung">Spieler</a>
   <a class="btn" href="#games">Spiele</a>
   <a class="btn" href="#eval">Auswertung</a>
-  <button type="button" id="tvopen" title="Großbild-Ansicht für Fernseher oder Beamer in einem eigenen Fenster öffnen">📺 Großbild</button>
+  <a class="btn" href="#termine">Termine</a>
+  <button type="button" id="tvopen" title="Großbild-Ansicht für Fernseher oder Beamer in einem eigenen Fenster öffnen">📺<span class="lbl"> Großbild</span></button></div>
   <span class="sum">Kasse: <b id="navsum">0,00 €</b></span>
 </div></nav>
 
@@ -451,6 +480,19 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
       <div class="note" id="note" aria-live="polite"></div>
     </div>
   </div>
+</div></section>
+
+<section id="termine"><div class="wrap">
+  <h2>Kegeltermine</h2>
+  <p class="lead" id="dsum"></p>
+  <div id="dlist" class="dlist"></div>
+  <div class="dtools">
+    <label>Neuer Termin<input type="date" id="dnew"></label><button type="button" id="dadd">Hinzufügen</button>
+    <label>Uhrzeit (für den Kalender)<input type="time" id="dtime"></label>
+    <button type="button" class="pri" id="dics">📅 Termine in den Kalender</button>
+    <button type="button" id="dedit" aria-pressed="false">Bearbeiten</button>
+  </div>
+  <p class="note" id="dnote" style="color:var(--mut)"></p>
 </div></section>
 
 <section><div class="wrap cols">
@@ -646,12 +688,14 @@ const defCats=()=>[
   {id:'tz',name:'Tageszahl',price:0.20}
 ];
 const mkPlayers=prev=>Array.from({length:NP},(_,i)=>{const p=prev?.[i];return {name:p?.name||('Spieler '+(i+1)),img:p?.img||'',mel:p?.mel??defMel(i),own:!!p?.own,here:true,c:{}}});
+const DEF_DATES=['2026-12-11','2027-01-08','2027-02-05','2027-03-05','2027-04-02','2027-04-30','2027-05-28','2027-06-25','2027-07-23','2027-08-20','2027-09-17','2027-10-15','2027-11-12','2027-12-10'];
 const fresh=prev=>({
   v:2,date:today(),place:prev?.place||'',tz:null,autoTz:prev?.autoTz??true,
   players:mkPlayers(prev?.players),
   cats:prev?.cats||defCats(),
   base:prev?.base??0,absentfee:prev?.absentfee??3,fx:prev?.fx||{sound:true,anim:true,vol:0.6,intro:true,v2:true},lane:prev?.lane??20,laneMode:prev?.laneMode||'kasse',
-  archive:prev?.archive||[],hist:[],games:[],active:null
+  archive:prev?.archive||[],hist:[],games:[],active:null,
+  order:prev?.order,rotate:!!prev?.rotate,dates:prev?.dates||DEF_DATES.slice(),dtime:prev?.dtime||''
 });
 function migrate(x){
   if(!x||!x.players)return null;
@@ -660,6 +704,7 @@ function migrate(x){
   x.fx=x.fx||{sound:true,anim:true,vol:0.6};x.fx.intro=x.fx.intro??true;if(!x.fx.v2){x.players.forEach((p,i)=>{if(p.mel==null||p.mel<10)p.mel=defMel(i)});x.fx.v2=true}x.players.forEach((p,i)=>{p.mel=p.mel??i;p.own=!!p.own});
   x.lane=x.lane??20;x.laneMode=x.laneMode||'kasse';x.games=x.games||[];x.active=x.active??null;x.autoTz=x.autoTz??true;x.hist=x.hist||[];x.archive=x.archive||[];x.v=2;
   {const o=Array.isArray(x.order)?x.order.filter((v,k,a)=>Number.isInteger(v)&&v>=0&&v<NP&&a.indexOf(v)===k):[];for(let i=0;i<NP;i++)if(!o.includes(i))o.push(i);x.order=o;x.rotate=!!x.rotate}
+  x.dates=Array.isArray(x.dates)?x.dates.filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)):DEF_DATES.slice();x.dtime=x.dtime||'';
   return x;
 }
 let S;
@@ -821,7 +866,7 @@ function renderEval(){
   drawPins();
 }
 function renderAll(){
-  $('date').value=S.date||'';$('place').value=S.place||'';
+  $('date').value=S.date||'';$('place').value=S.place||'';renderDates();
   renderPlayers();renderRates();renderArchive();renderCards();renderGames();syncFxUI();
 }
 function renderGames(){renderGame();renderPlayed();renderEval();$('seatbarbox').innerHTML=seatBar()}
@@ -1997,6 +2042,48 @@ $('dlgno').addEventListener('click',()=>{$('dlg').close();okFn=null});
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',calc().map(r=>{
   const o={Spieler:r.name};S.cats.forEach((c,k)=>o[c.name]=r.here?r.lines[k].n:'fehlt');o.Pauschale=eur(r.fees);o.Summe=eur(r.total);return o})));
 
+/* ---------- Kegeltermine ---------- */
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const dObj=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dayDiff=s=>Math.round((dObj(s)-dObj(today()))/864e5);
+const relTxt=n=>n===0?'heute':n===1?'morgen':n<14?`in ${n} Tagen`:n<60?`in ${Math.round(n/7)} Wochen`:`in ${Math.round(n/30.4)} Monaten`;
+const sortedDates=()=>[...new Set(S.dates)].sort();
+const nextDate=()=>sortedDates().find(d=>dayDiff(d)>=0)||null;
+const fmtLong=s=>{const d=dObj(s);return `${WD[d.getDay()]} ${fmtDate(s)}`};
+let dEdit=false;
+function renderDates(){
+  const L=sortedDates(),nx=nextDate(),arch={};S.archive.forEach(a=>{if(a.date)arch[a.date]=a});
+  const byY={};L.forEach(d=>{(byY[d.slice(0,4)]=byY[d.slice(0,4)]||[]).push(d)});
+  $('dlist').innerHTML=Object.keys(byY).map(y=>`<div class="dyear"><h3>${y}</h3><div class="dgrid">${byY[y].map(d=>{
+    const n=dayDiff(d),o=dObj(d),a=arch[d]||(d===S.date&&S.games.length?{live:true}:null);
+    let cls='',st='';
+    if(n===0){cls='today next';st=S.games.length?'heute – läuft gerade 🎳':'heute! Gut Holz 🎳'}
+    else if(d===nx){cls='next';st='nächster Termin · '+relTxt(n)}
+    else if(n<0){cls=a?'played':'past';st=a&&!a.live?`✓ gespielt · Kasse ${eur(a.total)}`:'vorbei'}
+    else st=relTxt(n);
+    return `<div class="dcard ${cls}"><div class="day"><small>${WD[o.getDay()]}</small><b>${o.getDate()}</b><i>${MON[o.getMonth()]}</i></div><div class="t">${fmtLong(d)}${S.dtime?' · '+esc(S.dtime)+' Uhr':''}</div><div class="s">${esc(st)}</div>${dEdit?`<button type="button" class="del" data-ddel="${d}" aria-label="Termin ${fmtDate(d)} löschen">✕</button>`:''}</div>`}).join('')}</div></div>`).join('')||'<p class="mut">Noch keine Termine eingetragen.</p>';
+  const fut=L.filter(d=>dayDiff(d)>=0).length;
+  $('dsum').textContent=nx?`Nächster Kegelabend: ${fmtLong(nx)} (${relTxt(dayDiff(nx))}) · noch ${fut} ${fut===1?'Termin':'Termine'} geplant.`:'Keine kommenden Termine – unten neue eintragen.';
+  $('nextdate').textContent=nx?(dayDiff(nx)===0?'🎳 Heute ist Kegelabend!':`📅 Nächster Termin: ${fmtLong(nx)} · ${relTxt(dayDiff(nx))}`):'';
+  $('dtime').value=S.dtime||'';$('dedit').textContent=dEdit?'Fertig':'Bearbeiten';$('dedit').setAttribute('aria-pressed',String(dEdit));
+}
+$('dadd').addEventListener('click',()=>{const v=$('dnew').value;if(!v){$('dnote').textContent='Bitte erst ein Datum wählen.';return}
+  if(S.dates.includes(v)){$('dnote').textContent='Diesen Termin gibt es schon.';return}S.dates.push(v);persist();renderDates();$('dnote').textContent=`${fmtLong(v)} hinzugefügt.`;$('dnew').value=''});
+$('dedit').addEventListener('click',()=>{dEdit=!dEdit;renderDates()});
+$('dlist').addEventListener('click',e=>{const b=e.target.closest('[data-ddel]');if(!b)return;const d=b.dataset.ddel;ask(`Termin ${fmtLong(d)} löschen?`,()=>{S.dates=S.dates.filter(x=>x!==d);persist();renderDates()})});
+$('dtime').addEventListener('change',e=>{S.dtime=e.target.value;persist();renderDates()});
+$('dics').addEventListener('click',()=>{
+  const L=sortedDates().filter(d=>dayDiff(d)>=0);if(!L.length){$('dnote').textContent='Keine kommenden Termine.';return}
+  const p2=n=>String(n).padStart(2,'0'),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const ev=L.map(d=>{const c=d.replace(/-/g,'');let a,b;
+    if(S.dtime){const [h,m]=S.dtime.split(':').map(Number),e=h+3;a=`DTSTART:${c}T${p2(h)}${p2(m)}00`;b=e<24?`DTEND:${c}T${p2(e)}${p2(m)}00`:`DTEND:${c}T235900`}
+    else{const n=dObj(d);n.setDate(n.getDate()+1);a=`DTSTART;VALUE=DATE:${c}`;b=`DTEND;VALUE=DATE:${n.getFullYear()}${p2(n.getMonth()+1)}${p2(n.getDate())}`}
+    return ['BEGIN:VEVENT',`UID:kegelabend-${c}@kegelabend-app`,`DTSTAMP:${stamp}`,a,b,'SUMMARY:Kegelabend 🎳',S.place?`LOCATION:${S.place.replace(/[,;]/g,' ')}`:'','BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Morgen ist Kegelabend','END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')});
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kegelabend//DE','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='Kegeltermine.ics';document.body.appendChild(a);a.click();a.remove();
+  $('dnote').textContent=`${L.length} Termine als Kalenderdatei gespeichert – öffnen, um sie in den Kalender zu übernehmen (mit Erinnerung am Vortag).`;
+});
+
 /* ---------- Abend-Rückblick (Bild zum Teilen) ---------- */
 function evStats(){
   const P=S.players.map((p,i)=>({i,name:p.name||'Spieler '+(i+1),here:p.here,holz:0,n:0,gos:0,nine:0,kr:0,win:0,lose:0,kmh:0}));
@@ -2085,7 +2172,7 @@ async function drawRecap(photos){
     L.forEach(x=>{const R=play(x);y+=56;c.fillStyle='#ffcf4a';c.font=`700 30px ${BC}`;const gn=GD[x.gid].name;c.fillText(gn,62,y);const gw=c.measureText(gn).width;
       c.fillStyle='#eef1fb';c.font=`600 26px ${B}`;c.fillText(fitText(c,'🏆 '+names(x,R.win),W-120-gw-30),62+gw+24,y)});
   }
-  c.fillStyle='#5b6789';c.font=`500 22px ${B}`;c.textAlign='center';c.fillText('Gut Holz! · Kegelabend-App',W/2,H-40);c.textAlign='left';
+  c.fillStyle='#5b6789';c.font=`500 22px ${B}`;c.textAlign='center';{const nx=sortedDates().find(d=>d>(S.date||today()));c.fillText(nx?`Nächster Kegelabend: ${fmtLong(nx)} · Gut Holz!`:'Gut Holz! · Kegelabend-App',W/2,H-40)}c.textAlign='left';
   return cv;
 }
 let recapBlob=null;
