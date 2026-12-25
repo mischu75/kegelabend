@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0d1224">
 <meta name="claude:search" content="Erfassungsbogen für einen Kegelabend mit zehn Spielern samt Profilbildern. Zehn Spielblätter für beliebte Kegelspiele wie Hausnummer, 17 und 4, Tannenbaum oder Sargnageln erfassen jeden Wurf; Gossen, Tageszahl-Treffer und verlorene Spiele fließen automatisch in die Strafenauswertung und die Kasse. Optik einer Kegelbahn in Ahornholz mit roten Kegelstreifen, als Strafenrechner, Kegelliste oder Spielblock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
 --bg:#0d1224;--bg2:#111a33;--card:#172042;--card2:#1e2a52;--ink:#eef1fb;--mut:#9aa6c8;--line:#2b3866;
@@ -250,6 +250,70 @@ body.tvmode #talk{top:auto;bottom:2.5vh;max-width:45vw;zoom:2}
 body.tvmode #turn{bottom:auto;top:12vh}
 @media(prefers-reduced-motion:reduce){#talk{animation:none}}
 
+/* Teams */
+.gcards h3.grp{grid-column:1/-1;margin:14px 0 0;font-size:24px;color:var(--gold)}
+.gc.team{border-color:#3a4a8a;background:linear-gradient(180deg,#22305e,var(--card))}
+.seg{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+.seg button{border-radius:0;border:0;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#0d1224}
+.gh .vsw{margin:0 0 0 auto}.gh .vsw button{min-height:34px;font-size:14px;padding:0 10px}
+.teamnames{display:flex;gap:8px;flex-wrap:wrap}
+.teamnames label{display:flex;align-items:center;gap:6px}.teamnames label span{width:14px;height:14px;border-radius:50%;background:var(--tc)}.teamnames input{width:150px}
+.teamlist{display:grid;gap:6px;margin:10px 0;max-height:44vh;overflow:auto}
+.teamlist>div{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px 6px}
+.teamlist .av{width:36px;height:36px;font-size:15px}.teamlist>div>span:nth-child(2){font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbtns{display:flex;gap:4px}.tbtns button{min-height:36px;padding:0 10px;font-size:14px;border-color:var(--tc)}
+.tbtns button[aria-pressed=true]{background:var(--tc);color:#0d1224;font-weight:800}
+.teambar .tchip{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:999px;border:1px solid var(--tc);font-size:14px}.teambar .tchip b{color:var(--tc)}
+.tmh{display:flex;align-items:center;gap:10px;padding:10px 16px 6px;border-top:3px solid var(--tc);background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 22%,transparent),transparent 70%)}
+.tmh b{font:800 22px "Barlow Condensed";color:var(--tc)}.tmh em{font-style:normal;font-size:13px;color:var(--ink);background:var(--tc);border-radius:6px;padding:0 6px}
+.tmh .sc{margin-left:auto;text-align:end;font:800 26px/1.05 "Barlow Condensed"}.tmh .sc small{display:block;font:500 12px Barlow;color:var(--mut)}
+.tmh.lose{opacity:.7}.tmh.win .sc{color:var(--gold)}
+.gr.tm{box-shadow:inset 4px 0 0 var(--tc)}.gr.tm.cur{box-shadow:inset 6px 0 0 var(--tc);background:var(--hi)}
+.rope{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 16px;font-weight:800}
+.rope .rl{position:relative;height:8px;border-radius:4px;background:repeating-linear-gradient(45deg,#c9a46a 0 6px,#9c7a44 6px 12px)}
+.rope .rl::before{content:'';position:absolute;left:50%;top:-8px;bottom:-8px;border-left:2px dashed var(--mut)}
+.rope .rl i{position:absolute;top:-7px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--red);border:3px solid #fff;transition:left .5s}
+.tvteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1vh;margin-bottom:1vh}
+.tvmode .tmh{border-radius:1vh;padding:1vh 1.4vh}.tvmode .tmh b{font-size:3vh}.tvmode .tmh .sc{font-size:3.6vh}.tvmode .tmh .sc small{font-size:1.6vh}
+.tvmode .rope{font-size:2.2vh}
+/* Kreidetafel */
+.chalk{--ck:#f4f2e8;margin:12px 16px;border-radius:14px;padding:12px;background:linear-gradient(135deg,#94612f,#5e3a19 45%,#83552a);box-shadow:0 18px 40px #0008,inset 0 2px 0 #c08a52,inset 0 -3px 0 #3b220c}
+.ck-board{border-radius:6px;padding:14px 14px 16px;background:radial-gradient(ellipse at 25% 20%,rgba(255,255,255,.08),transparent 45%),radial-gradient(ellipse at 80% 75%,rgba(255,255,255,.06),transparent 40%),radial-gradient(ellipse at 60% 30%,rgba(255,255,255,.04),transparent 30%),linear-gradient(160deg,#2d3c34,#1f2a24 60%,#26342d);box-shadow:inset 0 0 50px #000b,inset 0 0 0 2px #0007;overflow-x:auto}
+.ck-ink{font-family:Caveat,"Segoe Print","Comic Sans MS",cursive;color:var(--ck);filter:url(#chalkf);text-shadow:0 0 2px rgba(255,255,255,.35);min-width:min-content}
+.ck-title{font-size:34px;font-weight:700;display:flex;justify-content:space-between;gap:20px;align-items:baseline;border-bottom:2px solid rgba(244,242,232,.6);margin-bottom:4px;line-height:1.1}
+.ck-title span{font-size:22px;opacity:.75}
+.chalk table{border-collapse:collapse;width:100%;font-size:28px;font-weight:600}
+.chalk th{text-align:left;font-weight:700;padding:1px 12px 1px 0;white-space:nowrap;font-size:1.12em;color:#fff}
+.chalk td{text-align:center;min-width:32px;padding:0 3px;border-left:1.5px solid rgba(244,242,232,.28);line-height:1.2}
+.chalk .ck-head td{font-size:17px;opacity:.55;border-left-color:transparent}
+.chalk tr:not(.ck-head)>*{border-top:1.5px solid rgba(244,242,232,.2)}
+.chalk .ck-sum{font-weight:700;padding-left:12px;border-left:2.5px solid rgba(244,242,232,.65);white-space:nowrap;color:#fff2a8;text-align:right}
+.chalk td.ck9 span{display:inline-block;border:2px solid var(--ck);border-radius:52% 46% 55% 45%;padding:0 6px;line-height:1.05}
+.chalk td.ckk span{display:inline-block;border:2px solid #ffd76a;border-radius:50%;padding:0 6px;line-height:1.05;color:#ffd76a;box-shadow:0 0 0 3px transparent,0 0 0 5px rgba(255,215,106,.7)}
+.chalk td.ckg span{display:inline-block;width:17px;height:17px;border:2.5px solid #cfd8ff;border-radius:48% 52% 45% 55%;font-size:0;vertical-align:middle}
+.tvmode .chalk td.ckg span{width:2.2vh;height:2.2vh}
+.chalk td.ckok span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;color:#c9f7c9}
+.chalk td.ckx span{position:relative;color:#ffb3c1}.chalk td.ckx span::after{content:'';position:absolute;left:-5px;right:-5px;top:52%;border-top:2.5px solid #ffb3c1;transform:rotate(-18deg)}
+.chalk td.ckclr span::after{content:'/';margin-left:2px;color:#9fe0b0;font-size:.8em}
+.chalk tr.ck-win th{color:#ffe38a}.chalk tr.ck-win th::before{content:'♛ '}
+.chalk tr.ck-lose th{text-decoration:line-through;text-decoration-color:#ffb3c1;text-decoration-thickness:2.5px}
+.chalk .ck-arrow{font-style:normal;color:#ffe38a;margin-right:4px}
+.chalk tr.ck-team th,.chalk tr.ck-team td{color:var(--tc);font-size:30px;padding-top:6px;border-top:2.5px solid rgba(244,242,232,.5)}
+.chalk tr.ck-team.ck-win th::before{content:'♛ '}
+.chalk td.new span{animation:ckw .8s ease-out both}@keyframes ckw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.ck-res{font-size:30px;font-weight:700;margin-top:6px;color:#ffe38a}
+.ck-zero{opacity:.5}
+.tally{display:inline-block;vertical-align:middle;stroke:var(--ck);stroke-width:2.6;stroke-linecap:round;fill:none}
+.chalk .ck-tal td{text-align:left;padding:2px 8px}.chalk .ck-tal .ck-head td{white-space:normal;font-size:16px;line-height:1}
+.ck-tray{height:12px;margin:8px 6% -4px;border-radius:0 0 6px 6px;background:linear-gradient(#6b4420,#462a10);position:relative}
+.ck-tray i{position:absolute;top:-6px;left:12%;width:36px;height:8px;border-radius:3px;background:#f4f2e8}.ck-tray i+i{left:21%;width:24px;background:#ffd76a}
+.ck-tray b{position:absolute;right:9%;top:-13px;width:64px;height:17px;border-radius:4px;background:repeating-linear-gradient(90deg,#c9a46a 0 3px,#b08a50 3px 6px)}
+.tvmode .chalk{margin:0;padding:1.2vh}.tvmode .ck-title{font-size:4.4vh}.tvmode .ck-title span{font-size:2.6vh}.tvmode .chalk table{font-size:var(--ckfs,3.6vh)}.tvmode .chalk td{min-width:4.4vh}
+.tvmode .chalk .ck-head td{font-size:2vh}.tvmode .ck-res{font-size:3.6vh}.tvmode .chalk tr.ck-team th,.tvmode .chalk tr.ck-team td{font-size:3.6vh}
+@media(prefers-reduced-motion:reduce){.chalk td.new span{animation:none}}
+@media(max-width:560px){.chalk{margin:10px 8px;padding:8px}.ck-board{padding:10px 8px}.chalk table{font-size:23px}.chalk td{min-width:24px}.ck-title{font-size:28px}}
+
 /* Termine */
 .nextdate{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:600;font-size:14px;color:var(--gold);text-decoration:none}
 .nextdate:empty{display:none}
@@ -380,6 +444,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="chalkf" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="1" seed="9" result="n2"/><feColorMatrix in="n2" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.1 1.4" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
 <header>
   <div class="wrap hrow">
     <div style="display:flex;gap:16px;align-items:center">
@@ -456,6 +521,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
   <div id="gpanel"></div>
   <div class="played" id="played"></div>
   <div id="seatbarbox"></div>
+  <div id="teambarbox"></div>
   <div class="gcards" id="gcards"></div>
 </div></section>
 
@@ -473,6 +539,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
       <div class="scroll"><table id="tbl"></table></div>
       <div class="acts">
         <button class="pri" id="recapopen" type="button">📸 Abend-Rückblick</button>
+        <button id="talopen" type="button">Strichliste (Kreidetafel)</button>
         <button id="copy" type="button">Ergebnis kopieren</button>
         <button id="save" type="button">Abend abschließen &amp; archivieren</button>
         <button id="reset" type="button">Neuer Abend</button>
@@ -541,12 +608,22 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 <div id="tv" aria-live="polite"></div>
 <div id="talk" role="status" aria-live="polite"></div>
 <div id="intro" hidden></div>
+<dialog id="taldlg" style="max-width:min(96vw,900px);width:100%;padding:12px"><div id="talbox"></div><div class="acts"><button type="button" class="pri" id="talclose">Schließen</button></div></dialog>
 <dialog id="recapdlg" style="max-width:min(96vw,520px);width:100%">
   <h3 style="font-size:26px;margin:0 0 8px">Abend-Rückblick</h3>
   <div id="recapprev" style="display:grid;place-items:center;min-height:200px;background:var(--bg2);border-radius:14px;overflow:hidden"><p class="mut">Wird erstellt …</p></div>
   <label class="chk" style="margin-top:10px"><input type="checkbox" id="recapphotos" checked> Fotos verwenden (sonst nur Figuren)</label>
   <p class="note" id="recapmsg" style="color:var(--mut)"></p>
   <div class="acts"><button type="button" id="recapclose">Schließen</button><button type="button" id="recapdl">Herunterladen</button><button type="button" class="pri" id="recapshare">Teilen</button></div>
+</dialog>
+<dialog id="teamdlg" style="max-width:min(94vw,560px);width:100%">
+  <h3 style="font-size:26px;margin:0 0 6px">Teams bilden</h3>
+  <p class="mut" style="margin:0" id="teammsg0">Jeden Spieler einem Team zuordnen. Die Teams gelten für alle Teamspiele des Abends.</p>
+  <div class="seg" id="teamn" role="group" aria-label="Anzahl Teams"><button type="button" data-tn="2">2 Teams</button><button type="button" data-tn="3">3 Teams</button></div>
+  <div class="teamnames" id="teamnames"></div>
+  <div class="teamlist" id="teamlist"></div>
+  <p class="note" id="teammsg" style="color:var(--mut)"></p>
+  <div class="acts" style="justify-content:space-between"><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="teamrand">🎲 Zufällig</button><button type="button" id="teamseat">Abwechselnd nach Sitzplatz</button></span><span style="display:flex;gap:8px"><button type="button" id="teamcancel">Abbrechen</button><button type="button" class="pri" id="teamok">Übernehmen</button></span></div>
 </dialog>
 <dialog id="seatdlg" style="max-width:min(94vw,560px);width:100%">
   <h3 style="font-size:26px;margin:0 0 6px">Sitzreihenfolge</h3>
@@ -604,13 +681,31 @@ const GAMES=[
  {id:'tanne',name:'Tannenbaum',type:'ladder',cfg:{rounds:20},lab:{rounds:'Runden'},rule:'Reihum ein Wurf. Nacheinander müssen genau 1, 2, 3 … bis 9 Holz fallen. Wer zuerst oben ist, gewinnt; sonst zählt nach {rounds} Runden die höchste Stufe.'},
  {id:'kranz',name:'Kranzkegeln',type:'kranz',cfg:{n:10},lab:{n:'Würfe'},rule:'{n} Würfe je Spieler. Gezählt werden Kränze – acht Kegel fallen, der König bleibt stehen (Taste „Kranz“). Bei Gleichstand entscheidet das Holz.'},
  {id:'sarg',name:'Sargnageln',type:'nail',cfg:{lives:3},lab:{lives:'Nägel'},rule:'Reihum ein Wurf. Wer in einer Runde am wenigsten wirft, bekommt einen Nagel. Wer zuerst {lives} Nägel hat, liegt im Sarg und verliert.'},
- {id:'schwein',name:'Schwein',type:'pig',cfg:{},rule:'Reihum ein Wurf. Wer weniger wirft als sein Vordermann, bekommt einen Buchstaben von S-C-H-W-E-I-N. Wer das Wort voll hat, verliert.'}
+ {id:'schwein',name:'Schwein',type:'pig',cfg:{},rule:'Reihum ein Wurf. Wer weniger wirft als sein Vordermann, bekommt einen Buchstaben von S-C-H-W-E-I-N. Wer das Wort voll hat, verliert.'},
+ /* weitere Einzelspiele */
+ {id:'neune',grp:'w',name:'Alle Neune',type:'count',cfg:{n:10},lab:{n:'Würfe'},pred:x=>!x.g&&x.v===9,need:()=>'Ziel: alle Neune',rule:'{n} Würfe je Spieler. Gezählt wird, wie oft alle neune fallen. Bei Gleichstand entscheidet das Holz.'},
+ {id:'berg',grp:'w',name:'Berg rauf, Berg runter',type:'seq',seq:[1,2,3,4,5,6,7,8,9,8,7,6,5,4,3,2,1],cfg:{rounds:30},lab:{rounds:'Runden'},rule:'Reihum ein Wurf. Erst müssen genau 1, 2, 3 … bis 9 Holz fallen, dann wieder abwärts 8, 7 … bis 1. Wer zuerst unten ankommt, gewinnt; sonst zählt nach {rounds} Runden der weiteste Weg.'},
+ {id:'uhr',grp:'w',name:'Rund um die Uhr',type:'collect',cfg:{rounds:20},lab:{rounds:'Runden'},rule:'Reihum ein Wurf. Jeder muss alle Zahlen von 1 bis 9 einmal treffen – die Reihenfolge ist egal. Wer zuerst alle hat, gewinnt; sonst zählen nach {rounds} Runden die meisten Zahlen.'},
+ {id:'fuchs',grp:'w',name:'Fuchsjagd',type:'fox',cfg:{vor:20,ziel:100},lab:{vor:'Vorsprung',ziel:'Fuchsbau'},rule:'Der Erste in der Reihenfolge ist der Fuchs und startet mit {vor} Holz Vorsprung. Reihum wird Holz gesammelt. Holt ein Jäger den Fuchs ein, ist der Fuchs gefangen und der Jäger gewinnt. Erreicht der Fuchs zuerst {ziel} Holz, ist er im Bau und gewinnt.'},
+ {id:'gu',grp:'w',name:'Gerade – Ungerade',type:'count',cfg:{n:6},lab:{n:'Würfe'},pred:(x,j)=>!x.g&&x.v>0&&x.v%2===(j%2===0?1:0),need:j=>j%2===0?'braucht ungerade (1 3 5 7 9)':'braucht gerade (2 4 6 8)',rule:'{n} Würfe je Spieler, abwechselnd ungerade und gerade: 1. Wurf ungerade, 2. Wurf gerade usw. Jeder Treffer zählt einen Punkt, bei Gleichstand entscheidet das Holz.'},
+ {id:'ht',grp:'w',name:'Hoch und Tief',type:'count',cfg:{n:6},lab:{n:'Würfe'},pred:(x,j)=>!x.g&&(j%2===0?x.v>=5:x.v>=1&&x.v<=4),need:j=>j%2===0?'braucht hoch (5–9)':'braucht tief (1–4)',rule:'{n} Würfe je Spieler, abwechselnd hoch (5 bis 9 Holz) und tief (1 bis 4 Holz). Jeder Treffer zählt, bei Gleichstand entscheidet das Holz.'},
+ {id:'golf',grp:'w',name:'Kegel-Golf',type:'golf',cfg:{holes:9},lab:{holes:'Löcher'},rule:'{holes} Löcher (höchstens 9). An Loch 1 braucht man mindestens 1 Holz, an Loch 2 mindestens 2 Holz usw. Jeder wirft, bis er das Loch geschafft hat – höchstens 5 Schläge, sonst gibt es 6. Die wenigsten Schläge gewinnen.'},
+ {id:'ko',grp:'w',name:'K.-o.-Kegeln',type:'ko',cfg:{},rule:'Reihum ein Wurf. Wer in einer Runde am wenigsten wirft, scheidet aus (bei Gleichstand alle Schlechtesten; werfen alle gleich, scheidet keiner aus). Wer als Letzter übrig bleibt, gewinnt.'},
+ {id:'raeum',grp:'w',name:'Räumen auf Zeit',type:'raeum',cfg:{bilder:2},lab:{bilder:'Bilder'},rule:'Jeder räumt {bilder} Bilder ab: Gefallene Kegel bleiben liegen, bis alle neun weg sind. Gezählt werden die Würfe – die wenigsten gewinnen (höchstens 8 Würfe pro Bild).'},
+ /* Teamspiele */
+ {id:'tvoll',grp:'t',team:true,name:'Mannschafts-Vollen',type:'tsum',cfg:{n:3},lab:{n:'Würfe'},rule:'Jeder wirft {n} Würfe in die Vollen, das Holz zählt für sein Team. Bei ungleich großen Teams wird der Schnitt hochgerechnet. Das Team mit dem meisten Holz gewinnt.'},
+ {id:'tabr',grp:'t',team:true,name:'Mannschafts-Abräumen',type:'tclear',cfg:{n:3},lab:{n:'Würfe'},rule:'Jeder wirft {n} Würfe ins Abräumen (gefallene Kegel bleiben liegen, bis alle neun weg sind), das Holz zählt fürs Team. Bei ungleich großen Teams wird der Schnitt hochgerechnet.'},
+ {id:'staffel',grp:'t',team:true,name:'Staffellauf',type:'race',cfg:{ziel:150},lab:{ziel:'Ziel'},rule:'Die Teams werfen abwechselnd, innerhalb des Teams geht es reihum. Das Holz wird pro Team addiert – wer zuerst {ziel} Holz hat, gewinnt.'},
+ {id:'tau',grp:'t',team:true,name:'Tauziehen',type:'tau',cfg:{lead:25,rounds:15},lab:{lead:'Vorsprung',rounds:'Runden'},rule:'Die Teams werfen abwechselnd. Wer nach einer Runde {lead} Holz Vorsprung vor allen anderen hat, zieht das Seil auf seine Seite und gewinnt. Sonst entscheidet nach {rounds} Runden das meiste Holz.'},
+ {id:'fuss',grp:'t',team:true,name:'Kegel-Fußball',type:'fuss',cfg:{n:10},lab:{n:'Würfe je Team'},rule:'Die Teams werfen abwechselnd, je {n} Würfe pro Team. Alle Neune ist ein Tor, eine Gosse ein Eigentor (Tor für den Gegner). Die meisten Tore gewinnen, bei Gleichstand das Holz.'},
+ {id:'ttanne',grp:'t',team:true,name:'Team-Tannenbaum',type:'tladder',cfg:{rounds:20},lab:{rounds:'Runden'},rule:'Die Teams werfen abwechselnd und klettern gemeinsam: Es müssen genau 1, 2, 3 … bis 9 Holz fallen. Wer zuerst oben ist, gewinnt; sonst zählt nach {rounds} Runden die höchste Stufe.'}
 ];
 const GD=Object.fromEntries(GAMES.map(g=>[g.id,g]));
-const ruleTxt=(d,cfg)=>d.rule.replace(/\{(\w+)\}/g,(_,k)=>cfg[k])+' Verloren hat immer mindestens die schlechtere Hälfte der Spieler.';
+const ruleTxt=(d,cfg)=>d.rule.replace(/\{(\w+)\}/g,(_,k)=>cfg[k])+(d.team?' Es verliert das schlechtere Team – bei drei Teams meist alle außer dem Siegerteam, damit immer mindestens die Hälfte verliert.':' Verloren hat immer mindestens die schlechtere Hälfte der Spieler.');
 const SLOTN=['Hunderter','Zehner','Einer'];
 
 function play(g){
+  if(XT[GD[g.gid].type])return playX(g,GD[g.gid]);
   const d=GD[g.gid],k=g.ps.length,c=g.cfg,T=g.t;
   const th=g.ps.map(()=>[]);
   T.forEach(x=>th[x.p].push(x));
@@ -683,6 +778,114 @@ function play(g){
   return R;
 }
 
+/* ---------- Engine der neuen Spiele und Teamspiele ---------- */
+const XT={count:1,seq:1,collect:1,fox:1,golf:1,ko:1,raeum:1,tsum:1,tclear:1,race:1,tau:1,fuss:1,tladder:1};
+const TEAMC=[{n:'Rot',c:'#ff4d6d'},{n:'Blau',c:'#4da3ff'},{n:'Gelb',c:'#ffcf4a'}];
+const teamName=t=>(S.teamNames&&S.teamNames[t])||'Team '+TEAMC[t].n;
+const fmtN=n=>Number.isInteger(n)?String(n):n.toLocaleString('de-DE',{maximumFractionDigits:1});
+const bestOf=sc=>{const mx=Math.max(...sc);return sc.map((x,i)=>x===mx?i:-1).filter(i=>i>=0)};
+function halfLose(R,sc,k){
+  const need=Math.ceil(k/2),srt=sc.slice().sort((a,b)=>a-b),lim=srt[need-1];
+  R.lose=sc.map((x,i)=>x<=lim&&!R.win.includes(i)?i:-1).filter(i=>i>=0);
+  if(R.win.length===k)R.lose=[];
+}
+function teamResult(R,tsc,tm,k){
+  const mx=Math.max(...tsc),wt=tsc.map((x,t)=>x===mx?t:-1).filter(t=>t>=0);
+  R.wt=wt;R.lt=[];
+  if(wt.length===tm.length){R.win=tm.flat();R.lose=[];return}
+  R.win=wt.flatMap(t=>tm[t]);
+  const order=tsc.map((x,t)=>t).filter(t=>!wt.includes(t)).sort((a,b)=>tsc[a]-tsc[b]),need=Math.ceil(k/2);let n=0;
+  for(let j=0;j<order.length;j++){const t=order[j];R.lt.push(t);n+=tm[t].length;if(n>=need&&!(order[j+1]!=null&&tsc[order[j+1]]===tsc[t]))break}
+  R.lose=R.lt.flatMap(t=>tm[t]);
+}
+function playX(g,d){
+  const k=g.ps.length,c=g.cfg,T=g.t.filter(x=>!x.stop),ty=d.type;
+  const R={cur:-1,done:false,rows:[],win:[],lose:[],max:9,slot:null,stop:false,kranz:false,hint:''};
+  const th=g.ps.map(()=>[]);T.forEach(x=>th[x.p].push(x));
+  const chip=(x,cls='')=>({t:x.g?'G':x.k?'K':String(x.v),cls:(x.g?'g ':x.k?'k ':'')+cls,x});
+  const hv=x=>x.g?0:x.v;
+  const tm=g.tm||null,NT=tm?tm.length:0,teamOf=[];if(tm)tm.forEach((a,t)=>a.forEach(i=>teamOf[i]=t));
+  const chips=g.ps.map(()=>[]),txt=[],sub=[];let sc=null;
+  if(['count','tsum','tclear','raeum'].includes(ty)){
+    const fin=[],val=[];
+    for(let i=0;i<k;i++){const ts=th[i];let s=0,f=false;
+      if(ty==='count'){let h=0;chips[i]=ts.map((x,j)=>{const ok=d.pred(x,j);if(ok)h++;s+=hv(x);return chip(x,ok?'ok':'')});val[i]=h*1000+s;txt[i]=h+'×';sub[i]=s+' Holz';f=ts.length>=c.n}
+      if(ty==='tsum'){chips[i]=ts.map(x=>{s+=hv(x);return chip(x)});val[i]=s;txt[i]=s;sub[i]='Holz';f=ts.length>=c.n}
+      if(ty==='tclear'){let rem=9;chips[i]=ts.map(x=>{s+=hv(x);rem-=hv(x);const cl=rem<=0;if(cl)rem=9;return chip(x,cl?'clr':'')});val[i]=s;txt[i]=s;sub[i]='Holz';f=ts.length>=c.n}
+      if(ty==='raeum'){let rem=9,b=0;const cap=c.bilder*8;chips[i]=ts.map(x=>{rem-=hv(x);const cl=rem<=0;if(cl){rem=9;b++}return chip(x,cl?'clr':'')});f=b>=c.bilder||ts.length>=cap;val[i]=-ts.length;txt[i]=ts.length;sub[i]=f?(b>=c.bilder?'Würfe':'Limit erreicht'):`Bild ${b+1} von ${c.bilder}`}
+      fin[i]=f;
+    }
+    R.cur=fin.indexOf(false);
+    if(R.cur<0)R.done=true;
+    else{const ts=th[R.cur];
+      if(ty==='tclear'||ty==='raeum'){let rem=9;ts.forEach(x=>{rem-=hv(x);if(rem<=0)rem=9});R.max=rem;R.hint=rem<9?`noch ${rem} Kegel stehen`:'volles Bild'}
+      if(ty==='count')R.hint=d.need(ts.length)}
+    if(tm){const mxL=Math.max(...tm.map(a=>a.length)),tv=tm.map(a=>Math.round(a.reduce((x,i)=>x+val[i],0)/a.length*mxL*10)/10);
+      R.teams=tm.map((a,t)=>({txt:fmtN(tv[t]),sub:a.length<mxL?`hochgerechnet (${a.length} → ${mxL})`:'Holz'}));
+      if(R.done)teamResult(R,tv,tm,k)}
+    else if(R.done)sc=val;
+  }
+  else if(['seq','collect','fox'].includes(ty)){
+    const seq=d.seq,st=g.ps.map(()=>ty==='collect'?new Set():0),tot=g.ps.map((_,i)=>ty==='fox'&&i===0?c.vor:0);let n=0;
+    for(const x of T){if(R.done)break;const i=x.p;let cls='';
+      if(ty==='seq'){if(!x.g&&x.v===seq[st[i]]){st[i]++;cls='ok'}if(st[i]>=seq.length){R.done=true;R.win=[i]}}
+      if(ty==='collect'){if(!x.g&&x.v>=1&&!st[i].has(x.v)){st[i].add(x.v);cls='ok'}if(st[i].size>=9){R.done=true;R.win=[i]}}
+      if(ty==='fox'){tot[i]+=hv(x);if(i>0&&tot[i]>=tot[0]){R.done=true;R.win=[i];R.caught=true;cls='ok'}else if(i===0&&tot[0]>=c.ziel){R.done=true;R.win=[0];cls='ok'}}
+      chips[i].push(chip(x,cls));n++}
+    if(!R.done&&c.rounds&&n>=c.rounds*k){R.done=true;R.win=bestOf(st.map(v=>ty==='collect'?v.size:v))}
+    if(!R.done)R.cur=n%k;
+    for(let i=0;i<k;i++){
+      if(ty==='seq'){txt[i]=st[i];sub[i]=st[i]<seq.length?(st[i]<9?'bergauf · nächste ':'bergab · nächste ')+seq[st[i]]:'unten!'}
+      if(ty==='collect'){const m=[1,2,3,4,5,6,7,8,9].filter(v=>!st[i].has(v));txt[i]=st[i].size+'/9';sub[i]=m.length?'fehlt: '+m.join(' '):'komplett'}
+      if(ty==='fox'){txt[i]=tot[i];sub[i]=i===0?'🦊 Fuchs':tot[i]>=tot[0]?'hat den Fuchs!':'Jäger · '+(tot[0]-tot[i])+' zurück'}}
+    if(R.cur>=0){const i=R.cur;
+      if(ty==='seq')R.hint=`braucht genau ${seq[st[i]]}`;
+      if(ty==='collect')R.hint=sub[i];
+      if(ty==='fox')R.hint=i===0?`Fuchs · noch ${c.ziel-tot[0]} bis zum Bau`:`braucht ${tot[0]-tot[i]} zum Fangen`}
+    if(R.done)sc=ty==='fox'?tot.map((v,i)=>i===0?(R.caught?-1e9:1e9):v):st.map(v=>ty==='collect'?v.size:v);
+  }
+  else if(ty==='ko'){
+    const alive=g.ps.map(()=>true),out=g.ps.map(()=>0),ordF=()=>g.ps.map((_,i)=>i).filter(i=>alive[i]);let round=[],rn=1,ord=ordF();
+    for(const x of T){if(R.done)break;const i=x.p;round.push([i,hv(x)]);chips[i].push(chip(x));
+      if(round.length===ord.length){const mn=Math.min(...round.map(r=>r[1])),lo=round.filter(r=>r[1]===mn).map(r=>r[0]);
+        if(lo.length<ord.length)lo.forEach(j=>{alive[j]=false;out[j]=rn;chips[j][chips[j].length-1].cls+=' x'});
+        round=[];rn++;ord=ordF();if(ord.length===1){R.done=true;R.win=ord.slice()}}}
+    if(!R.done){R.cur=ord[round.length];R.hint=`Runde ${rn} · noch ${ord.length} im Spiel`}
+    for(let i=0;i<k;i++){txt[i]=alive[i]?(R.done?'Sieger':'dabei'):'raus';sub[i]=alive[i]?'':'in Runde '+out[i]}
+    if(R.done)sc=out.map((v,i)=>alive[i]?999:v);
+  }
+  else if(ty==='golf'){
+    const H=Math.min(9,c.holes||9),MX=5,str=g.ps.map(()=>[]);let h=0,i=0,s=0;
+    for(const x of T){if(R.done)break;s++;const ok=!x.g&&x.v>=h+1;chips[x.p].push(chip(x,ok?'ok':''));
+      if(ok||s>=MX){str[i].push(ok?s:MX+1);if(!ok)chips[x.p][chips[x.p].length-1].cls+=' x';s=0;i++;if(i>=k){i=0;h++;if(h>=H)R.done=true}}}
+    const tot=str.map(a=>a.reduce((x,y)=>x+y,0));
+    if(!R.done){R.cur=i;R.hint=`Loch ${h+1}: mindestens ${h+1} Holz · ${s+1}. Schlag`}
+    for(let j=0;j<k;j++){txt[j]=tot[j];sub[j]=`Schläge · ${str[j].length} von ${H} Löchern`}
+    if(R.done)sc=tot.map(v=>-v);
+  }
+  else{ /* race, tau, fuss, tladder: Teams werfen abwechselnd */
+    const tt=tm.map(()=>0),tg=tm.map(()=>0),pt=g.ps.map(()=>0);let n=0;
+    for(const x of T){if(R.done)break;const i=x.p,t=teamOf[i];let cls='';pt[i]+=hv(x);tt[t]+=hv(x);
+      if(ty==='race'&&tt[t]>=c.ziel)R.done=true;
+      if(ty==='tau'&&(n+1)%NT===0){const so=tt.slice().sort((a,b)=>b-a);if(so[0]-so[1]>=c.lead)R.done=true}
+      if(ty==='fuss'){if(x.g){tm.forEach((_,u)=>{if(u!==t)tg[u]++});cls='x'}else if(x.v===9){tg[t]++;cls='ok'}}
+      if(ty==='tladder'){if(!x.g&&x.v===tg[t]+1){tg[t]++;cls='ok'}if(tg[t]>=9)R.done=true}
+      chips[i].push(chip(x,cls));n++}
+    const cap=({fuss:c.n,tau:c.rounds,tladder:c.rounds}[ty]||Infinity)*NT;
+    if(!R.done&&n>=cap)R.done=true;
+    if(!R.done){const t=n%NT;R.cur=tm[t][Math.floor(n/NT)%tm[t].length];
+      R.hint=ty==='race'?`${teamName(t)}: noch ${c.ziel-tt[t]} bis zum Ziel`:ty==='tladder'?`${teamName(t)} braucht genau ${tg[t]+1}`:ty==='fuss'?`${teamName(t)} · Wurf ${Math.floor(n/NT)+1} von ${c.n} · 9 = Tor`:`${teamName(t)} zieht · Runde ${Math.floor(n/NT)+1}`}
+    const lead=t=>tt[t]-Math.max(...tt.filter((_,u)=>u!==t));
+    R.teams=tm.map((_,t)=>ty==='fuss'?{txt:tg[t]+(tg[t]===1?' Tor':' Tore'),sub:tt[t]+' Holz'}:ty==='tladder'?{txt:'Stufe '+tg[t],sub:tg[t]<9?'nächste: '+(tg[t]+1):'oben'}:ty==='tau'?{txt:tt[t],sub:lead(t)>0?`+${lead(t)} Vorsprung`:'Holz'}:{txt:tt[t],sub:`von ${c.ziel} Holz`});
+    if(ty==='tau')R.rope=tm.length===2?Math.max(-1,Math.min(1,(tt[0]-tt[1])/c.lead)):null;
+    for(let i=0;i<k;i++){txt[i]=pt[i];sub[i]='Holz'}
+    if(R.done)teamResult(R,ty==='fuss'||ty==='tladder'?tg.map((v,t)=>v*10000+tt[t]):tt,tm,k);
+  }
+  for(let i=0;i<k;i++)R.rows.push({chips:chips[i],txt:txt[i],sub:sub[i]});
+  if(R.done&&sc){if(!R.win.length)R.win=bestOf(sc);if(k>1)halfLose(R,sc,k)}
+  return R;
+}
+
 /* ---------- Zustand ---------- */
 const defCats=()=>[
   {id:'gosse',name:'Gosse',price:0.10},
@@ -697,7 +900,7 @@ const fresh=prev=>({
   cats:prev?.cats||defCats(),
   base:prev?.base??0,absentfee:prev?.absentfee??3,fx:prev?.fx||{sound:true,anim:true,vol:0.6,intro:true,v2:true},lane:prev?.lane??20,laneMode:prev?.laneMode||'kasse',
   archive:prev?.archive||[],hist:[],games:[],active:null,
-  order:prev?.order,rotate:!!prev?.rotate,dates:prev?.dates||DEF_DATES.slice(),dtime:prev?.dtime??'17:00',ddur:prev?.ddur??2,dafter:prev?.dafter??'gemeinsames Essen'
+  order:prev?.order,rotate:!!prev?.rotate,teams:prev?.teams||{n:2,a:{}},teamNames:prev?.teamNames||[],dates:prev?.dates||DEF_DATES.slice(),dtime:prev?.dtime??'17:00',ddur:prev?.ddur??2,dafter:prev?.dafter??'gemeinsames Essen'
 });
 function migrate(x){
   if(!x||!x.players)return null;
@@ -706,6 +909,7 @@ function migrate(x){
   x.fx=x.fx||{sound:true,anim:true,vol:0.6};x.fx.intro=x.fx.intro??true;if(!x.fx.v2){x.players.forEach((p,i)=>{if(p.mel==null||p.mel<10)p.mel=defMel(i)});x.fx.v2=true}x.players.forEach((p,i)=>{p.mel=p.mel??i;p.own=!!p.own});
   x.lane=x.lane??20;x.laneMode=x.laneMode||'kasse';x.games=x.games||[];x.active=x.active??null;x.autoTz=x.autoTz??true;x.hist=x.hist||[];x.archive=x.archive||[];x.v=2;
   {const o=Array.isArray(x.order)?x.order.filter((v,k,a)=>Number.isInteger(v)&&v>=0&&v<NP&&a.indexOf(v)===k):[];for(let i=0;i<NP;i++)if(!o.includes(i))o.push(i);x.order=o;x.rotate=!!x.rotate}
+  x.teams=x.teams&&typeof x.teams==='object'?x.teams:{n:2,a:{}};x.teams.a=x.teams.a||{};x.teamNames=Array.isArray(x.teamNames)?x.teamNames:[];
   x.dates=Array.isArray(x.dates)?x.dates.filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)):DEF_DATES.slice();if(!x.dsetup){x.dtime=x.dtime||'17:00';x.ddur=x.ddur??2;x.dafter=x.dafter??'gemeinsames Essen';x.dsetup=1}
   return x;
 }
@@ -796,9 +1000,10 @@ function renderArchive(){
     <div><span>${esc(fmtDate(a.date))}${a.place?' · '+esc(a.place):''}${a.games?' · '+a.games+' Spiele':''}<br><span class="mut">Meiste Strafen: ${esc(a.top)}</span></span><b>${eur(a.total)}</b></div>`).join('')
     :'<p class="mut">Noch keine abgeschlossenen Abende.</p>';
 }
+const GRP={k:'Klassiker',w:'Weitere beliebte Spiele',t:'👥 Teamspiele (2 oder 3 Teams)'};
 function renderCards(){
-  $('gcards').innerHTML=GAMES.map((d,n)=>`
-  <div class="gc">
+  $('gcards').innerHTML=GAMES.map((d,n)=>`${n===0||GAMES[n-1].grp!==d.grp?`<h3 class="grp">${GRP[d.grp||'k']}</h3>`:''}
+  <div class="gc${d.team?' team':''}">
     <h3><i>${n+1}</i>${esc(d.name)}</h3>
     <p id="rule_${d.id}">${esc(ruleTxt(d,d.cfg))}</p>
     <div class="row">
@@ -818,19 +1023,23 @@ function renderGame(){
   const g=S.games.find(x=>x.id===S.active);
   if(!g){$('gpanel').innerHTML='';return}
   const d=GD[g.gid],R=play(g);
-  let rows=g.ps.map((pi,i)=>{const r=R.rows[i];
+  const rowOf=i=>{const pi=g.ps[i],r=R.rows[i];
     const st=R.done?(R.win.includes(i)?' win':R.lose.includes(i)?' lose':''):'';
     return `<div class="gr${i===R.cur?' cur':''}${st}">${av(pi)}
       <div><div class="nm">${esc(S.players[pi].name)}${(()=>{const m=Math.max(0,...g.t.filter(y=>y.p===i&&y.kmh).map(y=>y.kmh));return m?`<span class="kmh">${fmtKmh(m)} km/h</span>`:''})()}${R.done&&R.win.includes(i)?'<em>Gewinner</em>':''}${R.done&&R.lose.includes(i)?'<em>verloren</em>':''}</div>
       <div class="chips">${r.chips.map(c=>`<span title="${c.x.kmh?fmtKmh(c.x.kmh)+' km/h':''}" class="ch ${c.cls}${S.tz!=null&&!c.x.g&&c.x.v===S.tz?' tzh':''}">${esc(c.t)}</span>`).join('')}</div></div>
-      <div class="sc">${esc(r.txt)}<small>${esc(r.sub||'')}</small></div></div>`}).join('');
+      <div class="sc">${esc(r.txt)}<small>${esc(r.sub||'')}</small></div></div>`};
+  let rows=g.tm?g.tm.map((a,t)=>teamHead(R,t)+a.map(i=>rowOf(i).replace('class="gr',`style="--tc:${TEAMC[t].c}" class="gr tm`)).join('')).join(''):g.ps.map((_,i)=>rowOf(i)).join('');
+  if(R.rope!=null)rows=ropeHTML(R)+rows;
+  if(S.fx.board)rows=chalkBoard(g,R,false);
   let pad='';
   if(R.done){
-    pad=`<div class="gres">Spiel beendet. Gewinner: <b>${esc(names(g,R.win))}</b>${R.lose.length?` · Verloren: <b>${esc(names(g,R.lose))}</b> – je 1× „Verlorenes Spiel“ wurde automatisch eingetragen.`:' · Kein Verlierer (Gleichstand).'}</div>`;
+    pad=`<div class="gres">Spiel beendet. ${R.wt?`Siegerteam: <b>${esc(R.wt.map(teamName).join(' & '))}</b>${R.wt.length===g.tm.length?' (Gleichstand)':''} · `:''}Gewinner: <b>${esc(names(g,R.win))}</b>${R.lose.length?` · Verloren: <b>${esc(names(g,R.lose))}</b> – je 1× „Verlorenes Spiel“ wurde automatisch eingetragen.`:' · Kein Verlierer (Gleichstand).'}</div>`;
   }else{
     const pi=g.ps[R.cur];
     let hint='';
     if(R.slot)hint='Wohin zählt der Wurf?';
+    else if(R.hint)hint=R.hint;
     else if(d.type==='clear')hint=R.max<9?`noch ${R.max} Kegel stehen`:'volles Bild';
     else if(d.type==='ladder')hint=`braucht genau ${R.target}`;
     else if(d.type==='down')hint=`Rest ${R.rest}`;
@@ -842,8 +1051,40 @@ function renderGame(){
         <button type="button" class="w" data-back="1" ${g.t.length?'':'disabled'}>↶ Wurf löschen</button></div>`;
     pad=`<div class="pad"><div class="who">${av(pi)}<span>${esc(S.players[pi].name)} ist dran${hint?' · '+esc(hint):''}</span></div>${keys}</div>`;
   }
-  $('gpanel').innerHTML=`<div class="gh"><h3>${esc(d.name)}</h3>${R.done?`<button type="button" data-back="1">↶ Letzten Wurf löschen</button>`:''}<button type="button" data-close="1">Schließen</button></div>
+  $('gpanel').innerHTML=`<div class="gh"><h3>${esc(d.name)}</h3><span class="seg vsw" role="group" aria-label="Ansicht"><button type="button" data-view="0" aria-pressed="${!S.fx.board}">Liste</button><button type="button" data-view="1" aria-pressed="${!!S.fx.board}">Kreidetafel</button></span>${R.done?`<button type="button" data-back="1">↶ Letzten Wurf löschen</button>`:''}<button type="button" data-close="1">Schließen</button></div>
     <p class="grule">${esc(ruleTxt(d,g.cfg))}</p>${rows}${pad}`;
+}
+function teamHead(R,t){
+  const T=R.teams[t],st=R.done?(R.wt&&R.wt.includes(t)?' win':R.lt&&R.lt.includes(t)?' lose':''):'';
+  return `<div class="tmh${st}" style="--tc:${TEAMC[t].c}"><b>${esc(teamName(t))}</b>${st===' win'?'<em>Sieger</em>':st===' lose'?'<em>verloren</em>':''}<span class="sc">${esc(String(T.txt))}<small>${esc(T.sub||'')}</small></span></div>`;
+}
+function ropeHTML(R){const p=50-R.rope*40;return `<div class="rope" aria-label="Tauziehen"><span style="color:${TEAMC[0].c}">${esc(teamName(0))}</span><div class="rl"><i style="left:${p}%"></i></div><span style="color:${TEAMC[1].c}">${esc(teamName(1))}</span></div>`}
+/* ---------- Kreidetafel ---------- */
+function chalkTally(n){
+  if(!n)return '<span class="ck-zero">–</span>';
+  const g5=Math.floor(n/5),r=n%5,W=g5*36+r*8+6,j=k=>Math.sin(k*12.9898)*1.6;let s='',x=3,q=0;
+  const L=(x1,y1,x2,y2)=>`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
+  for(let a=0;a<g5;a++){for(let b=0;b<4;b++){const xx=x+b*7;s+=L(xx+j(q++),3+j(q++)/2,xx+j(q++),25+j(q++)/2)}s+=L(x-3,22+j(q++),x+25,6+j(q++));x+=36}
+  for(let b=0;b<r;b++){const xx=x+b*8;s+=L(xx+j(q++),3+j(q++)/2,xx+j(q++),25+j(q++)/2)}
+  return `<svg class="tally" viewBox="0 0 ${W} 28" width="${W}" height="28" aria-label="${n}">${s}</svg>`;
+}
+function chalkBoard(g,R,big){
+  const d=GD[g.gid],cols=Math.max(3,Math.min(big?14:12,Math.max(...R.rows.map(r=>r.chips.length)))),lastX=g.t.filter(x=>!x.stop).slice(-1)[0];
+  const row=i=>{const r=R.rows[i],ch=r.chips.slice(-cols),win=R.done&&R.win.includes(i),lose=R.done&&R.lose.includes(i),cur=!R.done&&i===R.cur;
+    const cells=Array.from({length:cols},(_,j)=>{const c=ch[j];if(!c)return '<td></td>';const x=c.x,cl=[];
+      if(x.g)cl.push('ckg');else if(x.k)cl.push('ckk');else if(x.v===9)cl.push('ck9');
+      if(/\bok\b/.test(c.cls))cl.push('ckok');if(/\bx\b/.test(c.cls))cl.push('ckx');if(/\bclr\b/.test(c.cls))cl.push('ckclr');if(x===lastX)cl.push('new');
+      return `<td class="${cl.join(' ')}"><span>${x.g?'G':esc(c.t)}</span></td>`}).join('');
+    return `<tr class="${win?'ck-win':lose?'ck-lose':''}${cur?' ck-cur':''}"><th>${cur?'<i class="ck-arrow">➜</i>':''}${esc(S.players[g.ps[i]].name)}</th>${cells}<td class="ck-sum">${esc(String(r.txt))}</td></tr>`};
+  const head=`<tr class="ck-head"><th></th>${Array.from({length:cols},(_,j)=>`<td>${Math.max(...R.rows.map(r=>r.chips.length))>cols?'':j+1}</td>`).join('')}<td class="ck-sum">Σ</td></tr>`;
+  const body=g.tm?g.tm.map((a,t)=>`<tr class="ck-team${R.done&&R.wt&&R.wt.includes(t)?' ck-win':''}" style="--tc:${TEAMC[t].c}"><th colspan="${cols+1}">${esc(teamName(t))}</th><td class="ck-sum">${esc(String(R.teams[t].txt))}</td></tr>`+a.map(row).join('')).join(''):g.ps.map((_,i)=>row(i)).join('');
+  const res=R.done?`<div class="ck-res">${R.win.length?'♛ '+esc(R.wt?R.wt.map(teamName).join(' & '):names(g,R.win)):''}${R.lose.length?` &nbsp; ✗ ${esc(names(g,R.lose))}`:''}</div>`:'';
+  const nr=g.ps.length+(g.tm?g.tm.length:0)+1;
+  return `<div class="chalk${big?' big':''}" style="--ckfs:${Math.min(3.6,36/nr).toFixed(2)}vh"><div class="ck-board"><div class="ck-ink"><div class="ck-title">${esc(d.name)}<span>${esc(fmtDate(S.date))}</span></div><table>${head}${body}</table>${res}</div></div><div class="ck-tray" aria-hidden="true"><i></i><i></i><b></b></div></div>`;
+}
+function chalkTallyBoard(){
+  const C=calc(),L=seat().filter(i=>S.players[i].here);
+  return `<div class="chalk big"><div class="ck-board"><div class="ck-ink"><div class="ck-title">Strichliste<span>${esc(fmtDate(S.date))}</span></div><table class="ck-tal"><tr class="ck-head"><th></th>${S.cats.map(c=>`<td>${esc(c.name)}</td>`).join('')}<td class="ck-sum">€</td></tr>${L.map(i=>{const r=C[i];return `<tr><th>${esc(r.name)}</th>${r.lines.map(l=>`<td>${chalkTally(l.n)}</td>`).join('')}<td class="ck-sum">${esc(eur(r.total))}</td></tr>`}).join('')}</table></div></div><div class="ck-tray" aria-hidden="true"><i></i><i></i><b></b></div></div>`;
 }
 function renderEval(){
   const A=autoCounts(),R=calc();
@@ -871,7 +1112,7 @@ function renderAll(){
   $('date').value=S.date||'';$('place').value=S.place||'';renderDates();
   renderPlayers();renderRates();renderArchive();renderCards();renderGames();syncFxUI();
 }
-function renderGames(){renderGame();renderPlayed();renderEval();$('seatbarbox').innerHTML=seatBar()}
+function renderGames(){renderGame();renderPlayed();renderEval();$('seatbarbox').innerHTML=seatBar();$('teambarbox').innerHTML=teamBar()}
 function changed(){persist();renderEval()}
 
 /* ---------- Ereignisse: Spieler ---------- */
@@ -931,6 +1172,7 @@ $('gcards').addEventListener('click',e=>{
   if(S.rotate&&ps.length>1){const k=S.games.length%ps.length;ps=ps.slice(k).concat(ps.slice(0,k))}
   if(ps.length<2){$('note').textContent='';ask('Für ein Spiel müssen mindestens zwei Spieler als anwesend markiert sein.',()=>{});return}
   const g={id:'g'+(uid++),gid:d.id,cfg:{...d.cfg},ps,t:[]};
+  if(d.team){const bt=buildTeams(seatHere());if(!bt){openTeams('Für „'+d.name+'“ bitte zuerst Teams bilden – jedes Team braucht mindestens einen Spieler.');return}g.ps=bt.ps;g.tm=bt.tm}
   S.games.push(g);S.active=g.id;persist();renderGames();fxAfter(g,-2,null);
   $('gpanel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 });
@@ -945,6 +1187,7 @@ $('gpanel').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const R=play(g),d=GD[g.gid];
   if(b.dataset.close){S.active=null;persist();renderGames();return}
+  if(b.dataset.view!=null){S.fx.board=b.dataset.view==='1';persist();renderGame();return}
   if(b.dataset.back){g.t.pop();persist();renderGames();return}
   if(R.done)return;
   if(b.dataset.slot!=null){
@@ -2044,6 +2287,8 @@ $('dlgno').addEventListener('click',()=>{$('dlg').close();okFn=null});
 addEventListener('claude:export',e=>e.detail.setRows('#tbl',calc().map(r=>{
   const o={Spieler:r.name};S.cats.forEach((c,k)=>o[c.name]=r.here?r.lines[k].n:'fehlt');o.Pauschale=eur(r.fees);o.Summe=eur(r.total);return o})));
 
+$('talopen').addEventListener('click',()=>{$('talbox').innerHTML=chalkTallyBoard();try{$('taldlg').showModal()}catch(e){}});
+$('talclose').addEventListener('click',()=>$('taldlg').close());
 /* ---------- Kegeltermine ---------- */
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const dObj=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -2197,6 +2442,42 @@ $('recapclose').addEventListener('click',()=>$('recapdlg').close());
 $('recapdl').addEventListener('click',()=>{if(!recapBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(recapBlob);a.download=recapName();document.body.appendChild(a);a.click();a.remove()});
 $('recapshare').addEventListener('click',async()=>{if(!recapBlob)return;try{await navigator.share({files:[new File([recapBlob],recapName(),{type:'image/png'})],title:'Kegelabend',text:'Unser Kegelabend '+fmtDate(S.date)})}catch(e){if(e.name!=='AbortError')$('recapmsg').textContent='Teilen hat nicht geklappt – bitte herunterladen.'}});
 
+/* ---------- Teams ---------- */
+function buildTeams(here){
+  const n=S.teams.n,G=Array.from({length:n},()=>[]);
+  here.forEach(pi=>{let t=S.teams.a[pi];if(t==null||t>=n){t=G.reduce((m,a,j)=>a.length<G[m].length?j:m,0);S.teams.a[pi]=t}G[t].push(pi)});
+  if(G.some(a=>!a.length))return null;
+  const ps=[],mx=Math.max(...G.map(a=>a.length));
+  for(let r=0;r<mx;r++)G.forEach(a=>{if(a[r]!=null)ps.push(a[r])});
+  return {ps,tm:G.map(a=>a.map(pi=>ps.indexOf(pi)))};
+}
+let teamTmp=null;
+function renderTeamDlg(){
+  const n=teamTmp.n,here=seatHere();
+  document.querySelectorAll('[data-tn]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tn===n)));
+  $('teamnames').innerHTML=Array.from({length:n},(_,t)=>`<label style="--tc:${TEAMC[t].c}"><span></span><input data-tname="${t}" value="${esc(teamTmp.names[t]||'')}" placeholder="Team ${TEAMC[t].n}" aria-label="Name Team ${TEAMC[t].n}"></label>`).join('');
+  $('teamlist').innerHTML=here.map(pi=>`<div>${av(pi)}<span>${esc(S.players[pi].name)}</span><span class="tbtns">${Array.from({length:n},(_,t)=>`<button type="button" data-tset="${pi}|${t}" style="--tc:${TEAMC[t].c}" aria-pressed="${teamTmp.a[pi]===t}">${esc(teamTmp.names[t]||TEAMC[t].n)}</button>`).join('')}</span></div>`).join('');
+  const cnt=Array.from({length:n},(_,t)=>here.filter(pi=>teamTmp.a[pi]===t).length),miss=here.filter(pi=>!(teamTmp.a[pi]>=0&&teamTmp.a[pi]<n)).length;
+  $('teammsg').textContent=cnt.map((c,t)=>`${teamTmp.names[t]||'Team '+TEAMC[t].n}: ${c}`).join(' · ')+(miss?` · ${miss} noch ohne Team`:'');
+  $('teamok').disabled=!!miss||cnt.some(c=>!c);
+}
+function openTeams(msg){teamTmp={n:S.teams.n,a:{...S.teams.a},names:S.teamNames.slice()};$('teammsg0').textContent=msg||'Jeden Spieler einem Team zuordnen. Die Teams gelten für alle Teamspiele des Abends.';$('teammsg0').style.color=msg?'var(--gold)':'';
+  const h=seatHere();if(h.every(pi=>teamTmp.a[pi]==null))h.forEach((pi,k)=>teamTmp.a[pi]=k%teamTmp.n);renderTeamDlg();try{$('teamdlg').showModal()}catch(e){}}
+const teamDeal=L=>{L.forEach((pi,k)=>teamTmp.a[pi]=k%teamTmp.n);renderTeamDlg()};
+$('teamn').addEventListener('click',e=>{const b=e.target.closest('[data-tn]');if(!b)return;teamTmp.n=+b.dataset.tn;const h=seatHere();if(h.some(pi=>!(teamTmp.a[pi]<teamTmp.n))||teamTmp.n===3)teamDeal(h);else renderTeamDlg()});
+$('teamlist').addEventListener('click',e=>{const b=e.target.closest('[data-tset]');if(!b)return;const [pi,t]=b.dataset.tset.split('|').map(Number);teamTmp.a[pi]=t;renderTeamDlg()});
+$('teamnames').addEventListener('input',e=>{const t=e.target.dataset.tname;if(t==null)return;teamTmp.names[+t]=e.target.value.trim();
+  document.querySelectorAll(`[data-tset$="|${t}"]`).forEach(b=>b.textContent=teamTmp.names[+t]||TEAMC[+t].n)});
+$('teamrand').addEventListener('click',()=>{const h=seatHere();for(let k=h.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[h[k],h[j]]=[h[j],h[k]]}teamDeal(h)});
+$('teamseat').addEventListener('click',()=>teamDeal(seatHere()));
+$('teamcancel').addEventListener('click',()=>$('teamdlg').close());
+$('teamok').addEventListener('click',()=>{S.teams={n:teamTmp.n,a:teamTmp.a};S.teamNames=teamTmp.names.slice(0,3);persist();renderGames();$('teamdlg').close()});
+function teamBar(){
+  const n=S.teams.n,h=seatHere(),G=Array.from({length:n},(_,t)=>h.filter(pi=>S.teams.a[pi]===t)),set=G.every(a=>a.length);
+  return `<div class="seatbar teambar">${set?G.map((a,t)=>`<span class="tchip" style="--tc:${TEAMC[t].c}"><b>${esc(teamName(t))}</b> ${a.map(pi=>esc(S.players[pi].name)).join(', ')}</span>`).join(''):'<span class="mut">Für Teamspiele noch keine Teams gebildet.</span>'}<button type="button" data-teamopen="1">${set?'Teams ändern':'Teams bilden'}</button></div>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-teamopen]'))openTeams()});
+
 /* ---------- Sitzreihenfolge ---------- */
 let seatTmp=[];
 function renderSeat(){
@@ -2275,15 +2556,16 @@ function renderTV(){
     const d=GD[g.gid],P=play(g);
     const heroPi=P.done?(P.win.length?g.ps[P.win[0]]:g.ps[0]):g.ps[P.cur];
     let hint='';
-    if(!P.done){if(d.type==='clear')hint=P.max<9?`noch ${P.max} Kegel stehen`:'volles Bild';else if(d.type==='ladder')hint=`braucht genau ${P.target}`;else if(d.type==='down')hint=`Rest ${P.rest}`;else if(P.slot)hint='Hunderter, Zehner oder Einer?'}
-    const rows=g.ps.map((pi,i)=>{const r=P.rows[i],st=P.done?(P.win.includes(i)?' win':P.lose.includes(i)?' lose':''):'';
+    if(!P.done&&P.hint)hint=P.hint;else if(!P.done){if(d.type==='clear')hint=P.max<9?`noch ${P.max} Kegel stehen`:'volles Bild';else if(d.type==='ladder')hint=`braucht genau ${P.target}`;else if(d.type==='down')hint=`Rest ${P.rest}`;else if(P.slot)hint='Hunderter, Zehner oder Einer?'}
+    const tvOrder=g.tm?g.tm.flat():g.ps.map((_,i)=>i);
+    const rows=tvOrder.map(i=>{const pi=g.ps[i],r=P.rows[i],st=P.done?(P.win.includes(i)?' win':P.lose.includes(i)?' lose':''):'';
       const chips=r.chips.slice(-10).map(c=>`<span class="ch ${c.cls}${S.tz!=null&&!c.x.g&&c.x.v===S.tz?' tzh':''}">${esc(c.t)}</span>`).join('');
-      return `<div class="tvr${!P.done&&i===P.cur?' cur':''}${st}">${av(pi)}<div style="min-width:0"><div class="nm">${esc(S.players[pi].name)}${st===' win'?'<em>Sieger</em>':st===' lose'?'<em>verloren</em>':''}</div><div class="chips">${chips}</div></div><div class="sc">${esc(r.txt)}<small>${esc(r.sub||'')}</small></div></div>`}).join('');
+      return `<div class="tvr${!P.done&&i===P.cur?' cur':''}${st}"${g.tm?` style="box-shadow:inset .6vh 0 0 ${TEAMC[g.tm.findIndex(a=>a.includes(i))].c}"`:''}>${av(pi)}<div style="min-width:0"><div class="nm">${esc(S.players[pi].name)}${st===' win'?'<em>Sieger</em>':st===' lose'?'<em>verloren</em>':''}</div><div class="chips">${chips}</div></div><div class="sc">${esc(r.txt)}<small>${esc(r.sub||'')}</small></div></div>`}).join('');
     const lx=g.t.filter(x=>!x.stop).slice(-1)[0];
     const last=lx?`Letzter Wurf: ${esc(S.players[g.ps[lx.p]].name)} · <b>${lx.g?'Gosse':lx.k?'Kranz':lx.v+' Holz'}</b>${lx.kmh?` · <b>${fmtKmh(lx.kmh)} km/h</b>`:''}`:'Noch kein Wurf';
     main=`<div class="tvpanel"><h2>${esc(d.name)}<small>${P.done?'beendet':S.active===g.id?'läuft':''}</small></h2>
       <div class="tvgame"><div class="tvhero">${tvFig(heroPi)}<div class="lab">${P.done?(P.win.length>1?'Sieger (geteilt)':'Sieger'):'ist dran'}</div><div class="who">${esc(P.done?names(g,P.win):S.players[heroPi].name)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}</div>
-      <div class="tvrows">${rows}</div></div><div class="tvlast">${last}</div></div>`;
+      <div class="tvrows">${S.fx.board?chalkBoard(g,P,true):(g.tm?`<div class="tvteams">${g.tm.map((_,t)=>teamHead(P,t)).join('')}</div>${P.rope!=null?ropeHTML(P):''}`:'')+rows}</div></div><div class="tvlast">${last}</div></div>`;
   }else{
     const here=seatHere().map(i=>({p:S.players[i],i}));
     main=`<div class="tvpanel"><h2>Heute dabei<small>${here.length} Kegler</small></h2><div class="tvidle"><div class="crowd">${here.map(o=>`<div>${tvFig(o.i)}<span>${esc(o.p.name)}</span></div>`).join('')}</div><p>Gleich geht’s los – gut Holz!</p></div></div>`;
@@ -2297,6 +2579,7 @@ function renderTV(){
     <div class="tvmain">${main}<aside class="tvside"><div class="tvpanel"><h2>Strafen<small>heute</small></h2><div class="tvrank">${rank}</div></div><div class="tvpanel"><h2>Spiele</h2><div class="tvgl">${gl}</div></div></aside></div>
     <div id="tvhint">Doppelklick: Vollbild</div>`;
   setTimeout(()=>{const h=$('tvhint');if(h)h.style.opacity=0},4000);
+  {const ck=document.querySelector('#tv .chalk');if(ck){ck.style.zoom=1;const box=ck.parentElement,av=box.clientHeight-4;if(ck.offsetHeight>av)ck.style.zoom=(av/ck.offsetHeight).toFixed(3)}}
 }
 function startTV(){
   document.body.classList.add('tvmode');document.title='Kegelabend – Großbild';
