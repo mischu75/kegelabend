@@ -314,6 +314,9 @@ body.tvmode #turn{bottom:auto;top:12vh}
 @media(prefers-reduced-motion:reduce){.chalk td.new span{animation:none}}
 @media(max-width:560px){.chalk{margin:10px 8px;padding:8px}.ck-board{padding:10px 8px}.chalk table{font-size:23px}.chalk td{min-width:24px}.ck-title{font-size:28px}}
 
+/* Sicherung */
+.bkopts{display:grid;gap:8px}.bkopts .chk input{flex:none}.bkopts .seg{justify-self:start}.bkopts .chk{align-items:flex-start}.bkopts .chk span{display:grid}.bkopts small{color:var(--mut);font-size:13px;font-weight:500}
+
 /* Termine */
 .nextdate{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:600;font-size:14px;color:var(--gold);text-decoration:none}
 .nextdate:empty{display:none}
@@ -597,7 +600,8 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
   <div class="box">
     <h3>Archiv</h3>
     <div class="arch" id="arch"></div>
-    <p class="mut">Eingaben, Fotos und Archiv werden nur in diesem Browser auf diesem Gerät gespeichert. Zur Sicherheit das Ergebnis am Ende kopieren und z. B. in die Vereinsgruppe stellen.</p>
+    <div class="acts"><button type="button" class="pri" id="bkopen">💾 Sicherung speichern</button><button type="button" id="bkload">📂 Sicherung laden</button><input type="file" id="bkfile" accept=".json,.kegel,application/json" hidden></div>
+    <p class="mut">Eingaben, Fotos und Archiv werden nur in diesem Browser auf diesem Gerät gespeichert. Mit „Sicherung speichern“ entsteht eine Datei mit Archiv, Spielern (Namen, Fotos, Figuren), Einstellungen und Terminen – auf einem anderen Gerät mit „Sicherung laden“ einlesen.</p>
   </div>
 </div></section>
 
@@ -608,6 +612,31 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 <div id="tv" aria-live="polite"></div>
 <div id="talk" role="status" aria-live="polite"></div>
 <div id="intro" hidden></div>
+<dialog id="bkdlg" style="max-width:min(94vw,520px);width:100%">
+  <h3 style="font-size:26px;margin:0 0 6px">Sicherung speichern</h3>
+  <p class="mut" style="margin:0 0 8px">Was soll in die Sicherungsdatei?</p>
+  <div class="bkopts">
+    <label class="chk"><input type="checkbox" id="bk_arch" checked> <span><b>Archiv</b><small id="bk_arch_i"></small></span></label>
+    <label class="chk"><input type="checkbox" id="bk_set" checked> <span><b>Spieler &amp; Einstellungen</b><small>Namen, Fotos, Figuren, Jingles, Strafenkatalog, Bahnmiete, Termine, Teams, Sitzreihenfolge, Effekte</small></span></label>
+    <label class="chk"><input type="checkbox" id="bk_snd" checked> <span><b>Eigene Sounds</b><small id="bk_snd_i"></small></span></label>
+    <label class="chk"><input type="checkbox" id="bk_eve"> <span><b>Aktueller Abend</b><small id="bk_eve_i"></small></span></label>
+  </div>
+  <p class="note" id="bkmsg" style="color:var(--mut)"></p>
+  <div class="acts"><button type="button" id="bkcancel">Schließen</button><button type="button" id="bkshare" hidden>Teilen</button><button type="button" class="pri" id="bkdl">Datei speichern</button></div>
+</dialog>
+<dialog id="bkidlg" style="max-width:min(94vw,520px);width:100%">
+  <h3 style="font-size:26px;margin:0 0 6px">Sicherung laden</h3>
+  <p class="mut" style="margin:0 0 8px" id="bki_info"></p>
+  <div class="bkopts">
+    <label class="chk" id="bki_arch_l"><input type="checkbox" id="bki_arch" checked> <span><b>Archiv übernehmen</b><small id="bki_arch_i"></small></span></label>
+    <div class="seg" id="bki_mode" role="group" aria-label="Archiv" style="margin:0 0 6px 30px"><button type="button" data-bkm="merge" aria-pressed="true">Zusammenführen</button><button type="button" data-bkm="replace" aria-pressed="false">Ersetzen</button></div>
+    <label class="chk" id="bki_set_l"><input type="checkbox" id="bki_set" checked> <span><b>Spieler &amp; Einstellungen übernehmen</b><small id="bki_set_i"></small></span></label>
+    <label class="chk" id="bki_snd_l"><input type="checkbox" id="bki_snd" checked> <span><b>Eigene Sounds übernehmen</b><small id="bki_snd_i"></small></span></label>
+    <label class="chk" id="bki_eve_l"><input type="checkbox" id="bki_eve"> <span><b>Aktuellen Abend übernehmen</b><small id="bki_eve_i"></small></span></label>
+  </div>
+  <p class="note" id="bkimsg" style="color:var(--gold)"></p>
+  <div class="acts"><button type="button" id="bkicancel">Abbrechen</button><button type="button" class="pri" id="bkigo">Übernehmen</button></div>
+</dialog>
 <dialog id="taldlg" style="max-width:min(96vw,900px);width:100%;padding:12px"><div id="talbox"></div><div class="acts"><button type="button" class="pri" id="talclose">Schließen</button></div></dialog>
 <dialog id="recapdlg" style="max-width:min(96vw,520px);width:100%">
   <h3 style="font-size:26px;margin:0 0 8px">Abend-Rückblick</h3>
@@ -892,7 +921,7 @@ const defCats=()=>[
   {id:'verl',name:'Verlorenes Spiel',price:0.50},
   {id:'tz',name:'Tageszahl',price:0.20}
 ];
-const mkPlayers=prev=>Array.from({length:NP},(_,i)=>{const p=prev?.[i];return {name:p?.name||('Spieler '+(i+1)),img:p?.img||'',mel:p?.mel??defMel(i),own:!!p?.own,here:true,c:{}}});
+const mkPlayers=prev=>Array.from({length:NP},(_,i)=>{const p=prev?.[i];return {name:p?.name||('Spieler '+(i+1)),img:p?.img||'',fig:p?.fig||undefined,mel:p?.mel??defMel(i),own:!!p?.own,here:true,c:{}}});
 const DEF_DATES=['2026-12-11','2027-01-08','2027-02-05','2027-03-05','2027-04-02','2027-04-30','2027-05-28','2027-06-25','2027-07-23','2027-08-20','2027-09-17','2027-10-15','2027-11-12','2027-12-10'];
 const fresh=prev=>({
   v:2,date:today(),place:prev?.place||'',tz:null,autoTz:prev?.autoTz??true,
@@ -2289,6 +2318,69 @@ addEventListener('claude:export',e=>e.detail.setRows('#tbl',calc().map(r=>{
 
 $('talopen').addEventListener('click',()=>{$('talbox').innerHTML=chalkTallyBoard();try{$('taldlg').showModal()}catch(e){}});
 $('talclose').addEventListener('click',()=>$('taldlg').close());
+/* ---------- Sicherung: Export / Import ---------- */
+const SET_KEYS=['cats','base','absentfee','lane','laneMode','fx','order','rotate','teams','teamNames','dates','dtime','ddur','dafter','place','autoTz'];
+const blobToURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
+const urlToBlob=async u=>{try{return await (await fetch(u)).blob()}catch(e){return null}};
+const ownList=()=>S.players.map((p,i)=>p.own?i:-1).filter(i=>i>=0);
+let bkBlob=null;
+function bkInfo(){
+  $('bk_arch_i').textContent=S.archive.length?`${S.archive.length} abgeschlossene Abende`:'noch leer';
+  const o=ownList();$('bk_snd_i').textContent=o.length?o.map(i=>S.players[i].name).join(', '):'keine eigenen Sounds';$('bk_snd').disabled=!o.length;$('bk_snd').checked=!!o.length;
+  $('bk_eve_i').textContent=`${fmtDate(S.date)}: ${S.games.length} Spiele – z. B. um auf einem anderen Gerät weiterzumachen`;
+  bkBlob=null;$('bkmsg').textContent='';$('bkshare').hidden=true;
+}
+async function bkMake(){
+  const parts={};
+  if($('bk_arch').checked)parts.archive=S.archive;
+  if($('bk_set').checked){const st={};SET_KEYS.forEach(k=>st[k]=S[k]);st.players=S.players.map(p=>({name:p.name,img:p.img||'',fig:p.fig||null,mel:p.mel,own:!!p.own}));parts.settings=st}
+  if($('bk_snd').checked&&!$('bk_snd').disabled){const sn={};for(const i of ownList()){const b=await IDB.get('p'+i);if(b){const u=await blobToURL(b);if(u)sn[i]=u}}parts.sounds=sn}
+  if($('bk_eve').checked)parts.evening={date:S.date,tz:S.tz,games:S.games,hist:S.hist,active:S.active,players:S.players.map(p=>({c:p.c,here:p.here}))};
+  if(!Object.keys(parts).length)return null;
+  const data={app:'kegelabend',kind:'sicherung',v:1,created:new Date().toISOString(),parts};
+  return new Blob([JSON.stringify(data)],{type:'application/json'});
+}
+const bkName=()=>`Kegelabend-Sicherung-${today()}.json`;
+$('bkopen').addEventListener('click',()=>{bkInfo();try{$('bkdlg').showModal()}catch(e){}
+  const f=new File(['x'],'t.json',{type:'application/json'});$('bkshare').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}))});
+$('bkcancel').addEventListener('click',()=>$('bkdlg').close());
+$('bkdl').addEventListener('click',async()=>{const b=await bkMake();if(!b){$('bkmsg').textContent='Bitte mindestens einen Teil auswählen.';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=bkName();document.body.appendChild(a);a.click();a.remove();
+  $('bkmsg').textContent=`Gespeichert als „${bkName()}“ (${(b.size/1024).toFixed(0)} KB). Datei z. B. per WhatsApp, Mail oder Cloud aufs andere Gerät bringen.`});
+$('bkshare').addEventListener('click',async()=>{const b=await bkMake();if(!b){$('bkmsg').textContent='Bitte mindestens einen Teil auswählen.';return}
+  try{await navigator.share({files:[new File([b],bkName(),{type:'application/json'})],title:'Kegelabend-Sicherung'})}catch(e){if(e.name!=='AbortError')$('bkmsg').textContent='Teilen hat nicht geklappt – bitte „Datei speichern“ nehmen.'}});
+let bkIn=null,bkMode='merge';
+$('bkload').addEventListener('click',()=>{$('bkfile').value='';$('bkfile').click()});
+$('bkfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+  let d=null;try{d=JSON.parse(await f.text())}catch(err){}
+  if(!d||d.app!=='kegelabend'||!d.parts){ask('Diese Datei ist keine Kegelabend-Sicherung.',()=>{});return}
+  bkIn=d;const P=d.parts;bkMode='merge';
+  $('bki_info').textContent=`Sicherung vom ${new Date(d.created).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})} · ${f.name}`;
+  const show=(k,ok,txt)=>{$(`bki_${k}_l`).hidden=!ok;$(`bki_${k}`).checked=ok&&k!=='eve';$(`bki_${k}_i`).textContent=txt||''};
+  show('arch',!!P.archive,P.archive?`${P.archive.length} Abende in der Datei · hier vorhanden: ${S.archive.length}`:'');$('bki_mode').hidden=!P.archive;
+  show('set',!!P.settings,P.settings?'Ersetzt Spieler und Einstellungen auf diesem Gerät: '+P.settings.players.filter(p=>p.name).map(p=>p.name).slice(0,10).join(', '):'');
+  show('snd',!!(P.sounds&&Object.keys(P.sounds).length),P.sounds?Object.keys(P.sounds).length+' eigene Sounds':'');
+  show('eve',!!P.evening,P.evening?`Abend vom ${fmtDate(P.evening.date)} mit ${P.evening.games.length} Spielen – ersetzt den Abend auf diesem Gerät`:'');
+  document.querySelectorAll('[data-bkm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bkm===bkMode)));
+  $('bkimsg').textContent='';try{$('bkidlg').showModal()}catch(err){}});
+$('bki_mode').addEventListener('click',e=>{const b=e.target.closest('[data-bkm]');if(!b)return;bkMode=b.dataset.bkm;document.querySelectorAll('[data-bkm]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.bkm===bkMode)))});
+$('bkicancel').addEventListener('click',()=>$('bkidlg').close());
+$('bkigo').addEventListener('click',async()=>{
+  const P=bkIn.parts,done=[];
+  if(P.archive&&$('bki_arch').checked){
+    if(bkMode==='replace'){S.archive=P.archive.slice();done.push(`Archiv ersetzt (${S.archive.length} Abende)`)}
+    else{const key=a=>[a.date,a.place||'',a.total].join('|'),have=new Set(S.archive.map(key));let n=0;P.archive.forEach(a=>{if(!have.has(key(a))){S.archive.push(a);have.add(key(a));n++}});
+      S.archive.sort((a,b)=>(a.date||'').localeCompare(b.date||''));done.push(`${n} Abende ins Archiv übernommen`)}}
+  if(P.settings&&$('bki_set').checked){const st=P.settings;SET_KEYS.forEach(k=>{if(st[k]!==undefined)S[k]=st[k]});
+    st.players.slice(0,NP).forEach((q,i)=>{const p=S.players[i];p.name=q.name||p.name;p.img=q.img||'';p.fig=q.fig||undefined;if(q.mel!=null)p.mel=q.mel;p.own=false});
+    done.push('Spieler & Einstellungen übernommen')}
+  if(P.sounds&&$('bki_snd').checked){let n=0;for(const [i,u] of Object.entries(P.sounds)){const b=await urlToBlob(u);if(b&&+i<NP){await IDB.set('p'+i,b);delete bufCache[i];S.players[+i].own=true;n++}}done.push(n+' Sounds übernommen')}
+  else if(P.settings&&$('bki_set').checked){for(let i=0;i<NP;i++)if(await IDB.get('p'+i))S.players[i].own=true}
+  if(P.evening&&$('bki_eve').checked){const ev=P.evening;S.date=ev.date;S.tz=ev.tz;S.games=ev.games||[];S.hist=ev.hist||[];S.active=ev.active||null;
+    (ev.players||[]).slice(0,NP).forEach((q,i)=>{S.players[i].c=q.c||{};S.players[i].here=q.here!==false});done.push('Abend übernommen')}
+  S=migrate(S);persist();renderAll();$('bkidlg').close();
+  ask(done.length?done.join(' · ')+'.':'Nichts ausgewählt – es wurde nichts geändert.',()=>{});
+});
 /* ---------- Kegeltermine ---------- */
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const dObj=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
