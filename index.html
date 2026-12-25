@@ -378,6 +378,8 @@ body.tvmode #tv{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;
 .tvr .sc small{display:block;font:600 1.7vh Barlow;color:var(--mut)}
 .tvr.cur{background:linear-gradient(90deg,#ff4d6d26,transparent 60%);box-shadow:inset .7vh 0 0 var(--red)}
 .tvr.win .sc{color:var(--gold)}.tvr.lose .sc{color:var(--red)}
+.tvrows.dense .tvr{padding:.35vh 2.4vh;gap:1.4vh;grid-template-columns:4.8vh minmax(0,1fr) auto}.tvrows.dense .av{width:4.8vh;height:4.8vh;font-size:2vh}
+.tvrows.dense .tvr>div{display:flex;align-items:center;gap:1.6vh}.tvrows.dense .nm{flex:0 0 17vh}.tvrows.dense .chips{margin:0;flex:1;min-width:0;justify-content:flex-end}.tvrows.dense .sc{font-size:3.8vh;display:flex;align-items:baseline;gap:.8vh}.tvrows.dense .sc small{font-size:1.5vh}
 .tvlast{padding:1.2vh 2.4vh;border-top:1px solid var(--line);font-size:2.4vh;color:var(--mut);font-weight:600}
 .tvlast b{color:var(--ink);font:800 3.4vh "Barlow Condensed"}
 .tvside{display:grid;grid-template-rows:minmax(0,1.6fr) minmax(0,1fr);gap:1.6vh;min-height:0}
@@ -2639,6 +2641,7 @@ function tvFig(pi,big){
   if(p.img)return `<img class="av" src="${esc(p.img)}" alt="">`;
   return `<svg class="fig" viewBox="0 -14 120 206" aria-hidden="true">${figInner(p.fig||figDefault(pi),{num:pi+1})}</svg>`;
 }
+let tvHintShown=false;
 function renderTV(){
   const R=calc(),total=R.reduce((a,r)=>a+r.total,0);
   const pinsHTML=$('pinsvg')?$('pinsvg').innerHTML:'';
@@ -2657,7 +2660,7 @@ function renderTV(){
     const last=lx?`Letzter Wurf: ${esc(S.players[g.ps[lx.p]].name)} · <b>${lx.g?'Gosse':lx.k?'Kranz':lx.v+' Holz'}</b>${lx.kmh?` · <b>${fmtKmh(lx.kmh)} km/h</b>`:''}`:'Noch kein Wurf';
     main=`<div class="tvpanel"><h2>${esc(d.name)}<small>${P.done?'beendet':S.active===g.id?'läuft':''}</small></h2>
       <div class="tvgame"><div class="tvhero">${tvFig(heroPi)}<div class="lab">${P.done?(P.win.length>1?'Sieger (geteilt)':'Sieger'):'ist dran'}</div><div class="who">${esc(P.done?names(g,P.win):S.players[heroPi].name)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}</div>
-      <div class="tvrows">${S.fx.board?chalkBoard(g,P,true):(g.tm?`<div class="tvteams">${g.tm.map((_,t)=>teamHead(P,t)).join('')}</div>${P.rope!=null?ropeHTML(P):''}`:'')+rows}</div></div><div class="tvlast">${last}</div></div>`;
+      <div class="tvrows${!S.fx.board&&g.ps.length+(g.tm?2:0)>7?' dense':''}">${S.fx.board?chalkBoard(g,P,true):(g.tm?`<div class="tvteams">${g.tm.map((_,t)=>teamHead(P,t)).join('')}</div>${P.rope!=null?ropeHTML(P):''}`:'')+rows}</div></div><div class="tvlast">${last}</div></div>`;
   }else{
     const here=seatHere().map(i=>({p:S.players[i],i}));
     main=`<div class="tvpanel"><h2>Heute dabei<small>${here.length} Kegler</small></h2><div class="tvidle"><div class="crowd">${here.map(o=>`<div>${tvFig(o.i)}<span>${esc(o.p.name)}</span></div>`).join('')}</div><p>Gleich geht’s los – gut Holz!</p></div></div>`;
@@ -2670,7 +2673,7 @@ function renderTV(){
     <div class="tvbox"><span>Tageszahl</span><b>${S.tz??'–'}</b></div><div class="tvbox"><span>Kasse</span><b>${eur(total)}</b></div></header>
     <div class="tvmain">${main}<aside class="tvside"><div class="tvpanel"><h2>Strafen<small>heute</small></h2><div class="tvrank">${rank}</div></div><div class="tvpanel"><h2>Spiele</h2><div class="tvgl">${gl}</div></div></aside></div>
     <div id="tvhint">Doppelklick: Vollbild</div>`;
-  setTimeout(()=>{const h=$('tvhint');if(h)h.style.opacity=0},4000);
+  if(tvHintShown){const h=$('tvhint');if(h)h.remove()}else{tvHintShown=true;setTimeout(()=>{const h=$('tvhint');if(h)h.style.opacity=0},4000)}
   {const ck=document.querySelector('#tv .chalk');if(ck){ck.style.zoom=1;const box=ck.parentElement,av=box.clientHeight-4;if(ck.offsetHeight>av)ck.style.zoom=(av/ck.offsetHeight).toFixed(3)}}
 }
 function startTV(){
