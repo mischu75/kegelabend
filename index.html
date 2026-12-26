@@ -368,6 +368,8 @@ body.tvmode #tv{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;
 .tvgame{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);flex:1;min-height:0}
 .tvhero{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:2vh;background:radial-gradient(circle at 50% 35%,#3d4f86,#0f1528 75%);border-right:1px solid var(--line);text-align:center}
 .tvhero .fig{height:36vh;width:auto;filter:drop-shadow(0 2vh 2vh #0008)}
+.tvfigs{display:flex;justify-content:center;align-items:flex-end;gap:1vh;max-width:100%}.tvfigs.n2 .fig{height:28vh}.tvfigs.n3 .fig,.tvfigs.n4 .fig{height:21vh}.tvfigs.n2 img.av{width:16vh;height:16vh}.tvfigs.n3 img.av,.tvfigs.n4 img.av{width:12vh;height:12vh}
+.fxc .wfigs{display:flex;justify-content:center;gap:10px;margin:4px 0}.fxc .wfigs .av{width:64px;height:64px;font-size:24px;border-width:3px}
 .tvhero img.av{width:24vh;height:24vh;border-width:.6vh}
 .tvhero .who{font:800 6vh/1 "Barlow Condensed",sans-serif}
 .tvhero .lab{font-weight:700;color:var(--gold);font-size:2.6vh;text-transform:uppercase;letter-spacing:.12em}
@@ -584,7 +586,9 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
     <button id="addcat" type="button">+ Strafe hinzufügen</button>
     <h3 style="margin-top:18px">Pauschalen &amp; Automatik</h3>
     <label class="fix">Grundbeitrag je anwesendem Spieler (€)<input class="eur" id="base" inputmode="decimal"></label>
-    <label class="fix">Fehlgeld bei Abwesenheit (€)<input class="eur" id="absentfee" inputmode="decimal"></label>
+    <label class="fix">Wer fehlt, zahlt
+      <select id="absentmode" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 8px;font-size:16px"><option value="avg">Grundbeitrag + Durchschnitt der Strafen</option><option value="fix">festen Betrag</option></select></label>
+    <label class="fix" id="absentfeerow">Fehlgeld bei Abwesenheit (€)<input class="eur" id="absentfee" inputmode="decimal"></label>
     <label class="fix">Bahnmiete pro Abend (€)<input class="eur" id="lane" inputmode="decimal"></label>
     <label class="fix">Bahnmiete bezahlen
       <select id="lanemode" style="min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:0 8px;font-size:16px"><option value="kasse">aus der Kasse</option><option value="split">auf Anwesende umlegen</option></select></label>
@@ -610,7 +614,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
   <div class="box">
     <h3>Archiv</h3>
     <div class="arch" id="arch"></div>
-    <div class="acts"><button type="button" class="pri" id="bkopen">💾 Sicherung speichern</button><button type="button" id="bkload">📂 Sicherung laden</button><input type="file" id="bkfile" accept=".json,.kegel,application/json" hidden></div>
+    <div class="acts"><button type="button" class="pri" id="bkopen">💾 Sicherung speichern</button><button type="button" id="bkload">📂 Sicherung laden</button><input type="file" id="bkfile" hidden></div>
     <p class="mut">Eingaben, Fotos und Archiv werden nur in diesem Browser auf diesem Gerät gespeichert. Mit „Sicherung speichern“ entsteht eine Datei mit Archiv, Spielern (Namen, Fotos, Figuren), Einstellungen und Terminen – auf einem anderen Gerät mit „Sicherung laden“ einlesen.</p>
   </div>
 </div></section>
@@ -937,7 +941,7 @@ const fresh=prev=>({
   v:2,date:today(),place:prev?.place||'',tz:null,autoTz:prev?.autoTz??true,
   players:mkPlayers(prev?.players),
   cats:prev?.cats||defCats(),
-  base:prev?.base??0,absentfee:prev?.absentfee??3,fx:prev?.fx||{sound:true,anim:true,vol:0.6,intro:true,v2:true},lane:prev?.lane??20,laneMode:prev?.laneMode||'kasse',
+  base:prev?.base??0,absentfee:prev?.absentfee??3,absentMode:prev?.absentMode,fx:prev?.fx||{sound:true,anim:true,vol:0.6,intro:true,v2:true},lane:prev?.lane??20,laneMode:prev?.laneMode||'kasse',
   archive:prev?.archive||[],hist:[],games:[],active:null,
   order:prev?.order,rotate:!!prev?.rotate,teams:prev?.teams||{n:2,a:{}},teamNames:prev?.teamNames||[],dates:prev?.dates||DEF_DATES.slice(),dtime:prev?.dtime??'17:00',ddur:prev?.ddur??2,dafter:prev?.dafter??'gemeinsames Essen'
 });
@@ -948,6 +952,7 @@ function migrate(x){
   x.fx=x.fx||{sound:true,anim:true,vol:0.6};x.fx.intro=x.fx.intro??true;if(!x.fx.v2){x.players.forEach((p,i)=>{if(p.mel==null||p.mel<10)p.mel=defMel(i)});x.fx.v2=true}x.players.forEach((p,i)=>{p.mel=p.mel??i;p.own=!!p.own});
   x.lane=x.lane??20;x.laneMode=x.laneMode||'kasse';x.games=x.games||[];x.active=x.active??null;x.autoTz=x.autoTz??true;x.hist=x.hist||[];x.archive=x.archive||[];x.v=2;
   {const o=Array.isArray(x.order)?x.order.filter((v,k,a)=>Number.isInteger(v)&&v>=0&&v<NP&&a.indexOf(v)===k):[];for(let i=0;i<NP;i++)if(!o.includes(i))o.push(i);x.order=o;x.rotate=!!x.rotate}
+  if(x.absentMode!=='fix')x.absentMode='avg';
   x.teams=x.teams&&typeof x.teams==='object'?x.teams:{n:2,a:{}};x.teams.a=x.teams.a||{};x.teamNames=Array.isArray(x.teamNames)?x.teamNames:[];
   x.dates=Array.isArray(x.dates)?x.dates.filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)):DEF_DATES.slice();if(!x.dsetup){x.dtime=x.dtime||'17:00';x.ddur=x.ddur??2;x.dafter=x.dafter??'gemeinsames Essen';x.dsetup=1}
   return x;
@@ -1010,6 +1015,7 @@ function syncStatus(ok){if(SYNC.online===ok)return;SYNC.online=ok;const e=docume
 function onPeerMsg(m){
   if(TV){tvHandle(m);return}
   if(m.t==='tv'){tvSeen=Date.now();SYNC.cam=m.cam||null;SYNC.display=true;renderMini()}
+  if(m.t==='sndchg'){delete bufCache[m.i];IDB.set('p'+m.i,null,true)}
 }
 
 /* automatisch erfasste Strafen aus den Spielen */
@@ -1028,11 +1034,16 @@ function calc(){
   const A=autoCounts();
   const nHere=S.players.filter(p=>p.here).length;
   const share=S.laneMode==='split'&&nHere?S.lane/nHere:0;
-  return S.players.map((p,i)=>{
+  const R=S.players.map((p,i)=>{
     const lines=S.cats.map(c=>{const n=cnt(A,i,c.id);return {n,sum:p.here?n*c.price:0}});
     const fees=p.here?S.base:S.absentfee,lane=p.here?share:0;
     return {i,name:p.name||('Spieler '+(i+1)),here:p.here,lines,fees,lane,total:lines.reduce((a,l)=>a+l.sum,0)+fees+lane};
   });
+  if(S.absentMode!=='fix'){
+    const H=R.filter(r=>r.here),avg=H.length?H.reduce((a,r)=>a+r.lines.reduce((x,l)=>x+l.sum,0),0)/H.length:0,avgR=Math.round(avg*100)/100;
+    R.forEach(r=>{if(!r.here){r.fees=S.base+avgR;r.avg=avgR;r.total=r.fees}});
+  }
+  return R;
 }
 
 /* ---------- Darstellung ---------- */
@@ -1080,7 +1091,7 @@ function renderRates(){
     <button type="button" data-cdel="${k}" aria-label="Strafe entfernen" title="Entfernen">✕</button>
   </div>`).join('');
   $('base').value=S.base.toFixed(2).replace('.',',');
-  $('absentfee').value=S.absentfee.toFixed(2).replace('.',',');
+  $('absentfee').value=S.absentfee.toFixed(2).replace('.',',');$('absentmode').value=S.absentMode==='fix'?'fix':'avg';$('absentfeerow').hidden=S.absentMode!=='fix';
   $('autotz').checked=S.autoTz;
   $('lane').value=S.lane.toFixed(2).replace('.',',');$('lanemode').value=S.laneMode;
 }
@@ -1187,7 +1198,7 @@ function renderEval(){
   $('kpis').innerHTML=(best?`<div>Schnellster Wurf<b>${fmtKmh(best.kmh)} km/h</b>${esc(S.players[best.pi].name)}</div>`:'')+`<div>Anwesend<b>${here} von ${R.length}</b></div><div>Spiele<b>${S.games.filter(g=>play(g).done).length}</b></div><div>Bahnmiete<b>${eur(S.lane)}</b></div>${S.laneMode==='kasse'?`<div>Kasse nach Bahnmiete<b>${eur(total-S.lane)}</b></div>`:''}`+S.cats.map((c,k)=>`<div>${esc(c.name)}<b>${tot(k)}×</b></div>`).join('');
   const sorted=R.slice().sort((a,b)=>b.total-a.total);
   const max=Math.max(...sorted.map(r=>r.total),0.01);
-  $('rank').innerHTML=sorted.map((r,k)=>`<div class="r ${k===0&&r.total>0?'top':''}">${av(r.i)}<span class="nm">${esc(r.name)}${r.here?'':' <span style="color:var(--mut)">(fehlt)</span>'}</span><span class="tr"><span class="fl" style="width:${r.total/max*100}%"></span></span><span class="v">${eur(r.total)}</span></div>`).join('');
+  $('rank').innerHTML=sorted.map((r,k)=>`<div class="r ${k===0&&r.total>0?'top':''}">${av(r.i)}<span class="nm">${esc(r.name)}${r.here?'':` <span style="color:var(--mut)">(fehlt${r.avg!=null?' · Grundbeitrag + Ø '+eur(r.avg):''})</span>`}</span><span class="tr"><span class="fl" style="width:${r.total/max*100}%"></span></span><span class="v">${eur(r.total)}</span></div>`).join('');
   $('evalsub').textContent=[S.tz!=null?'Tageszahl '+S.tz:'',fmtDate(S.date),S.place].filter(Boolean).join(' · ');
   const split=S.laneMode==='split';
   $('tbl').innerHTML=`<thead><tr><th>Spieler</th>${S.cats.map(c=>`<th>${esc(c.name)}</th>`).join('')}<th>Pauschale</th>${split?'<th>Bahn</th>':''}<th>Summe</th></tr></thead><tbody>`+
@@ -1207,7 +1218,7 @@ function renderMini(){
   box.innerHTML=`<h3><span class="dot ${SYNC.online?'on':''}"></span>Mini-PC</h3>
     <div class="st"><span>Verbindung: <b>${SYNC.online?'synchron':'getrennt'}</b></span><span>Großbild: <b>${tvOn?'läuft':'aus'}</b></span><span>Kamera: <b>${esc(camTxt)}</b></span></div>
     <div class="acts" style="margin:0">${tvOn?'<button type="button" data-disp="0">Großbild beenden</button>':`<button type="button" class="pri" data-disp="1" ${SYNC.browser===false?'disabled':''}>📺 Großbild auf dem Monitor starten</button>`}
-    <label class="chk" style="margin:0"><input type="checkbox" id="fx_tvsnd" ${S.fx.tvsnd?'checked':''}> Töne über den Monitor statt über dieses Gerät</label></div>
+    <label class="chk" style="margin:0"><input type="checkbox" id="fx_tvsnd" ${tvSnd()?'checked':''}> Töne über den Monitor statt über dieses Gerät</label></div>
     ${local?'':'<p class="mut" style="margin:0;font-size:13px">Die Kamera hängt am Mini-PC. Eingerichtet wird sie dort einmal über das Symbol „Kegelabend – Kamera einrichten“ auf dem Desktop.</p>'}`;
   $('cam').hidden=!local;
 }
@@ -1246,7 +1257,7 @@ $('players').addEventListener('input',e=>{const t=e.target;if(t.dataset.name!=nu
 $('players').addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.name!=null)renderPlayers();
-  if(t.dataset.mel!=null){const i=+t.dataset.mel;S.players[i].mel=+t.value;persist();openSnd=i;renderPlayers();renderEval();playTurnSound(i,0)}
+  if(t.dataset.mel!=null){const i=+t.dataset.mel;S.players[i].mel=+t.value;persist();openSnd=i;renderPlayers();renderEval();if(sndRemote())setTimeout(()=>tvPost({t:'snd',pi:i}),300);else playTurnSound(i,0)}
   if(t.dataset.here!=null){S.players[+t.dataset.here].here=t.checked;changed();renderPlayers();renderEval();$('seatbarbox').innerHTML=seatBar()}
 });
 $('undo').addEventListener('click',()=>{
@@ -1347,6 +1358,7 @@ $('addcat').addEventListener('click',()=>{
 });
 $('base').addEventListener('input',e=>{S.base=Math.max(0,num(e.target.value));changed()});
 $('absentfee').addEventListener('input',e=>{S.absentfee=Math.max(0,num(e.target.value));changed()});
+$('absentmode').addEventListener('change',e=>{S.absentMode=e.target.value;$('absentfeerow').hidden=S.absentMode!=='fix';changed()});
 $('lane').addEventListener('input',e=>{S.lane=Math.max(0,num(e.target.value));changed()});
 $('lanemode').addEventListener('change',e=>{S.laneMode=e.target.value;changed()});
 $('autotz').addEventListener('change',e=>{S.autoTz=e.target.checked;changed()});
@@ -1398,7 +1410,9 @@ function ac(){
   master.gain.value=S.fx.vol;return AC;
 }
 addEventListener('pointerdown',()=>{if(!S?.fx?.sound)return;const a=ac();if(a&&a.state==='suspended')a.resume()},{capture:true});
-const sndHere=()=>TV?!!S.fx.tvsnd:!(S.fx.tvsnd&&Date.now()-tvSeen<12000);
+const tvSnd=()=>S.fx.tvsnd??SYNC.on;
+const sndHere=()=>TV?tvSnd():!(tvSnd()&&Date.now()-tvSeen<12000);
+const sndRemote=()=>!TV&&tvSnd()&&Date.now()-tvSeen<12000;
 const sndOn=()=>S.fx.sound&&sndHere()&&ac()&&AC.state!=='closed';
 const mf=m=>440*2**((m-69)/12);
 const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
@@ -1486,7 +1500,7 @@ const IDB={p:null,
   async get(k){let v=null;try{const db=await this.open();v=await new Promise(res=>{const q=db.transaction('a').objectStore('a').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){}
     if(!v&&SYNC.on&&/^p\d$/.test(k)){try{const r=await fetch('api/sound/'+k.slice(1),{cache:'no-store'});if(r.ok){v=await r.blob();await this.set(k,v,true)}}catch(e){}}
     return v},
-  async set(k,v,local){if(SYNC.on&&!local&&/^p\d$/.test(k))fetch('api/sound/'+k.slice(1),{method:'PUT',headers:v?{'Content-Type':v.type||'application/octet-stream'}:{},body:v||''}).catch(()=>{});try{const db=await this.open();return await new Promise(res=>{const tx=db.transaction('a','readwrite'),st=tx.objectStore('a');v==null?st.delete(k):st.put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)})}catch(e){return false}}};
+  async set(k,v,local){if(SYNC.on&&!local&&/^p\d$/.test(k))fetch('api/sound/'+k.slice(1),{method:'PUT',headers:v?{'Content-Type':v.type||'application/octet-stream'}:{},body:v||''}).then(()=>syncMsg({t:'sndchg',i:+k.slice(1)})).catch(()=>{});try{const db=await this.open();return await new Promise(res=>{const tx=db.transaction('a','readwrite'),st=tx.objectStore('a');v==null?st.delete(k):st.put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)})}catch(e){return false}}};
 const bufCache={};
 async function playOwn(i,delay){
   if(!sndOn())return;
@@ -1997,7 +2011,7 @@ const FXV={
  kranz:pi=>showFx(`<div class="pa">${av(pi)}${LAUREL}</div><h4>Kranz!</h4><p>${nm(pi)}</p>`,'kranz',2.1,false),
  pudel:(pi,g)=>showFx(`<div class="pa">${av(pi)}</div><h4>Gosse!</h4><p>${nm(pi)}</p>${GUTTER}`,'gosse',2.4,false),
  coin:pi=>showFx(`${COIN3D}<h4>Tageszahl!</h4><p>${nm(pi)}</p>${(()=>{const c=S.cats.find(c=>c.id==='tz');return c?`<p class="sub">+${esc(eur(c.price))} in die Kasse</p>`:''})()}`,'coin',1.8,false),
- win:(names,lose)=>showFx(`${TROPHY}<h4>Gewonnen!</h4><p>${esc(names)}</p>${lose?`<p class="lose">Verloren: ${esc(lose)}</p>`:''}`,'win',2.9,true)
+ win:(names,lose,pis)=>showFx(`${pis&&pis.length?`<div class="wfigs">${pis.slice(0,4).map(pi=>av(pi)).join('')}</div>`:TROPHY}<h4>Gewonnen!</h4><p>${esc(names)}</p>${lose?`<p class="lose">Verloren: ${esc(lose)}</p>`:''}`,'win',2.9,true)
 };
 function showTurn(pi){
   if(!S.fx.anim)return;clearTimeout(turnTimer);
@@ -2086,7 +2100,7 @@ function fxAfter(g,before,x){
     if(S.tz!=null&&S.autoTz&&!x.g&&x.v===S.tz&&S.cats.some(c=>c.id==='tz')){sfx('coin',d);later(d,()=>{FXV.coin(pi);tvPost({t:'fx',k:'coin',pi})});d+=SFX_LEN.coin}
   }
   let tl=x?talkForThrow(g,x):null;
-  if(R.done&&before!==-1){sfx('win',d);const w=names(g,R.win),l=R.lose.length?names(g,R.lose):'';later(d,()=>{FXV.win(w,l);tvPost({t:'win',w,l})});
+  if(R.done&&before!==-1){sfx('win',d);const w=names(g,R.win),l=R.lose.length?names(g,R.lose):'',wp=R.win.map(i=>g.ps[i]);later(d,()=>{FXV.win(w,l,wp);tvPost({t:'win',w,l,pis:wp})});
     const te=talkForEnd(g,R);if(tl){showTalk(tl);later(d+1.6,()=>showTalk(te))}else later(Math.max(.3,d),()=>showTalk(te))}
   else if(!R.done&&R.cur!==before){const pi=g.ps[R.cur];playTurnSound(pi,d);later(d,()=>{const n=introN();showTurn(pi);tvPost({t:'turn',pi,n});
     if(!(S.fx.tvonly&&Date.now()-tvSeen<12000))playIntro(pi,false,n)});
@@ -2098,7 +2112,7 @@ const SFX_LEN={neune:2,kranz:1.2,pudel:2.2,coin:.7,win:1.6};
 let recState=null;
 async function sndClick(b){
   const i=+(b.dataset.play??b.dataset.own??b.dataset.rec??b.dataset.noown);openSnd=i;
-  if(b.dataset.play!=null){const a=ac();if(a&&a.state==='suspended')await a.resume();playTurnSound(i,0);return}
+  if(b.dataset.play!=null){if(sndRemote()){tvPost({t:'snd',pi:i});return}const a=ac();if(a&&a.state==='suspended')await a.resume();playTurnSound(i,0);return}
   if(b.dataset.own!=null){sndTarget=i;$('afile').value='';$('afile').click();return}
   if(b.dataset.noown!=null){await IDB.set('p'+i,null);delete bufCache[i];S.players[i].own=false;persist();renderPlayers();renderEval();return}
   if(b.dataset.rec!=null){
@@ -2403,7 +2417,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#tbl',calc().map(r=>{
 $('talopen').addEventListener('click',()=>{$('talbox').innerHTML=chalkTallyBoard();try{$('taldlg').showModal()}catch(e){}});
 $('talclose').addEventListener('click',()=>$('taldlg').close());
 /* ---------- Sicherung: Export / Import ---------- */
-const SET_KEYS=['cats','base','absentfee','lane','laneMode','fx','order','rotate','teams','teamNames','dates','dtime','ddur','dafter','place','autoTz'];
+const SET_KEYS=['cats','base','absentfee','absentMode','lane','laneMode','fx','order','rotate','teams','teamNames','dates','dtime','ddur','dafter','place','autoTz'];
 const blobToURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
 const urlToBlob=async u=>{try{return await (await fetch(u)).blob()}catch(e){return null}};
 const ownList=()=>S.players.map((p,i)=>p.own?i:-1).filter(i=>i>=0);
@@ -2436,8 +2450,8 @@ $('bkshare').addEventListener('click',async()=>{const b=await bkMake();if(!b){$(
 let bkIn=null,bkMode='merge';
 $('bkload').addEventListener('click',()=>{$('bkfile').value='';$('bkfile').click()});
 $('bkfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
-  let d=null;try{d=JSON.parse(await f.text())}catch(err){}
-  if(!d||d.app!=='kegelabend'||!d.parts){ask('Diese Datei ist keine Kegelabend-Sicherung.',()=>{});return}
+  let d=null,txt='';try{txt=(await f.text()).replace(/^\uFEFF/,'').trim();d=JSON.parse(txt)}catch(err){}
+  if(!d||d.app!=='kegelabend'||!d.parts){ask(`„${f.name}“ (${Math.round(f.size/1024)} KB) ist keine Kegelabend-Sicherung`+(txt&&!d?' – die Datei ist unvollständig oder beschädigt. Bitte die Sicherung neu speichern und erneut übertragen.':'.'),()=>{});return}
   bkIn=d;const P=d.parts;bkMode='merge';
   $('bki_info').textContent=`Sicherung vom ${new Date(d.created).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})} · ${f.name}`;
   const show=(k,ok,txt)=>{$(`bki_${k}_l`).hidden=!ok;$(`bki_${k}`).checked=ok&&k!=='eve';$(`bki_${k}_i`).textContent=txt||''};
@@ -2449,7 +2463,8 @@ $('bkfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)
   $('bkimsg').textContent='';try{$('bkidlg').showModal()}catch(err){}});
 $('bki_mode').addEventListener('click',e=>{const b=e.target.closest('[data-bkm]');if(!b)return;bkMode=b.dataset.bkm;document.querySelectorAll('[data-bkm]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.bkm===bkMode)))});
 $('bkicancel').addEventListener('click',()=>$('bkidlg').close());
-$('bkigo').addEventListener('click',async()=>{
+$('bkigo').addEventListener('click',async()=>{try{await bkApply()}catch(e){$('bkidlg').close();ask('Beim Übernehmen ist ein Fehler aufgetreten: '+(e.message||e),()=>{})}});
+async function bkApply(){
   const P=bkIn.parts,done=[];
   if(P.archive&&$('bki_arch').checked){
     if(bkMode==='replace'){S.archive=P.archive.slice();done.push(`Archiv ersetzt (${S.archive.length} Abende)`)}
@@ -2459,12 +2474,12 @@ $('bkigo').addEventListener('click',async()=>{
     st.players.slice(0,NP).forEach((q,i)=>{const p=S.players[i];p.name=q.name||p.name;p.img=q.img||'';p.fig=q.fig||undefined;if(q.mel!=null)p.mel=q.mel;p.own=false});
     done.push('Spieler & Einstellungen übernommen')}
   if(P.sounds&&$('bki_snd').checked){let n=0;for(const [i,u] of Object.entries(P.sounds)){const b=await urlToBlob(u);if(b&&+i<NP){await IDB.set('p'+i,b);delete bufCache[i];S.players[+i].own=true;n++}}done.push(n+' Sounds übernommen')}
-  else if(P.settings&&$('bki_set').checked){for(let i=0;i<NP;i++)if(await IDB.get('p'+i))S.players[i].own=true}
+  else if(P.settings&&$('bki_set').checked){for(let i=0;i<NP;i++)if(P.settings.players[i]?.own&&await IDB.get('p'+i))S.players[i].own=true}
   if(P.evening&&$('bki_eve').checked){const ev=P.evening;S.date=ev.date;S.tz=ev.tz;S.games=ev.games||[];S.hist=ev.hist||[];S.active=ev.active||null;
     (ev.players||[]).slice(0,NP).forEach((q,i)=>{S.players[i].c=q.c||{};S.players[i].here=q.here!==false});done.push('Abend übernommen')}
   S=migrate(S);persist();renderAll();$('bkidlg').close();
   ask(done.length?done.join(' · ')+'.':'Nichts ausgewählt – es wurde nichts geändert.',()=>{});
-});
+}
 /* ---------- Kegeltermine ---------- */
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const dObj=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -2732,6 +2747,7 @@ function renderTV(){
   if(g){
     const d=GD[g.gid],P=play(g);
     const heroPi=P.done?(P.win.length?g.ps[P.win[0]]:g.ps[0]):g.ps[P.cur];
+    const heroAll=P.done&&P.win.length>1?P.win.slice(0,4).map(i=>g.ps[i]):[heroPi];
     let hint='';
     if(!P.done&&P.hint)hint=P.hint;else if(!P.done){if(d.type==='clear')hint=P.max<9?`noch ${P.max} Kegel stehen`:'volles Bild';else if(d.type==='ladder')hint=`braucht genau ${P.target}`;else if(d.type==='down')hint=`Rest ${P.rest}`;else if(P.slot)hint='Hunderter, Zehner oder Einer?'}
     const tvOrder=g.tm?g.tm.flat():g.ps.map((_,i)=>i);
@@ -2741,7 +2757,7 @@ function renderTV(){
     const lx=g.t.filter(x=>!x.stop).slice(-1)[0];
     const last=lx?`Letzter Wurf: ${esc(S.players[g.ps[lx.p]].name)} · <b>${lx.g?'Gosse':lx.k?'Kranz':lx.v+' Holz'}</b>${lx.kmh?` · <b>${fmtKmh(lx.kmh)} km/h</b>`:''}`:'Noch kein Wurf';
     main=`<div class="tvpanel"><h2>${esc(d.name)}<small>${P.done?'beendet':S.active===g.id?'läuft':''}</small></h2>
-      <div class="tvgame"><div class="tvhero">${tvFig(heroPi)}<div class="lab">${P.done?(P.win.length>1?'Sieger (geteilt)':'Sieger'):'ist dran'}</div><div class="who">${esc(P.done?names(g,P.win):S.players[heroPi].name)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}</div>
+      <div class="tvgame"><div class="tvhero"><div class="tvfigs n${heroAll.length}">${heroAll.map(pi=>tvFig(pi)).join('')}</div><div class="lab">${P.done?(P.win.length>1?'Sieger (geteilt)':'Sieger'):'ist dran'}</div><div class="who">${esc(P.done?names(g,P.win):S.players[heroPi].name)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}</div>
       <div class="tvrows${!S.fx.board&&g.ps.length+(g.tm?2:0)>7?' dense':''}">${S.fx.board?chalkBoard(g,P,true):(g.tm?`<div class="tvteams">${g.tm.map((_,t)=>teamHead(P,t)).join('')}</div>${P.rope!=null?ropeHTML(P):''}`:'')+rows}</div></div><div class="tvlast">${last}</div></div>`;
   }else{
     const here=seatHere().map(i=>({p:S.players[i],i}));
@@ -2771,9 +2787,11 @@ function startTV(srv){
   if(TVCAM)tvCamStart();
 }
 function tvHandle(m){
-  const snd=S.fx.tvsnd;
+  const snd=tvSnd();
+  if(m.t==='snd'){if(snd){const a=ac();if(a&&a.state==='suspended')a.resume();playTurnSound(m.pi,0)}return}
+  if(m.t==='sndchg'){delete bufCache[m.i];IDB.set('p'+m.i,null,true);return}
   if(m.t==='fx'){if(m.k==='coin')FXV.coin(m.pi);else FXV[m.k]?.(m.pi,m.g);if(snd)sfx(m.k,0)}
-  else if(m.t==='win'){FXV.win(m.w,m.l);if(snd)sfx('win',0)}
+  else if(m.t==='win'){FXV.win(m.w,m.l,m.pis);if(snd)sfx('win',0)}
   else if(m.t==='turn'){showTurn(m.pi);if(snd)playTurnSound(m.pi,0);playIntro(m.pi,false,m.n)}
   else if(m.t==='talk')showTalk(m.text,true)
   else if(m.t==='ping')tvPost({t:'tv'});
