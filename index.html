@@ -344,7 +344,13 @@ body.tvmode #turn{bottom:auto;top:12vh}
 
 /* Großbild-Modus (Fernseher) */
 body.tvmode{overflow:hidden;height:100vh}
-body.tvmode>*:not(#tv):not(#fx):not(#intro):not(#talk):not(script){display:none!important}
+body.tvmode>*:not(#tv):not(#fx):not(#intro):not(#talk):not(#tvcam):not(.tvvid):not(script){display:none!important}
+.tvvid{position:fixed!important;right:0;bottom:0;width:4px!important;height:4px!important;opacity:.01;pointer-events:none}
+#tvcam{position:fixed;left:1.2vw;bottom:1vh;z-index:5;font:600 1.5vh Barlow,sans-serif;color:var(--mut);background:#0d1224cc;border:1px solid var(--line);border-radius:999px;padding:.4vh 1.2vh}#tvcam.ok{color:var(--green)}
+.minipc{border:1px solid var(--line);background:linear-gradient(180deg,var(--card2),var(--card));border-radius:16px;padding:12px 14px;margin:0 0 14px;display:grid;gap:8px}
+.minipc h3{margin:0;font-size:22px;display:flex;align-items:center;gap:8px}.minipc .st{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut)}.minipc .st b{color:var(--ink)}
+.minipc .dot{width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block}.minipc .dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+#syncpill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;flex:none}#syncpill.on{color:var(--green)}#syncpill.off{color:var(--red)}
 #tv{display:none}
 body.tvmode #tv{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;padding:1.6vh 2vw 2vh;gap:1.6vh;font-size:clamp(14px,1.75vh,40px)}
 .tvh{display:flex;align-items:center;gap:2vw}
@@ -476,6 +482,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
   <a class="btn" href="#eval">Auswertung</a>
   <a class="btn" href="#termine">Termine</a>
   <button type="button" id="tvopen" title="Großbild-Ansicht für Fernseher oder Beamer in einem eigenen Fenster öffnen">📺<span class="lbl"> Großbild</span></button></div>
+  <span id="syncpill" hidden></span>
   <span class="sum">Kasse: <b id="navsum">0,00 €</b></span>
 </div></nav>
 
@@ -490,6 +497,7 @@ footer{padding:18px 0 30px;font-size:14px;color:var(--mut)}
 <section id="games"><div class="wrap">
   <h2>Spielblätter</h2>
   <p class="lead">Spiel wählen und starten – es spielen alle als anwesend markierten Spieler in der Reihenfolge oben. Jeder Wurf wird über die Zahlentasten erfasst, die Wertung läuft automatisch.</p>
+  <div class="minipc" id="minipc" hidden></div>
   <div class="cam" id="cam">
     <div class="camhead"><h3>Live-Kamera</h3>
       <button type="button" class="pri" id="camon">Kamera starten</button>
@@ -691,7 +699,7 @@ const KEY='kegelabend-v1',NP=10;
 const TV=new URLSearchParams(location.search).has('tv');
 const BC='BroadcastChannel' in window?new BroadcastChannel('kegelabend'):null;
 let tvSeen=0;
-const tvPost=m=>{try{BC&&BC.postMessage(m)}catch(e){}};
+const tvPost=m=>{try{BC&&BC.postMessage(m)}catch(e){}syncMsg(m)};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>(Math.round(n*100)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -952,7 +960,57 @@ function load(d){
   try{const x=migrate(JSON.parse(localStorage.getItem(KEY)));if(x)return x}catch(e){}
   return fresh();
 }
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('note').textContent='Speichern im Browser nicht möglich (evtl. zu große Fotos).'}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!SYNC.on)$('note').textContent='Speichern im Browser nicht möglich (evtl. zu große Fotos).'}syncSchedule();if(TV&&SYNC.on)renderTV()}
+/* ---------- Mini-PC-Server: Synchronisierung aller Geräte ---------- */
+const SYNC={on:false,rev:0,id:Math.random().toString(36).slice(2,10),busy:false,dirty:false,timer:null,es:null,online:false,display:false,cam:null,renderLater:false};
+async function syncProbe(){
+  if(!/^https?:$/.test(location.protocol))return false;
+  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),2500);const r=await fetch('api/ping',{cache:'no-store',signal:ctl.signal});if(!r.ok)return false;const j=await r.json();if(j.app!=='kegelabend')return false;SYNC.display=!!j.display;SYNC.browser=!!j.browser;return true}catch(e){return false}
+}
+async function syncInit(d){
+  if(!await syncProbe())return false;
+  SYNC.on=true;
+  try{const j=await (await fetch('api/state',{cache:'no-store'})).json();
+    if(j.state){S=migrate(j.state);SYNC.rev=j.rev;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+    else{S=load(d);SYNC.rev=j.rev;syncSchedule(0)}
+  }catch(e){S=load(d)}
+  syncEvents();return true;
+}
+async function syncFetch(){try{const j=await (await fetch('api/state',{cache:'no-store'})).json();if(j.state&&j.rev>SYNC.rev&&!SYNC.busy&&!SYNC.dirty){SYNC.rev=j.rev;syncApply(j.state)}}catch(e){}}
+function syncSchedule(ms=120){if(!SYNC.on)return;SYNC.dirty=true;clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncPush,ms)}
+async function syncPush(){
+  if(!SYNC.on)return;if(SYNC.busy){SYNC.dirty=true;return}
+  SYNC.busy=true;SYNC.dirty=false;SYNC.timer=null;
+  try{const r=await fetch('api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({base:SYNC.rev,state:S,from:SYNC.id})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+    SYNC.rev=j.rev;syncStatus(true);
+    if(j.merged&&j.state&&!SYNC.dirty)syncApply(j.state);
+    else if(SYNC.stale>j.rev&&!SYNC.dirty)syncFetch();
+    SYNC.stale=0;
+  }catch(e){syncStatus(false);SYNC.dirty=true;setTimeout(()=>{if(SYNC.dirty&&!SYNC.timer)syncPush()},2500)}
+  SYNC.busy=false;if(SYNC.dirty&&!SYNC.timer)syncPush();
+}
+function syncApply(st){
+  S=migrate(st);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(TV){drawPins();renderTV();return}
+  const a=document.activeElement;
+  if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!a.closest('dialog')&&a.type!=='checkbox'){SYNC.renderLater=true;return}
+  renderAll();
+}
+document.addEventListener('focusout',()=>{if(SYNC.renderLater){SYNC.renderLater=false;setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){SYNC.renderLater=true;return}renderAll()},50)}});
+function syncEvents(){
+  const es=SYNC.es=new EventSource('api/events?id='+SYNC.id);
+  es.addEventListener('hello',e=>{syncStatus(true);try{const d=JSON.parse(e.data);if(d.rev>SYNC.rev&&!SYNC.busy&&!SYNC.dirty)fetch('api/state',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.state&&j.rev>SYNC.rev&&!SYNC.busy&&!SYNC.dirty){SYNC.rev=j.rev;syncApply(j.state)}})}catch(x){}});
+  es.addEventListener('state',e=>{const d=JSON.parse(e.data);if(d.from===SYNC.id||d.rev<=SYNC.rev)return;if(SYNC.busy||SYNC.dirty){SYNC.stale=Math.max(SYNC.stale||0,d.rev);return}SYNC.rev=d.rev;syncApply(d.state)});
+  es.addEventListener('msg',e=>{const d=JSON.parse(e.data);if(d.from===SYNC.id||!d.m)return;onPeerMsg(d.m)});
+  es.onerror=()=>syncStatus(false);
+}
+function syncMsg(m){if(!SYNC.on)return;fetch('api/msg',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from:SYNC.id,m})}).catch(()=>{})}
+function syncStatus(ok){if(SYNC.online===ok)return;SYNC.online=ok;const e=document.getElementById('syncpill');if(e)renderMini()}
+function onPeerMsg(m){
+  if(TV){tvHandle(m);return}
+  if(m.t==='tv'){tvSeen=Date.now();SYNC.cam=m.cam||null;SYNC.display=true;renderMini()}
+}
 
 /* automatisch erfasste Strafen aus den Spielen */
 function autoCounts(){
@@ -1139,7 +1197,28 @@ function renderEval(){
   $('undo').disabled=!S.hist.length;
   drawPins();
 }
+function renderMini(){
+  const box=$('minipc'),pill=$('syncpill');if(!box||TV)return;
+  if(!SYNC.on){box.hidden=true;pill.hidden=true;return}
+  pill.hidden=false;pill.className=SYNC.online?'on':'off';pill.textContent=SYNC.online?'● Mini-PC':'● getrennt';pill.title=SYNC.online?'Mit dem Mini-PC verbunden – alle Geräte sind synchron':'Keine Verbindung zum Mini-PC – Eingaben werden nachgereicht';
+  const tvOn=Date.now()-tvSeen<12000,c=SYNC.cam,local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const camTxt=!tvOn?'–':!c?'aus':!c.cal?'noch nicht eingerichtet':!c.on?'nicht verbunden':`läuft (${c.fps} fps)${c.last&&Date.now()-c.lastAt<15000?' · zuletzt: '+c.last:''}`;
+  box.hidden=false;
+  box.innerHTML=`<h3><span class="dot ${SYNC.online?'on':''}"></span>Mini-PC</h3>
+    <div class="st"><span>Verbindung: <b>${SYNC.online?'synchron':'getrennt'}</b></span><span>Großbild: <b>${tvOn?'läuft':'aus'}</b></span><span>Kamera: <b>${esc(camTxt)}</b></span></div>
+    <div class="acts" style="margin:0">${tvOn?'<button type="button" data-disp="0">Großbild beenden</button>':`<button type="button" class="pri" data-disp="1" ${SYNC.browser===false?'disabled':''}>📺 Großbild auf dem Monitor starten</button>`}
+    <label class="chk" style="margin:0"><input type="checkbox" id="fx_tvsnd" ${S.fx.tvsnd?'checked':''}> Töne über den Monitor statt über dieses Gerät</label></div>
+    ${local?'':'<p class="mut" style="margin:0;font-size:13px">Die Kamera hängt am Mini-PC. Eingerichtet wird sie dort einmal über das Symbol „Kegelabend – Kamera einrichten“ auf dem Desktop.</p>'}`;
+  $('cam').hidden=!local;
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-disp]');if(!b)return;b.disabled=true;
+  try{const r=await fetch('api/display',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:b.dataset.disp==='1'})});const j=await r.json();
+    if(!j.ok)ask('Großbild konnte nicht gestartet werden: '+j.msg,()=>{});if(b.dataset.disp==='0')tvSeen=0;else tvSeen=Date.now()-6000}catch(x){ask('Mini-PC nicht erreichbar.',()=>{})}
+  setTimeout(renderMini,1500);renderMini()});
+document.addEventListener('change',e=>{if(e.target.id==='fx_tvsnd'){S.fx.tvsnd=e.target.checked;persist()}});
+setInterval(()=>{if(SYNC.on&&!TV)renderMini()},5000);
 function renderAll(){
+  renderMini();
   $('date').value=S.date||'';$('place').value=S.place||'';renderDates();
   renderPlayers();renderRates();renderArchive();renderCards();renderGames();syncFxUI();
 }
@@ -1319,7 +1398,8 @@ function ac(){
   master.gain.value=S.fx.vol;return AC;
 }
 addEventListener('pointerdown',()=>{if(!S?.fx?.sound)return;const a=ac();if(a&&a.state==='suspended')a.resume()},{capture:true});
-const sndOn=()=>S.fx.sound&&ac()&&AC.state!=='closed';
+const sndHere=()=>TV?!!S.fx.tvsnd:!(S.fx.tvsnd&&Date.now()-tvSeen<12000);
+const sndOn=()=>S.fx.sound&&sndHere()&&ac()&&AC.state!=='closed';
 const mf=m=>440*2**((m-69)/12);
 const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
 const midi=x=>{const m=x.match(/^([A-G]#?)(\d)$/);return 12*(+m[2]+1)+NOTE[m[1]]};
@@ -1403,8 +1483,10 @@ function sfx(name,delay){if(sndOn())SFX[name](AC.currentTime+.03+delay)}
 /* eigene Sounds der Spieler: IndexedDB, nur auf diesem Gerät */
 const IDB={p:null,
   open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('kegelabend-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
-  async get(k){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction('a').objectStore('a').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}},
-  async set(k,v){try{const db=await this.open();return await new Promise(res=>{const tx=db.transaction('a','readwrite'),st=tx.objectStore('a');v==null?st.delete(k):st.put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)})}catch(e){return false}}};
+  async get(k){let v=null;try{const db=await this.open();v=await new Promise(res=>{const q=db.transaction('a').objectStore('a').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){}
+    if(!v&&SYNC.on&&/^p\d$/.test(k)){try{const r=await fetch('api/sound/'+k.slice(1),{cache:'no-store'});if(r.ok){v=await r.blob();await this.set(k,v,true)}}catch(e){}}
+    return v},
+  async set(k,v,local){if(SYNC.on&&!local&&/^p\d$/.test(k))fetch('api/sound/'+k.slice(1),{method:'PUT',headers:v?{'Content-Type':v.type||'application/octet-stream'}:{},body:v||''}).catch(()=>{});try{const db=await this.open();return await new Promise(res=>{const tx=db.transaction('a','readwrite'),st=tx.objectStore('a');v==null?st.delete(k):st.put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)})}catch(e){return false}}};
 const bufCache={};
 async function playOwn(i,delay){
   if(!sndOn())return;
@@ -2146,7 +2228,7 @@ function tick(){
 function onThrow(set){
   const n=pop(set),kranz=n===8&&!(set&(1<<KING));
   const x=kranz?{v:8,k:true}:{v:n};
-  const label=kranz?'Kranz':n+' Holz';
+  const label=kranz?'Kranz':n+' Holz';cam.last=label;cam.lastAt=Date.now();
   if(!S.active){$('camlog').textContent=label+' erkannt – kein Spiel geöffnet.';return}
   if(cam.cfg.auto){
     const who=enterThrow(x);
@@ -2676,23 +2758,45 @@ function renderTV(){
   if(tvHintShown){const h=$('tvhint');if(h)h.remove()}else{tvHintShown=true;setTimeout(()=>{const h=$('tvhint');if(h)h.style.opacity=0},4000)}
   {const ck=document.querySelector('#tv .chalk');if(ck){ck.style.zoom=1;const box=ck.parentElement,av=box.clientHeight-4;if(ck.offsetHeight>av)ck.style.zoom=(av/ck.offsetHeight).toFixed(3)}}
 }
-function startTV(){
+function startTV(srv){
   document.body.classList.add('tvmode');document.title='Kegelabend – Großbild';
-  S=load({});drawPins();renderTV();
-  addEventListener('storage',e=>{if(e.key===KEY){S=load({});drawPins();renderTV()}});
+  if(!srv)S=load({});drawPins();renderTV();
+  if(!srv)addEventListener('storage',e=>{if(e.key===KEY){S=load({});drawPins();renderTV()}});
   addEventListener('dblclick',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()});
   addEventListener('resize',()=>{});
   const wl=async()=>{try{await navigator.wakeLock?.request('screen')}catch(e){}};wl();document.addEventListener('visibilitychange',()=>{if(!document.hidden)wl()});
-  if(BC){BC.onmessage=e=>{const m=e.data||{};
-    if(m.t==='fx'){if(m.k==='coin')FXV.coin(m.pi);else FXV[m.k]?.(m.pi,m.g)}
-    else if(m.t==='win')FXV.win(m.w,m.l);
-    else if(m.t==='turn'){showTurn(m.pi);playIntro(m.pi,false,m.n)}
-    else if(m.t==='talk')showTalk(m.text,true)
-    else if(m.t==='ping')tvPost({t:'tv'})};
-    tvPost({t:'tv'});setInterval(()=>tvPost({t:'tv'}),5000);}
+  if(BC)BC.onmessage=e=>tvHandle(e.data||{});
+  const beat=()=>tvPost({t:'tv',cam:TVCAM?{on:!!cam.stream,cal:!!cam.pts,fps:Math.round(spd.fps||0),last:cam.last||null,lastAt:cam.lastAt||0}:null});
+  beat();setInterval(beat,5000);
+  if(TVCAM)tvCamStart();
+}
+function tvHandle(m){
+  const snd=S.fx.tvsnd;
+  if(m.t==='fx'){if(m.k==='coin')FXV.coin(m.pi);else FXV[m.k]?.(m.pi,m.g);if(snd)sfx(m.k,0)}
+  else if(m.t==='win'){FXV.win(m.w,m.l);if(snd)sfx('win',0)}
+  else if(m.t==='turn'){showTurn(m.pi);if(snd)playTurnSound(m.pi,0);playIntro(m.pi,false,m.n)}
+  else if(m.t==='talk')showTalk(m.text,true)
+  else if(m.t==='ping')tvPost({t:'tv'});
+}
+/* Kamera im Großbild (Mini-PC): läuft unsichtbar im Hintergrund */
+const TVCAM=new URLSearchParams(location.search).has('cam');
+async function tvCamStart(){
+  const v=$('vid');document.body.appendChild(v);v.classList.add('tvvid');
+  const badge=document.createElement('div');badge.id='tvcam';document.body.appendChild(badge);
+  const upd=()=>{badge.textContent=!cam.pts?'📷 Kamera noch nicht eingerichtet':!cam.stream?'📷 Kamera nicht verbunden':`📷 ${Math.round(spd.fps||0)} fps${cam.last&&Date.now()-cam.lastAt<8000?' · '+cam.last:''}`;badge.className=cam.stream&&cam.pts?'ok':''};
+  setInterval(upd,1000);upd();
+  if(!cam.pts)return;
+  const tryStart=async()=>{if(!cam.stream){await camStart();upd()}};
+  await tryStart();setInterval(tryStart,10000);
+  navigator.mediaDevices?.addEventListener?.('devicechange',()=>setTimeout(tryStart,1500));
 }
 if(BC&&!TV)BC.addEventListener('message',e=>{if(e.data?.t==='tv')tvSeen=Date.now()});
-function start(d){if(TV){startTV();return}S=load(d);renderAll();tvPost({t:'ping'});window.claude?.hot?.snapshot?.(()=>S)}
+async function start(d){
+  const srv=await syncInit(d);
+  if(TV){startTV(srv);return}
+  if(!srv)S=load(d);
+  renderAll();tvPost({t:'ping'});window.claude?.hot?.snapshot?.(()=>S);
+}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
